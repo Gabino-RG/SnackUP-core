@@ -1,10 +1,31 @@
 import 'package:snackup/features/admin/data/firebase_admin_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snackup/features/admin/domain/admin_models.dart';
-import 'package:snackup/features/admin/data/admin_repository.dart';
 import 'package:snackup/features/admin/data/demo_admin_repository.dart';
 
 void main() {
+  test(
+    'per-local ratings keep zero, missing dimensions and unequal samples distinct',
+    () {
+      final groups = ReviewStatistics(const [
+        AdminReview(id: 'a0', businessId: 'a', rating: 0, foodRating: 4),
+        AdminReview(id: 'a5', businessId: 'a', rating: 5, serviceRating: 3),
+        AdminReview(id: 'amissing', businessId: 'a', serviceRating: 5),
+        AdminReview(id: 'b', businessId: 'b', rating: 5, foodRating: 1),
+      ]).byBusiness;
+      expect(groups.keys, unorderedEquals(['a', 'b']));
+      expect(groups['a']!.rating, 2.5);
+      expect(groups['a']!.validCount, 2);
+      expect(groups['a']!.histogram[0], 1);
+      expect(groups['a']!.histogram.values.reduce((a, b) => a + b), 2);
+      expect(groups['a']!.service, 4);
+      expect(groups['a']!.serviceCount, 2);
+      expect(groups['a']!.foodCount, 1);
+      expect(groups['b']!.rating, 5);
+      expect(groups['b']!.service, isNull);
+      expect(groups['b']!.serviceCount, 0);
+    },
+  );
   test('career averages keep one identity together after a name change', () {
     final groups = ReviewStatistics(const [
       AdminReview(

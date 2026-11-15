@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'admin_theme.dart';
+import 'admin_review_panels.dart';
 import 'panel_motion.dart';
 import 'panel_appearance.dart';
 import 'data/admin_repository.dart';
@@ -57,11 +58,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     super.initState();
     _repository = widget.repository;
     WidgetsBinding.instance.addObserver(this);
-    if (widget.autoRefresh)
+    if (widget.autoRefresh) {
       _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-        if (_visible && mounted && (ModalRoute.of(context)?.isCurrent ?? true))
+        if (_visible &&
+            mounted &&
+            (ModalRoute.of(context)?.isCurrent ?? true)) {
           _load(reset: true);
+        }
       });
+    }
     _load(reset: true);
   }
 
@@ -121,7 +126,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           _group = null;
         }
         if (!_academics.groups(_career).containsKey(_group)) _group = null;
-        if (!_businesses.containsKey(_businessId)) _businessId = null;
+        if (!_businesses.containsKey(_businessId) &&
+            !_reviews.values.any(
+              (review) => review.businessId == _businessId,
+            )) {
+          _businessId = null;
+        }
         _loadedPages = reset ? pages.length : _loadedPages + pages.length;
         _hasMore = pages.last.hasMore;
         _updatedAt = DateTime.now();
@@ -163,11 +173,26 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   }
 
   String _businessName(String id) =>
-      _businesses[id]?.name ?? 'Local sin registrar';
+      _businesses[id]?.name ?? 'Local sin registrar · $id';
+  List<AdminBusiness> _businessesForReviews(List<AdminReview> reviews) {
+    final businesses = Map<String, AdminBusiness>.of(_businesses);
+    for (final review in reviews) {
+      businesses.putIfAbsent(
+        review.businessId,
+        () => AdminBusiness(
+          id: review.businessId,
+          name: 'Local sin registrar · ${review.businessId}',
+        ),
+      );
+    }
+    return businesses.values.toList();
+  }
+
   String _careerName(ReviewStatistics stats) {
     final review = stats.reviews.first;
     return _academics.name(review.careerId) ?? review.career;
   }
+
   String _mean(double? value) => value?.toStringAsFixed(1) ?? '—';
   void _resetFilters() => setState(() {
     _businessId = null;
@@ -184,7 +209,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final updated = await showDialog<AdminFollowup>(
       context: context,
       builder: (context) => Theme(
-        data: Theme.of(context).brightness == Brightness.dark ? adminDarkTheme() : adminTheme(),
+        data: Theme.of(context).brightness == Brightness.dark
+            ? adminDarkTheme()
+            : adminTheme(),
         child: FollowupDialog(
           review: review,
           businessName: _businessName(review.businessId),
@@ -199,7 +226,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: Theme.of(context).brightness == Brightness.dark ? adminDarkTheme() : adminTheme(),
+    data: Theme.of(context).brightness == Brightness.dark
+        ? adminDarkTheme()
+        : adminTheme(),
     child: Builder(
       builder: (context) {
         final width = MediaQuery.sizeOf(context).width;
@@ -212,7 +241,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   title: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(width < 480 ? 'Administración' : 'SnackUP · Administración'),
+                    child: Text(
+                      width < 480
+                          ? 'Administración'
+                          : 'SnackUP · Administración',
+                    ),
                   ),
                   backgroundColor: PanelPalette.of(context).surface,
                   actions: [
@@ -429,7 +462,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     padding: const EdgeInsets.symmetric(horizontal: 32),
     decoration: BoxDecoration(
       color: PanelPalette.of(context).surface,
-      border: Border(bottom: BorderSide(color: PanelPalette.of(context).border)),
+      border: Border(
+        bottom: BorderSide(color: PanelPalette.of(context).border),
+      ),
     ),
     child: Row(
       children: [
@@ -499,7 +534,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 const SizedBox(height: 6),
                 Text(
                   'Escucha, identifica y acompaña la mejora del servicio.',
-                  style: TextStyle(color: PanelPalette.of(context).muted, fontSize: 13),
+                  style: TextStyle(
+                    color: PanelPalette.of(context).muted,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -584,14 +622,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
         if (_references != null)
           Text(
             _references!.configuration.universityName,
-            style: TextStyle(color: PanelPalette.of(context).muted, fontSize: 12),
+            style: TextStyle(
+              color: PanelPalette.of(context).muted,
+              fontSize: 12,
+            ),
           ),
         if (_updatedAt != null)
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 14),
             child: Text(
               'Datos actualizados: ${_updatedAt!.hour.toString().padLeft(2, '0')}:${_updatedAt!.minute.toString().padLeft(2, '0')}${widget.autoRefresh ? ' · Actualización automática cada minuto' : ''}',
-              style: TextStyle(fontSize: 11, color: PanelPalette.of(context).muted),
+              style: TextStyle(
+                fontSize: 11,
+                color: PanelPalette.of(context).muted,
+              ),
             ),
           ),
         if (_section == 3)
@@ -608,8 +652,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           _kpis(stats),
           const SizedBox(height: 26),
           _sectionTitle(
-            'Una cafetería, distintos locales',
-            'Calificación y aspectos evaluados de cada local',
+            'Calificaciones por local',
+            'Promedios, respuestas y distribución de estrellas según los filtros',
           ),
           const SizedBox(height: 14),
           _storeCards(reviews),
@@ -734,7 +778,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           maintainState: true,
           shape: const Border(),
           collapsedShape: const Border(),
-          leading: Icon(Icons.tune, size: 20, color: PanelPalette.of(context).ink),
+          leading: Icon(
+            Icons.tune,
+            size: 20,
+            color: PanelPalette.of(context).ink,
+          ),
           title: Text(
             'Filtrar opiniones',
             style: TextStyle(
@@ -745,7 +793,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           ),
           subtitle: Text(
             '$periodLabel · $activeCount ${activeCount == 1 ? 'filtro activo' : 'filtros activos'}',
-            style: TextStyle(fontSize: 10, color: PanelPalette.of(context).muted),
+            style: TextStyle(
+              fontSize: 10,
+              color: PanelPalette.of(context).muted,
+            ),
           ),
           children: [_filterFields()],
         ),
@@ -764,7 +815,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             _select<String>(
               'Local',
               _businessId,
-              {for (final b in _businesses.values) b.id: b.name},
+              {
+                for (final b in _businessesForReviews(_reviews.values.toList()))
+                  b.id: b.name,
+              },
               (v) => setState(() => _businessId = v),
               all: 'Todos los locales',
             ),
@@ -817,9 +871,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           runSpacing: 10,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            SizedBox(
-              width: 280,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
               child: TextField(
+                // Keep the text field's scroll offset separate from the
+                // surrounding ExpansionTile's saved expanded/collapsed state.
+                key: const PageStorageKey('admin-comment-search'),
                 controller: _searchController,
                 onChanged: (_) => setState(() => _visibleComments = 15),
                 decoration: const InputDecoration(
@@ -835,7 +892,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               avatar: Icon(
                 Icons.flag_outlined,
                 size: 16,
-                color: _negativeOnly ? PanelPalette.of(context).danger : PanelPalette.of(context).muted,
+                color: _negativeOnly
+                    ? PanelPalette.of(context).danger
+                    : PanelPalette.of(context).muted,
               ),
             ),
             TextButton.icon(
@@ -942,22 +1001,28 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               child: Column(
                 children: [
                   const Icon(
-                    Icons.star_rounded,
+                    Icons.storefront_rounded,
                     color: AdminColors.teal,
                     size: 28,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _mean(stats.rating),
+                    '${stats.byBusiness.length}',
                     style: const TextStyle(
                       fontSize: 34,
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const Text(
-                    'de 5 estrellas',
-                    style: TextStyle(fontSize: 11, color: Color(0xFFB8C8DE)),
+                  Text(
+                    stats.byBusiness.length == 1
+                        ? 'local con opiniones'
+                        : 'locales con opiniones',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFFB8C8DE),
+                    ),
                   ),
                 ],
               ),
@@ -969,21 +1034,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   );
   Widget _kpis(ReviewStatistics stats) => LayoutBuilder(
     builder: (context, c) {
-      final count = c.maxWidth >= 850
-          ? 4
-          : c.maxWidth >= 480
-          ? 2
-          : 1;
+      final minWidth = MediaQuery.textScalerOf(context).scale(1) > 1.3
+          ? 360
+          : 250;
+      final count = (c.maxWidth / minWidth).floor().clamp(1, 4);
       return Wrap(
         spacing: 14,
         runSpacing: 14,
         children:
             [
                   _kpi(
-                    'Calificación general',
-                    _mean(stats.rating),
-                    'Promedio de ${counted(stats.validCount, 'valoración', 'valoraciones')}',
-                    Icons.star_outline,
+                    'Locales con opiniones',
+                    '${stats.byBusiness.length}',
+                    'Con opiniones en la selección',
+                    Icons.storefront_rounded,
                     PanelPalette.of(context).accent,
                   ),
                   _kpi(
@@ -1026,185 +1090,56 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     String caption,
     IconData icon,
     Color color,
-  ) => _card(
-    Padding(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: PanelPalette.of(context).muted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Icon(icon, size: 20, color: color),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 31,
-              color: PanelPalette.of(context).ink,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            caption,
-            style: TextStyle(fontSize: 10, color: PanelPalette.of(context).muted),
-          ),
-        ],
-      ),
-    ),
+  ) => AdminMetricTile(
+    key: ValueKey('admin-metric-$title'),
+    title: title,
+    value: value,
+    description: caption,
+    icon: icon,
+    color: color,
   );
+
   Widget _storeCards(List<AdminReview> reviews) {
-    final businesses = _businesses.values
-        .where((b) => _businessId == null || b.id == _businessId)
+    final businesses = _businessesForReviews(_reviews.values.toList())
+        .where((business) => _businessId == null || business.id == _businessId)
         .toList();
     if (businesses.isEmpty) {
       return _empty(
         _loading ? 'Cargando locales…' : 'Todavía no hay locales registrados.',
       );
     }
+    final grouped = ReviewStatistics(reviews).byBusiness;
     return LayoutBuilder(
-      builder: (context, c) {
-        final count = c.maxWidth >= 1000
-            ? 4
-            : c.maxWidth >= 540
+      builder: (context, constraints) {
+        final count =
+            constraints.maxWidth >= 760 &&
+                MediaQuery.textScalerOf(context).scale(1) <= 1.3
             ? 2
             : 1;
         return Wrap(
-          spacing: 14,
-          runSpacing: 14,
-          children: businesses.map((b) {
-            final stats = ReviewStatistics(
-              reviews.where((r) => r.businessId == b.id),
-            );
-            return SizedBox(
-              width: (c.maxWidth - 14 * (count - 1)) / count,
-              child: _card(
-                Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: PanelPalette.of(context).layer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Icons.storefront_rounded,
-                              color: PanelPalette.of(context).ink,
-                              size: 21,
-                            ),
-                          ),
-                          const Spacer(),
-                          _badge(
-                            stats.negativeCount > 0
-                                ? 'Revisar opiniones'
-                                : stats.validCount == 0
-                                ? 'Sin datos'
-                                : 'Sin alertas',
-                            stats.negativeCount > 0
-                                ? PanelPalette.of(context).danger
-                                : PanelPalette.of(context).accent,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        b.name,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: PanelPalette.of(context).ink,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            _mean(stats.rating),
-                            style: TextStyle(
-                              fontSize: 31,
-                              fontWeight: FontWeight.w800,
-                              color: PanelPalette.of(context).ink,
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(left: 6, bottom: 7),
-                            child: Icon(
-                              Icons.star_rounded,
-                              color: PanelPalette.of(context).accent,
-                              size: 19,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              counted(stats.validCount, 'opinión', 'opiniones'),
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: PanelPalette.of(context).muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _dimension('Servicio', stats.service, PanelPalette.of(context).accent),
-                      const SizedBox(height: 10),
-                      _dimension(
-                        'Alimentos',
-                        stats.food,
-                        PanelPalette.of(context).accent,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        '${counted(stats.negativeCount, 'opinión', 'opiniones')} de 0–2 estrellas',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: stats.negativeCount > 0
-                              ? PanelPalette.of(context).danger
-                              : PanelPalette.of(context).muted,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          onPressed: () => setState(() {
-                            _businessId = b.id;
-                            _section = 2;
-                            _visibleComments = 15;
-                          }),
-                          child: const Text(
-                            'Ver opiniones →',
-                            style: TextStyle(fontSize: 11),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+          spacing: 18,
+          runSpacing: 18,
+          children: [
+            for (final business in businesses)
+              SizedBox(
+                width: (constraints.maxWidth - 18 * (count - 1)) / count,
+                child: LocalRatingsCard(
+                  key: ValueKey('local-ratings-${business.id}'),
+                  business: business,
+                  statistics:
+                      grouped[business.id] ?? ReviewStatistics(const []),
+                  onOpinions: () => setState(() {
+                    _businessId = business.id;
+                    _section = 2;
+                    _visibleComments = 15;
+                  }),
+                  onAnalyze: () => setState(() {
+                    _businessId = business.id;
+                    _section = 1;
+                  }),
                 ),
               ),
-            );
-          }).toList(),
+          ],
         );
       },
     );
@@ -1216,7 +1151,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 10, color: PanelPalette.of(context).muted),
+            style: TextStyle(
+              fontSize: 10,
+              color: PanelPalette.of(context).muted,
+            ),
           ),
           const Spacer(),
           Text(
@@ -1247,7 +1185,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     'Comparación de locales',
     'Cada dimensión usa solo sus calificaciones disponibles.',
     Column(
-      children: _businesses.values
+      children: _businessesForReviews(_reviews.values.toList())
           .where((b) => _businessId == null || b.id == _businessId)
           .map((b) {
             final stats = ReviewStatistics(
@@ -1263,11 +1201,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 10),
-                  _dimension('General', stats.rating, PanelPalette.of(context).ink),
+                  _dimension(
+                    'General',
+                    stats.rating,
+                    PanelPalette.of(context).ink,
+                  ),
                   const SizedBox(height: 8),
-                  _dimension('Servicio', stats.service, PanelPalette.of(context).accent),
+                  _dimension(
+                    'Servicio',
+                    stats.service,
+                    PanelPalette.of(context).accent,
+                  ),
                   const SizedBox(height: 8),
-                  _dimension('Alimentos', stats.food, PanelPalette.of(context).accent),
+                  _dimension(
+                    'Alimentos',
+                    stats.food,
+                    PanelPalette.of(context).accent,
+                  ),
                 ],
               ),
             );
@@ -1275,10 +1225,43 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           .toList(),
     ),
   );
+  List<String> get _readingFilters => [
+    _businessId == null
+        ? 'Todos los locales'
+        : 'Local: ${_businessName(_businessId!)}',
+    _career == null
+        ? 'Todas las carreras'
+        : 'Carrera: ${_academics.name(_career)}',
+    _group == null ? 'Todos los grupos' : 'Grupo: ${_academics.name(_group)}',
+    switch (_period) {
+      AdminPeriod.all => 'Todo el historial',
+      AdminPeriod.week => 'Últimos 7 días',
+      AdminPeriod.month => 'Últimos 30 días',
+      AdminPeriod.quarter => 'Últimos 90 días',
+    },
+    switch (_timeOfDay) {
+      CampusTimeOfDay.all => 'Todas las horas de publicación',
+      CampusTimeOfDay.morning => 'Publicadas de 06 a 12 h',
+      CampusTimeOfDay.afternoon => 'Publicadas de 12 a 18 h',
+      CampusTimeOfDay.evening => 'Publicadas de 18 a 06 h',
+    },
+    if (_negativeOnly) 'Solo 0–2 estrellas',
+    if (_searchController.text.trim().isNotEmpty)
+      'Comentario: “${_searchController.text.trim()}”',
+  ];
+
   Widget _charts(ReviewStatistics stats) => LayoutBuilder(
-    builder: (context, c) {
-      final wide = c.maxWidth >= 800;
-      final width = wide ? (c.maxWidth - 18) / 2 : c.maxWidth;
+    builder: (context, constraints) {
+      final wide =
+          constraints.maxWidth >= 850 &&
+          MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+      final width = wide
+          ? (constraints.maxWidth - 18) / 2
+          : constraints.maxWidth;
+      final byBusiness = stats.byBusiness;
+      final trendId =
+          _businessId ??
+          (byBusiness.length == 1 ? byBusiness.keys.single : null);
       return Wrap(
         spacing: 18,
         runSpacing: 18,
@@ -1286,159 +1269,45 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           SizedBox(
             width: width,
             child: _panel(
-              'Evolución de la experiencia',
-              'Promedio diario · días con opiniones · escala 0–5',
-              _trend(stats),
-            ),
-          ),
-          SizedBox(
-            width: width,
-            child: _panel(
-              'Distribución de estrellas',
-              'Cantidad de opiniones por calificación',
-              Column(
-                children: [
-                  for (var star = 5; star >= 0; star--)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Text(
-                              '$star ★',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(5),
-                              child: LinearProgressIndicator(
-                                value: stats.validCount == 0
-                                    ? 0
-                                    : stats.histogram[star]! / stats.validCount,
-                                minHeight: 14,
-                                backgroundColor: PanelPalette.of(context).layer,
-                                color: star <= 2
-                                    ? const Color(0xFFEA8A76)
-                                    : star == 3
-                                    ? PanelPalette.of(context).accent
-                                    : const Color(0xFF00A788),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            width: 24,
-                            child: Text(
-                              '${stats.histogram[star]}',
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: PanelPalette.of(context).muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+              trendId == null
+                  ? 'Evolución por local'
+                  : 'Evolución de ${_businessName(trendId)}',
+              'Promedio diario de un local · escala 0–5. Solo se unen los días con calificaciones; un día sin datos no equivale a cero.',
+              trendId == null
+                  ? _empty(
+                      'Elige Analizar local en una tarjeta o selecciona un local en los filtros para ver su evolución.',
+                    )
+                  : _trend(byBusiness[trendId] ?? ReviewStatistics(const [])),
             ),
           ),
           SizedBox(
             width: width,
             child: _panel(
               'La opinión por carrera',
-              'Promedio general y número de opiniones',
-              stats.byCareer.isEmpty
-                  ? _empty('Sin opiniones en este periodo.')
-                  : Column(
-                      children:
-                          (stats.byCareer.entries.toList()..sort(
-                                (a, b) => b.value.reviews.length.compareTo(
-                                  a.value.reviews.length,
-                                ),
-                              ))
-                              .map(
-                                (e) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              _careerName(e.value),
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                          Text(
-                                            '${_mean(e.value.rating)} ★ · ${e.value.reviews.length}',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: PanelPalette.of(context).muted,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 7),
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(4),
-                                        child: LinearProgressIndicator(
-                                          value: (e.value.rating ?? 0) / 5,
-                                          semanticsLabel: _careerName(e.value),
-                                          semanticsValue: e.value.rating == null
-                                              ? 'Sin valoraciones'
-                                              : null,
-                                          minHeight: 8,
-                                          backgroundColor: PanelPalette.of(context).border,
-                                          color: PanelPalette.of(context).accent,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                    ),
+              'Promedio general y valoraciones disponibles de los locales seleccionados',
+              CareerRatings(
+                key: const ValueKey('career-ratings'),
+                statistics: stats,
+                name: _careerName,
+              ),
             ),
           ),
           SizedBox(
-            width: width,
+            width: constraints.maxWidth,
             child: _panel(
               'Lectura de los resultados',
-              'Indicadores para conversar, no para sancionar automáticamente',
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _explanation(
-                    Icons.star_outline,
-                    'Promedios con contexto',
-                    'Cada opinión válida pesa lo mismo. Una calificación aislada no representa a todo el alumnado.',
-                  ),
-                  const SizedBox(height: 18),
-                  _explanation(
-                    Icons.people_outline,
-                    'Carrera y grupo',
-                    'Carrera y grupo registrados en la opinión; pueden incluir datos históricos o importados. Los campos ausentes aparecen como “Sin informar”.',
-                  ),
-                  const SizedBox(height: 18),
-                  _explanation(
-                    Icons.schedule,
-                    'Horario de publicación',
-                    'El filtro horario corresponde a cuándo se envió la opinión; no mide tiempo de espera ni entrega.',
-                  ),
-                ],
+              'Qué se está midiendo y cómo usar esta selección',
+              ResultsReading(
+                key: const ValueKey('results-reading'),
+                statistics: stats,
+                loadedCount: _reviews.length,
+                filters: _readingFilters,
+                partial: _hasMore,
+                onReviewNegative: () => setState(() {
+                  _negativeOnly = true;
+                  _section = 2;
+                  _visibleComments = 15;
+                }),
               ),
             ),
           ),
@@ -1463,7 +1332,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.insights, color: PanelPalette.of(context).accent, size: 32),
+              Icon(
+                Icons.insights,
+                color: PanelPalette.of(context).accent,
+                size: 32,
+              ),
               const SizedBox(height: 10),
               Text(
                 '${_mean(points.first.value.rating)} ★',
@@ -1478,7 +1351,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               Text(
                 'Se necesitan más días para mostrar una tendencia.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: PanelPalette.of(context).muted),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: PanelPalette.of(context).muted,
+                ),
               ),
             ],
           ),
@@ -1501,8 +1377,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               show: true,
               drawVerticalLine: false,
               horizontalInterval: 1,
-              getDrawingHorizontalLine: (_) =>
-                  FlLine(color: PanelPalette.of(context).border, strokeWidth: 1),
+              getDrawingHorizontalLine: (_) => FlLine(
+                color: PanelPalette.of(context).border,
+                strokeWidth: 1,
+              ),
             ),
             borderData: FlBorderData(show: false),
             titlesData: FlTitlesData(
@@ -1582,37 +1460,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     );
   }
 
-  Widget _explanation(IconData icon, String title, String body) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(icon, size: 22, color: PanelPalette.of(context).accent),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: PanelPalette.of(context).ink,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              body,
-              style: TextStyle(
-                fontSize: 11,
-                color: PanelPalette.of(context).muted,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
   String _date(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
   Widget _comments(List<AdminReview> reviews) {
@@ -1627,7 +1474,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       Column(
         children: [
           for (var i = 0; i < reviews.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: PanelPalette.of(context).border),
+            if (i > 0)
+              Divider(height: 1, color: PanelPalette.of(context).border),
             InkWell(
               onTap: () => _openReview(reviews[i]),
               borderRadius: BorderRadius.circular(14),
@@ -1795,7 +1643,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           const SizedBox(height: 5),
           Text(
             subtitle,
-            style: TextStyle(fontSize: 10, color: PanelPalette.of(context).muted),
+            style: TextStyle(
+              fontSize: 10,
+              color: PanelPalette.of(context).muted,
+            ),
           ),
           const SizedBox(height: 24),
           content,
@@ -1829,7 +1680,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.inbox_outlined, color: PanelPalette.of(context).muted, size: 30),
+        Icon(
+          Icons.inbox_outlined,
+          color: PanelPalette.of(context).muted,
+          size: 30,
+        ),
         const SizedBox(height: 10),
         Text(
           text,

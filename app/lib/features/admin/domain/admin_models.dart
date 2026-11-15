@@ -126,12 +126,14 @@ class AdminFilter {
     if (businessId != null && review.businessId != businessId) return false;
     if (careerId != null && review.careerId != null) {
       if (review.careerId != careerId) return false;
-    } else if (career != null && review.career != career)
+    } else if (career != null && review.career != career) {
       return false;
+    }
     if (groupId != null && review.groupId != null) {
       if (review.groupId != groupId) return false;
-    } else if (group != null && review.group != group)
+    } else if (group != null && review.group != group) {
       return false;
+    }
     if (negativeOnly && !review.isNegative) return false;
     if (search.trim().isNotEmpty &&
         !review.comment.toLowerCase().contains(search.trim().toLowerCase())) {
@@ -186,8 +188,11 @@ class ReviewStatistics {
   double? get rating => average((r) => r.rating);
   double? get service => average((r) => r.serviceRating);
   double? get food => average((r) => r.foodRating);
-  int get validCount =>
-      reviews.where((r) => validRating(r.rating) != null).length;
+  int countRatings(int? Function(AdminReview) select) =>
+      reviews.where((r) => validRating(select(r)) != null).length;
+  int get validCount => countRatings((r) => r.rating);
+  int get serviceCount => countRatings((r) => r.serviceRating);
+  int get foodCount => countRatings((r) => r.foodRating);
   int get negativeCount => reviews.where((r) => r.isNegative).length;
   double? get negativePercent =>
       validCount == 0 ? null : 100 * negativeCount / validCount;
@@ -195,6 +200,14 @@ class ReviewStatistics {
     for (var star = 0; star <= 5; star++)
       star: reviews.where((r) => r.rating == star).length,
   };
+  Map<String, ReviewStatistics> get byBusiness {
+    final grouped = <String, List<AdminReview>>{};
+    for (final review in reviews) {
+      grouped.putIfAbsent(review.businessId, () => []).add(review);
+    }
+    return grouped.map((id, value) => MapEntry(id, ReviewStatistics(value)));
+  }
+
   Map<String, ReviewStatistics> get byCareer {
     final grouped = <String, List<AdminReview>>{};
     for (final review in reviews) {

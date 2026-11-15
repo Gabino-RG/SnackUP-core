@@ -174,9 +174,8 @@ void main() {
         MaterialApp(home: AdminDashboardScreen(repository: repo)),
       );
       await tester.pumpAndSettle();
-      Finder dimension(String label) => find.byWidgetPredicate(
-        (w) => w is LinearProgressIndicator && w.semanticsLabel == label,
-      );
+      Finder dimension(String label) =>
+          find.byKey(ValueKey('local-aspect-local-$label'));
       for (final label in ['Servicio', 'Alimentos']) {
         await tester.ensureVisible(dimension(label));
         await tester.pumpAndSettle();
@@ -193,7 +192,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester.getSemantics(dimension(label)).getSemanticsData().value,
-          '0%',
+          '0.0 de 5 estrellas; 1 respuesta',
         );
       }
       expect(tester.takeException(), isNull);
@@ -216,8 +215,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Carrera vigente'), findsNWidgets(2));
       expect(find.text('Carrera histórica'), findsOneWidget);
-      expect(find.text('2.0 ★ · 2'), findsOneWidget);
-      expect(find.text('5.0 ★ · 1'), findsOneWidget);
+      expect(find.text('Promedio: 2.0 / 5'), findsNWidgets(2));
+      expect(find.text('2 valoraciones generales'), findsOneWidget);
+      expect(find.text('Promedio: 5.0 / 5'), findsOneWidget);
       expect(find.text('Nombre anterior'), findsNothing);
       expect(find.textContaining('career-a'), findsNothing);
       expect(find.textContaining('career-b'), findsNothing);

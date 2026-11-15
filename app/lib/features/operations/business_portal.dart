@@ -152,10 +152,11 @@ class _BusinessPortalState extends State<BusinessPortal>
   }
 
   void _message(Object e) {
-    if (mounted)
+    if (mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(operationsMessage(e))));
+    }
   }
 
   Future<void> _action(KitchenOrder order) async {
@@ -277,11 +278,31 @@ class _BusinessPortalState extends State<BusinessPortal>
         bottomNavigationBar: wide
             ? null
             : NavigationBar(
+                labelTextStyle: WidgetStateProperty.resolveWith(
+                  (states) => TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 0,
+                    fontWeight: states.contains(WidgetState.selected)
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: states.contains(WidgetState.selected)
+                        ? PanelPalette.of(context).ink
+                        : PanelPalette.of(context).muted,
+                  ),
+                ),
                 selectedIndex: _section,
                 onDestinationSelected: _navigate,
                 destinations: [
                   for (var i = 0; i < _labels.length; i++)
-                    NavigationDestination(icon: _navIcon(i), label: _labels[i]),
+                    DefaultTextStyle.merge(
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      child: NavigationDestination(
+                        icon: _navIcon(i),
+                        label: _labels[i],
+                      ),
+                    ),
                 ],
               ),
         body: SafeArea(
@@ -305,7 +326,15 @@ class _BusinessPortalState extends State<BusinessPortal>
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.circle, size: 9, color: AdminColors.teal),
+                    Icon(
+                      b?.isOpen == true
+                          ? Icons.check_circle_rounded
+                          : Icons.pause_circle_outline_rounded,
+                      size: 19,
+                      color: b?.isOpen == true
+                          ? const Color(0xFF7BE5CE)
+                          : Colors.white70,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -468,12 +497,38 @@ class _BusinessPortalState extends State<BusinessPortal>
                 runSpacing: 12,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(
-                    'Cocina',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: PanelPalette.of(context).ink,
+                  SizedBox(
+                    width: wide ? 320 : c.maxWidth - 32,
+                    child: Row(
+                      children: [
+                        _stageEmblem(
+                          Icons.receipt_long_rounded,
+                          PanelPalette.of(context).accent,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Gestión de pedidos',
+                                style: TextStyle(
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.w800,
+                                  color: PanelPalette.of(context).ink,
+                                ),
+                              ),
+                              Text(
+                                'De la cocina a la entrega',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: PanelPalette.of(context).muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   SizedBox(
@@ -542,7 +597,7 @@ class _BusinessPortalState extends State<BusinessPortal>
                                 body: {'businessId': widget.businessId},
                               );
                               await _kitchen.refresh();
-                              if (mounted)
+                              if (context.mounted) {
                                 await showDialog<void>(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
@@ -576,6 +631,7 @@ class _BusinessPortalState extends State<BusinessPortal>
                                     ],
                                   ),
                                 );
+                              }
                             } catch (e) {
                               _message(e);
                             }
@@ -600,6 +656,27 @@ class _BusinessPortalState extends State<BusinessPortal>
     );
   }
 
+  Color _stageColor(int index) => switch (index) {
+    0 => PanelPalette.of(context).pending,
+    1 => Theme.of(context).colorScheme.primary,
+    _ => PanelPalette.of(context).accent,
+  };
+
+  IconData _stageIcon(int index) => [
+    Icons.access_time_rounded,
+    Icons.restaurant_rounded,
+    Icons.check_circle_rounded,
+  ][index];
+
+  Widget _stageEmblem(IconData icon, Color color) => Container(
+    padding: const EdgeInsets.all(11),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .12),
+      shape: BoxShape.circle,
+    ),
+    child: Icon(icon, color: color, size: 25),
+  );
+
   Widget _column(int index, List<KitchenOrder> orders) => Container(
     margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
     decoration: BoxDecoration(
@@ -608,23 +685,71 @@ class _BusinessPortalState extends State<BusinessPortal>
     ),
     child: Column(
       children: [
-        Padding(
+        Container(
           padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _stageColor(index).withValues(alpha: .07),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            border: Border(
+              bottom: BorderSide(
+                color: _stageColor(index).withValues(alpha: .2),
+              ),
+            ),
+          ),
           child: Row(
             children: [
-              Icon(
-                [
-                  Icons.inbox_outlined,
-                  Icons.soup_kitchen_outlined,
-                  Icons.shopping_bag_outlined,
-                ][index],
-                color: PanelPalette.of(context).ink,
+              _stageEmblem(_stageIcon(index), _stageColor(index)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ['Nuevos', 'Preparando', 'Listos para entregar'][index],
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        color: _stageColor(index),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      [
+                        'Revisa y acepta cada pedido',
+                        'Aceptados y en preparación',
+                        'Verifica el código al entregar',
+                      ][index],
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: PanelPalette.of(context).muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${['Nuevos', 'Preparando', 'Listos para entregar'][index]} · ${orders.length}',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+              Semantics(
+                label: counted(
+                  orders.length,
+                  'pedido en esta etapa',
+                  'pedidos en esta etapa',
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PanelPalette.of(context).surface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${orders.length}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: _stageColor(index),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -633,13 +758,37 @@ class _BusinessPortalState extends State<BusinessPortal>
         Expanded(
           child: orders.isEmpty
               ? Center(
-                  child: Padding(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
-                      _kitchen.lastSync == null
-                          ? 'Esperando conexión…'
-                          : 'Sin pedidos en esta etapa.',
-                      textAlign: TextAlign.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _stageEmblem(
+                          _stageIcon(index),
+                          PanelPalette.of(context).muted,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _kitchen.lastSync == null
+                              ? 'Esperando conexión…'
+                              : _search.isNotEmpty
+                              ? 'Sin coincidencias en esta etapa.'
+                              : 'Sin pedidos en esta etapa.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _search.isNotEmpty
+                              ? 'Prueba con otro número o nombre.'
+                              : 'Los pedidos aparecerán aquí al actualizarse.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: PanelPalette.of(context).muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -680,27 +829,42 @@ class _BusinessPortalState extends State<BusinessPortal>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
-                  Expanded(
+                  Text(
+                    'Pedido #${o.number}',
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: PanelPalette.of(
+                        context,
+                      ).accent.withValues(alpha: .10),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Text(
-                      'Pedido #${o.number}',
-                      style: const TextStyle(
-                        fontSize: 19,
+                      money(o.totalCents),
+                      style: TextStyle(
+                        color: PanelPalette.of(context).accent,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                  Text(
-                    '${minutes} min',
-                    style: TextStyle(
-                      color: minutes >= 20
-                          ? PanelPalette.of(context).danger
-                          : PanelPalette.of(context).muted,
-                    ),
-                  ),
                 ],
               ),
+              const SizedBox(height: 8),
               Text(
                 o.customer,
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -722,8 +886,23 @@ class _BusinessPortalState extends State<BusinessPortal>
                   style: TextStyle(color: accent, fontWeight: FontWeight.w700),
                 ),
               ),
-              if (o.scheduledAt != null)
-                Text('Recogida: ${campusStamp(o.scheduledAt)}'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _infoChip(
+                    Icons.access_time_rounded,
+                    'Hace $minutes min',
+                    PanelPalette.of(context).muted,
+                  ),
+                  if (o.scheduledAt != null)
+                    _infoChip(
+                      Icons.schedule_rounded,
+                      'Recogida: ${campusStamp(o.scheduledAt)}',
+                      Theme.of(context).colorScheme.primary,
+                    ),
+                ],
+              ),
               const Divider(),
               for (final item in o.items)
                 Padding(
@@ -746,7 +925,7 @@ class _BusinessPortalState extends State<BusinessPortal>
                   ),
                 ),
               Text(
-                '${money(o.totalCents)} · ${paymentLabel(o.payment)}',
+                '${counted(o.items.fold<int>(0, (total, item) => total + item.quantity), 'producto', 'productos')} · ${paymentLabel(o.payment)}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 14),
@@ -804,12 +983,31 @@ class _BusinessPortalState extends State<BusinessPortal>
     );
   }
 
+  Widget _infoChip(IconData icon, String text, Color color) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .08),
+      borderRadius: BorderRadius.circular(9),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(text, style: TextStyle(fontSize: 12, color: color)),
+        ),
+      ],
+    ),
+  );
+
   Widget _settings() {
     final b = _kitchen.business;
-    if (b == null)
+    if (b == null) {
       return const Center(
         child: Text('Actualiza la conexión para ver tu local.'),
       );
+    }
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
