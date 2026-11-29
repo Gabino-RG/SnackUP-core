@@ -1,3 +1,4 @@
+import '../../widgets/order_items_summary.dart';
 import '../../widgets/product_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -380,7 +381,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
             const SizedBox(height: 16),
 
             // RESUMEN DE PRODUCTOS
-            _buildOrderItemsSummary(items),
+            OrderItemsSummary(key: ValueKey(doc.id), items: items),
 
             const SizedBox(height: 16),
 
@@ -711,50 +712,6 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildOrderItemsSummary(List<dynamic> items) {
-    final totalItems = items.fold<int>(
-      0,
-      (sum, item) => sum + (item['quantity'] as int? ?? 1),
-    );
-    final itemsSummary = items
-        .map((item) => '${item['quantity']}x ${item['name']}')
-        .take(2)
-        .join(', ');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Resumen del Pedido',
-          style: AppText.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          itemsSummary,
-          style: AppText.body.copyWith(color: AppColors.textPrimary),
-        ),
-        if (items.length > 2) ...[
-          const SizedBox(height: 4),
-          Text(
-            '+ ${items.length - 2} productos más',
-            style: AppText.notes.copyWith(color: AppColors.textSecondary),
-          ),
-        ],
-        const SizedBox(height: 4),
-        Text(
-          '$totalItems productos en total',
-          style: AppText.notes.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-          ),
-        ),
-      ],
     );
   }
 
