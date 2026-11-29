@@ -6,17 +6,52 @@ import 'add_edit_product_screen.dart';
 import 'package:snackup/theme/app_colors.dart';
 import 'package:snackup/theme/app_text.dart';
 
-class ManageMenuScreen extends StatelessWidget {
+class ManageMenuScreen extends StatefulWidget {
   final String businessId;
   const ManageMenuScreen({super.key, required this.businessId});
 
   @override
-  Widget build(BuildContext context) {
-    final Stream<QuerySnapshot> productsStream = FirebaseFirestore.instance
-        .collection('products')
-        .where('businessId', isEqualTo: businessId)
-        .snapshots();
+  State<ManageMenuScreen> createState() => _ManageMenuScreenState();
+}
 
+class _ManageMenuScreenState extends State<ManageMenuScreen> {
+  int _revision = 0;
+  late Stream<QuerySnapshot> _productsStream = _watchProducts();
+
+  Stream<QuerySnapshot> _watchProducts() => FirebaseFirestore.instance
+      .collection('products')
+      .where('businessId', isEqualTo: widget.businessId)
+      .snapshots(includeMetadataChanges: true);
+
+  @override
+  void didUpdateWidget(covariant ManageMenuScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.businessId != widget.businessId) {
+      _revision++;
+      _productsStream = _watchProducts();
+    }
+  }
+
+  Future<void> _openEditor({String? productId}) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AddEditProductScreen(
+          businessId: widget.businessId,
+          productId: productId,
+        ),
+      ),
+    );
+    if (!mounted || changed != true) return;
+    // Recreate photo listeners on return, including replacements where
+    // hasPhoto remains true and the product ID has not changed.
+    setState(() {
+      _revision++;
+      _productsStream = _watchProducts();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -31,7 +66,8 @@ class ManageMenuScreen extends StatelessWidget {
         foregroundColor: AppColors.textPrimary,
       ),
       body: StreamBuilder<QuerySnapshot>(
-        stream: productsStream,
+        key: ValueKey(_revision),
+        stream: _productsStream,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return _buildErrorState(
@@ -53,14 +89,7 @@ class ManageMenuScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) =>
-                  AddEditProductScreen(businessId: businessId),
-            ),
-          );
-        },
+        onPressed: () => _openEditor(),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 4,
@@ -154,7 +183,7 @@ class ManageMenuScreen extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) =>
-                      AddEditProductScreen(businessId: businessId),
+                      AddEditProductScreen(businessId: widget.businessId),
                 ),
               );
             },
@@ -298,16 +327,7 @@ class ManageMenuScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         elevation: 1,
         child: InkWell(
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => AddEditProductScreen(
-                  businessId: product['businessId'],
-                  productId: doc.id,
-                ),
-              ),
-            );
-          },
+          onTap: () => _openEditor(productId: doc.id),
           borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -462,3 +482,4 @@ class ManageMenuScreen extends StatelessWidget {
     return AppColors.success;
   }
 }
+

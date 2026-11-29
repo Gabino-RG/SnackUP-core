@@ -114,7 +114,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
         removePhoto: _removePhoto,
       );
 
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(true);
     } on FirebaseException catch (error) {
       _showError(
         error.code == 'permission-denied'
@@ -624,7 +624,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Producto eliminado.')));
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
     } on FirebaseException catch (error) {
       _showError(
         error.code == 'permission-denied'
