@@ -160,68 +160,71 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
         foregroundColor: AppColors.textPrimary,
         actions: _isEditing ? [_buildDeleteButton()] : null,
       ),
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // HEADER INFORMATIVO
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.tertiary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.tertiary.withOpacity(0.3),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline_rounded,
-                            color: AppColors.tertiary,
-                            size: 20,
+      body: SafeArea(
+        top: false,
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(20.0),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // HEADER INFORMATIVO
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.tertiary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.tertiary.withOpacity(0.3),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _isEditing
-                                  ? 'Actualiza la información de tu producto'
-                                  : 'Agrega un nuevo producto a tu menú',
-                              style: AppText.notes.copyWith(
-                                color: AppColors.tertiary,
-                                fontWeight: FontWeight.w500,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              color: AppColors.tertiary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _isEditing
+                                    ? 'Actualiza la información de tu producto'
+                                    : 'Agrega un nuevo producto a tu menú',
+                                style: AppText.notes.copyWith(
+                                  color: AppColors.tertiary,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 24),
 
-                    // SELECTOR DE IMAGEN MEJORADO
-                    _buildPhotoPicker(),
+                      // SELECTOR DE IMAGEN MEJORADO
+                      _buildPhotoPicker(),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // FORMULARIO MEJORADO
-                    _buildFormFields(),
+                      // FORMULARIO MEJORADO
+                      _buildFormFields(),
 
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 24),
 
-                    // BOTÓN DE GUARDAR MEJORADO
-                    _buildSaveButton(),
-                  ],
+                      // BOTÓN DE GUARDAR MEJORADO
+                      _buildSaveButton(),
+                    ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 
