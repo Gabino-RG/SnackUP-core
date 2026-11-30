@@ -1,0 +1,68 @@
+00:00 +0: loading C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/delivery_qr_test.dart
+00:00 +0: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/delivery_qr_test.dart: accepts the QR generated for the current order
+00:00 +1: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/delivery_qr_test.dart: rejects a QR belonging to another order
+00:00 +2: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/delivery_qr_test.dart: rejects the former student control number QR
+00:00 +3: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/delivery_qr_test.dart: rejects an unprefixed order ID as a scanned QR
+00:00 +4: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/delivery_qr_test.dart: rejects empty scanned values and empty order IDs
+00:01 +5: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: acceptance deducts available stock and records the exact reservation
+00:01 +6: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: the last units can be accepted without changing operator visibility
+00:01 +7: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: a second order cannot reserve units already committed by another order
+00:01 +8: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: repeating acceptance is a no-op instead of a second deduction
+00:01 +9: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: ready preserves the reservation without another product write
+00:01 +10: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: cancelling preparing returns committed units exactly once
+00:01 +11: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: cancelling ready returns committed units exactly once
+00:01 +12: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: cancelling pending does not touch inventory
+00:01 +13: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: completion consumes the reservation without returning sold units
+00:01 +14: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: legacy orders with stockReserved=null never create replacement units
+00:01 +15: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: legacy orders with stockReserved=false never create replacement units
+00:01 +16: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: invalid transitions and blank cancellation reasons are rejected
+00:01 +17: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: missing, hidden, foreign or invalid inventory cannot be reserved
+00:01 +18: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_fulfillment_service_test.dart: duplicate lines and inconsistent reservation markers are rejected
+00:02 +19: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_items_summary_test.dart: despliega todos los productos y notas y permite contraer
+00:02 +20: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_items_summary_test.dart: dos productos distintos no requieren desplegar por su cantidad
+00:02 +21: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/order_items_summary_test.dart: expandir un pedido no expande otro
+00:03 +22: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +23: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +24: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +25: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +26: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +27: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +28: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo inválido no envía una solicitud
+00:04 +29: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: envía el correo sin espacios y confirma el resultado
+00:04 +30: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un fallo de red permite reintentar el envío
+00:04 +31: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un correo desconocido recibe la misma confirmación
+00:04 +32: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: bloquea envíos duplicados y atrás mientras espera la respuesta
+00:04 +33: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: una respuesta después de cerrar no vuelve a navegar ni muestra mensajes
+00:04 +34: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/password_recovery_test.dart: un error inesperado no cierra el diálogo ni expone detalles internos
+00:07 +35: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_service_test.dart: convierte PNG a JPEG y conserva una foto pequeña sin agrandarla
+00:07 +36: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_service_test.dart: reduce una foto grande conservando proporción y límite de bytes
+00:07 +37: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_service_test.dart: comprime una foto con mucho detalle dentro del límite de Firestore
+00:08 +38: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un producto sin foto no accede a Firebase
+00:08 +39: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un producto sin foto no accede a Firebase
+00:08 +40: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un producto sin foto no accede a Firebase
+00:08 +41: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un producto sin foto no accede a Firebase
+00:08 +42: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: muestra los bytes de la foto del producto
+00:09 +43: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: la eliminación de la foto retira la imagen anterior
+00:09 +44: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/reorder_plan_test.dart: reorders with the current name, price and image, preserving quantity
+00:09 +45: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un fallo de lectura muestra el estado sin foto
+00:09 +46: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un fallo de lectura muestra el estado sin foto
+00:09 +47: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un fallo de lectura muestra el estado sin foto
+00:09 +48: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un fallo de lectura muestra el estado sin foto
+00:09 +49: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: un fallo de lectura muestra el estado sin foto
+00:09 +50: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/reorder_plan_test.dart: malformed or repeated history cannot overwrite the same cart line
+00:09 +51: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: rechaza datos vacíos o mayores del límite
+00:09 +52: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: cambiar de producto no conserva su foto anterior
+00:09 +53: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: una ruta local antigua usa el estado sin foto
+00:09 +54: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/product_photo_test.dart: bytes que no son una imagen no rompen la pantalla
+00:10 +55: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: consulta Open-Meteo por HTTPS y convierte la respuesta
+00:10 +56: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: reutiliza el dato durante 15 minutos sin otra petición
+00:10 +57: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: un fallo conserva el último dato válido menor de una hora
+00:10 +58: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: sin dato previo devuelve null cuando no hay conexión
+00:10 +59: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: rechaza HTTP no exitoso y respuestas con datos inválidos
+00:10 +60: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: el timeout devuelve null y permite continuar sin clima
+00:10 +61: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/weather_service_test.dart: una respuesta inválida no sustituye la caché válida
+00:10 +62: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/widget_test.dart: espera a los servicios antes de mostrar la aplicación
+00:11 +63: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/widget_test.dart: un fallo de inicio permite reintentar sin cerrar la app
+00:11 +64: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/widget_test.dart: reconstruir el widget no repite la inicialización
+00:11 +65: C:/Users/video/Documents/JC/SnackUP-Sprint10-Entrega/test/widget_test.dart: captura también un fallo síncrono del inicializador
+00:11 +66: All tests passed!

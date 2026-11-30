@@ -1,0 +1,46 @@
+SNACKUP SPRINT 10 - PRUEBAS Y CIERRE
+29 de noviembre de 2026
+
+CORTE ACTUAL: 1.0.4+14
+CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.
+CI: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+Android: Samsung SM-S908E, Android 16/API36, usuario0 y versionCode14 verificados. Estudiante y negocio beta: CRUD, dos pedidos, reserva/cancelación, QR físico, estadísticas, historial y recompra a precio actual probados. Cámara cerrada al terminar. Producto QA eliminado; negocio cerrado.
+Despliegue: Reglas publicadas y fuente exacta verificada; sonda posterior 9/9. Seis índices compuestos requeridos habilitados,11 totales preservados y exención imageBytes confirmada. Flujo móvil completo del negocio beta y limpieza comprobados.
+
+EVIDENCIA HISTÓRICA SEPARADA: 1.0.2+12
+40 pruebas Flutter aprobadas en Flutter 3.32.0 / Dart 3.8.0. Análisis: 0 errores, 0 advertencias y 188 avisos informativos.
+Samsung SM-S908E, Android 16 / API 36
+Instalación: 29 de noviembre de 2026, 19:31:53, Ciudad de México
+La revisión previa cubrió registro/login, catálogo, búsqueda, favoritos y carrito.
+No cubrió pedido completo entre roles, entrega QR ni CRUD de negocio.
+
+CASOS A REGISTRAR SOBRE EL APK Y REGLAS FINALES
+M01 Instalar el APK identificado por SHA256 y comprobar versión y arranque.
+M02 Registro/login, error de credenciales y cierre de sesión.
+M03 Catálogo, búsqueda, detalle, favorito, cantidades y carrito.
+M04 Crear, consultar, editar y eliminar producto temporal como dueño.
+M05 Pedido entre estudiante y negocio con preparación, listo y entrega QR.
+M06 Rechazar QR ajeno; comprobar alternativa manual y permisos de cámara.
+M07 Rechazar recogida pasada y reordenar con datos actuales.
+M08 Comprobar reserva, cancelación y consumo de stock sin doble operación.
+M09 Clima y fallos de red/API sin bloquear menú.
+M10 Reglas/índices publicados y rechazo de acceso no autorizado.
+M11 Recuperación de contraseña y recepción del correo, si se demuestra.
+Registrar fecha, ejecutor, pasos, esperado, observado, resultado y evidencia.
+
+LÍMITES
+Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.
+Avisos foreground no acreditan push con app cerrada.
+Tarjeta/Vale no acreditan pasarela de cobro.
+La cuenta beta ficticia no acredita identidad institucional.
+No sobrescribir ni atribuir a este APK los logs antiguos de docs/evidencias/.
+
+CIERRE FUNCIONAL ACREDITADO
+APK 14 exacto instalado y verificado: CI66 Flutter y135 Firestore; firma/commit/SHA256 registrados.
+Firebase publicado: reglas con SHA cotejado, seis índices requeridos habilitados y sonda remota9/9.
+Negocio beta aislado: alta/consulta/edición/eliminación reales; sin modificar el estudiante ni propietarios anteriores.
+Dos pedidos de prueba: A reservado/cancelado con restitución; B completado por QR físico. Stock3→2→3→2 y reserva final0.
+Cámara denegada con mensaje y alternativa; reintento durante uso, lectura real confirmada por usuario y cámara cerrada. No se usó envío manual válido.
+Estadísticas $12/1 completado e historial$12; recompra tomó precio actual $15 sin tercer pedido. Datos de prueba, sin cobro.
+97/97 verificaciones locales de snapshots y limpieza aprobadas; distintas de las135 comprobaciones Rules y66 Flutter.
+Producto QA eliminado, carrito/favorito QA retirados y negocio cerrado. Recuperación por correo, push cerrado y cobro no se presentan como probados.

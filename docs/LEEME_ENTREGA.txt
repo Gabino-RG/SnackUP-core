@@ -1,0 +1,32 @@
+SNACKUP - ENTREGA DEL SPRINT 10
+29 de noviembre de 2026
+
+REGISTRO ACTUAL
+Versión preparada: 1.0.4+14
+Estado de liberación: Cierre funcional acreditado en APK 14 y nube publicada; límites de producción documentados
+Commit del código: d5d537403d6bb3d027da48f8b6763a03dc372d7b
+Archivo APK: SnackUP-1.0.4+14.apk
+Tamaño APK (bytes): 82738380
+SHA256 APK: 876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd
+Firma: Académica Android Debug; firma v1 y v2 verificadas en CI
+Ejecución CI: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+Pruebas del corte: CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.
+Dispositivo / recorrido: Samsung SM-S908E, Android 16/API36, usuario0 y versionCode14 verificados. Estudiante y negocio beta: CRUD, dos pedidos, reserva/cancelación, QR físico, estadísticas, historial y recompra a precio actual probados. Cámara cerrada al terminar. Producto QA eliminado; negocio cerrado.
+Reglas y despliegue: Reglas publicadas y fuente exacta verificada; sonda posterior 9/9. Seis índices compuestos requeridos habilitados,11 totales preservados y exención imageBytes confirmada. Flujo móvil completo del negocio beta y limpieza comprobados.
+Fuentes exactas del APK entregado: https://github.com/Gabino-RG/SnackUP-core/tree/d5d537403d6bb3d027da48f8b6763a03dc372d7b
+Avance posterior de la rama: 1.0.5+15 / 1505ffde134610347ef0557c78e9e8d0995ea591 - CI aprobada; sin atribución de pruebas físicas14.
+
+DOCUMENTACIÓN
+SnackUP_Documentacion_Sprint10.pdf y Sprint10.html proceden de sprint10.json.
+ANEXOS_SPRINTS_1_9.json identifica 30 PDF originales.
+Las copias se incluyen en antecedentes/ fuera del código Git.
+La planeación y los resultados históricos no certifican el APK actual.
+
+COMPATIBILIDAD
+Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.
+
+ENTREGA
+Fecha asignada por confirmar: martes 1 o jueves 3 de diciembre de 2026. Asistencia presencial y puntual de todos los integrantes.
+Scrum Master sube APK y documentación; los demás marcan entregada.
+Todos los integrantes asisten presencialmente y puntuales.
+No incluir credenciales, archivos privados ni claves administrativas.

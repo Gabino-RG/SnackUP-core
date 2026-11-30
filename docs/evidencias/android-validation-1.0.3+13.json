@@ -1,0 +1,87 @@
+{
+  "version": "1.0.3+13",
+  "package_version_code": 13,
+  "device": "Samsung SM-S908E",
+  "android": "16 / API 36",
+  "cold_start_ms": 652,
+  "notification_permission": "Denegado; la aplicación continuó funcionando",
+  "verified": [
+    "Login y clima 11 °C",
+    "Búsqueda, detalle y favorito persistido",
+    "Añadido al carrito y eliminación",
+    "Selector horario en español",
+    "Hora pasada rechazada y futura aceptada",
+    "Pedidos activos, historial y favoritos consultados",
+    "Favorito a carrito con confirmación de precio actual",
+    "Sesión restaurada tras force-stop y reapertura",
+    "Carrito remoto conservado al reabrir; eliminado al terminar"
+  ],
+  "not_executed": [
+    "Envío de pedido",
+    "Pedido completo entre roles",
+    "Entrega QR",
+    "Publicación de nuevas reglas"
+  ],
+  "screenshots": [
+    {
+      "path": "evidencias/android-1.0.3+13/06_acceso_verificado.png",
+      "caption": "APK 13: inicio autenticado y clima cargado.",
+      "sha256": "118f85fb1172c0d76b0bc583436be0ea4a9c18304dd8f8b358bfa723028b9f97",
+      "bytes": 1209121
+    },
+    {
+      "path": "evidencias/android-1.0.3+13/16_hora_pasada_rechazada.png",
+      "caption": "APK 13: hora pasada rechazada.",
+      "sha256": "b4c52e4c1c823a661e0c3bbe191191c4bb0e05893e5a65151818b9f01e40741b",
+      "bytes": 264342
+    },
+    {
+      "path": "evidencias/android-1.0.3+13/17_hora_futura_aceptada.png",
+      "caption": "APK 13: hora futura aceptada; pedido no enviado.",
+      "sha256": "d411b4e53864ef4fb40956ff90223420ddfce719528b72cfe3cd0056c92c8dfd",
+      "bytes": 254437
+    }
+  ],
+  "scope": "Recorridos parciales del APK 13; no acreditan el APK 14 ni el despliegue propuesto.",
+  "force_stop_relaunch_ms": 313,
+  "logcat_sample": {
+    "lines_reviewed": 1000,
+    "source": "build13-validation/android/logcat-beta13.txt",
+    "absent_signatures": [
+      "FATAL EXCEPTION",
+      "Unhandled Exception",
+      "E/flutter",
+      "PERMISSION_DENIED",
+      "ANR"
+    ],
+    "scope": "Muestra acotada al proceso tras la reapertura; no acredita ausencia general de fallos.",
+    "raw_log_in_public_package": false
+  },
+  "final_cart": "Vacío; no se enviaron pedidos ni pagos.",
+  "additional_screenshots": [
+    {
+      "path": "evidencias/android-1.0.3+13/22_favorito_carrito.png",
+      "caption": "APK 13: favorito añadido al carrito con precio actual.",
+      "sha256": "209291542a9e7edd1c66c0fb0e6c0cd514d488cfd28f956b398c9a707fa5c40f",
+      "bytes": 186454
+    },
+    {
+      "path": "evidencias/android-1.0.3+13/23_sesion_restaurada.png",
+      "caption": "APK 13: sesión restaurada al reabrir.",
+      "sha256": "116d4e26a58bf705699b62b0ed185bb72ad1c02542b17c9f5d415b1f19a918cd",
+      "bytes": 1209067
+    },
+    {
+      "path": "evidencias/android-1.0.3+13/24_carrito_restaurado.png",
+      "caption": "APK 13: carrito remoto persistido tras reapertura.",
+      "sha256": "900414eaf1d9042a16f1bb3f711fa3d9080ed679ff881f860596cd692bfdb0ac",
+      "bytes": 257197
+    },
+    {
+      "path": "evidencias/android-1.0.3+13/25_carrito_vacio.png",
+      "caption": "APK 13: carrito vacío al terminar, sin enviar pedido.",
+      "sha256": "818d8fa97602e192ad0e9847f64a48d8525bd222b9da73249b834ca671574306",
+      "bytes": 104369
+    }
+  ]
+}

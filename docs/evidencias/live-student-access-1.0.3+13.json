@@ -1,0 +1,89 @@
+{
+  "project": "snackup-8fe96",
+  "startedAtUtc": "2026-11-30T02:40:08.623Z",
+  "account": "authorized-beta-student",
+  "method": "Firebase user ID token; Firestore GET and runQuery only",
+  "firestoreDocumentWrites": 0,
+  "administrativeApiCalls": 0,
+  "checks": [
+    {
+      "name": "beta_password_login",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "passed": true
+    },
+    {
+      "name": "own_profile_as_student",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "passed": true,
+      "roleIsUser": true
+    },
+    {
+      "name": "unauthenticated_own_profile_denied",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "passed": true,
+      "responseBodySuppressed": false,
+      "errorCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "unauthenticated_available_products_denied",
+      "expectedHttp": 403,
+      "observedHttp": 200,
+      "passed": false,
+      "responseBodySuppressed": true
+    },
+    {
+      "name": "authenticated_businesses_read",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "passed": true,
+      "returnedDocumentCount": 3
+    },
+    {
+      "name": "authenticated_available_products_read",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "passed": true,
+      "returnedDocumentCount": 3
+    },
+    {
+      "name": "own_orders_query",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "passed": true,
+      "returnedDocumentCount": 0
+    },
+    {
+      "name": "other_user_profile_denied",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "passed": true,
+      "responseBodySuppressed": true,
+      "errorCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "foreign_user_orders_query_denied",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "passed": true,
+      "responseBodySuppressed": true
+    }
+  ],
+  "privacy": "No passwords, tokens, email addresses, document IDs or document bodies are saved.",
+  "limits": [
+    "Tests the currently published Firebase service as a normal application user.",
+    "Does not bypass Google administrative MFA, inspect published rule source, or publish local Rules.",
+    "Does not prove Android APK build 13 installation, writes, order lifecycle, camera or business-role flows."
+  ],
+  "sources": [
+    "https://firebase.google.com/docs/reference/rest/auth#section-sign-in-email-password",
+    "https://firebase.google.com/docs/firestore/use-rest-api",
+    "https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/get",
+    "https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/runQuery",
+    "https://firebase.google.com/docs/firestore/reference/rest/v1/StructuredQuery"
+  ],
+  "finishedAtUtc": "2026-11-30T02:40:10.147Z",
+  "passed": false
+}

@@ -1,3 +1,4 @@
+import '../../widgets/product_photo.dart';
 import '../firestore_list_support.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -5,17 +6,52 @@ import 'add_edit_product_screen.dart';
 import 'package:snackup/theme/app_colors.dart';
 import 'package:snackup/theme/app_text.dart';
 
-class ManageMenuScreen extends StatelessWidget {
+class ManageMenuScreen extends StatefulWidget {
   final String businessId;
   const ManageMenuScreen({super.key, required this.businessId});
 
   @override
-  Widget build(BuildContext context) {
-    final Stream<QuerySnapshot> productsStream = FirebaseFirestore.instance
-        .collection('products')
-        .where('businessId', isEqualTo: businessId)
-        .snapshots();
+  State<ManageMenuScreen> createState() => _ManageMenuScreenState();
+}
 
+class _ManageMenuScreenState extends State<ManageMenuScreen> {
+  int _revision = 0;
+  late Stream<QuerySnapshot> _productsStream = _watchProducts();
+
+  Stream<QuerySnapshot> _watchProducts() => FirebaseFirestore.instance
+      .collection('products')
+      .where('businessId', isEqualTo: widget.businessId)
+      .snapshots(includeMetadataChanges: true);
+
+  @override
+  void didUpdateWidget(covariant ManageMenuScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.businessId != widget.businessId) {
+      _revision++;
+      _productsStream = _watchProducts();
+    }
+  }
+
+  Future<void> _openEditor({String? productId}) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AddEditProductScreen(
+          businessId: widget.businessId,
+          productId: productId,
+        ),
+      ),
+    );
+    if (!mounted || changed != true) return;
+    // Recreate photo listeners on return, including replacements where
+    // hasPhoto remains true and the product ID has not changed.
+    setState(() {
+      _revision++;
+      _productsStream = _watchProducts();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -30,16 +66,20 @@ class ManageMenuScreen extends StatelessWidget {
         foregroundColor: AppColors.textPrimary,
       ),
       body: StreamBuilder<QuerySnapshot>(
-        stream: productsStream,
+        key: ValueKey(_revision),
+        stream: _productsStream,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return _buildErrorState('Error al cargar productos', snapshot.error);
+            return _buildErrorState(
+              'Error al cargar productos',
+              snapshot.error,
+            );
           }
-          
+
           if (snapshot.connectionState == ConnectionState.waiting) {
             return _buildLoadingState();
           }
-          
+
           if (snapshot.data!.docs.isEmpty) {
             return _buildEmptyState(context);
           }
@@ -49,13 +89,7 @@ class ManageMenuScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => AddEditProductScreen(
-              businessId: businessId,
-            ),
-          ));
-        },
+        onPressed: () => _openEditor(),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 4,
@@ -79,9 +113,7 @@ class ManageMenuScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               message,
-              style: AppText.body.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: AppText.body.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -103,15 +135,11 @@ class ManageMenuScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(
-            color: AppColors.primary,
-          ),
+          CircularProgressIndicator(color: AppColors.primary),
           const SizedBox(height: 16),
           Text(
             'Cargando menú...',
-            style: AppText.body.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: AppText.body.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -140,27 +168,24 @@ class ManageMenuScreen extends StatelessWidget {
           const SizedBox(height: 24),
           Text(
             'Tu menú está vacío',
-            style: AppText.h3.copyWith(
-              color: AppColors.textPrimary,
-            ),
+            style: AppText.h3.copyWith(color: AppColors.textPrimary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
           Text(
             'Agrega tu primer producto para comenzar a recibir pedidos',
-            style: AppText.body.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: AppText.body.copyWith(color: AppColors.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
           ElevatedButton(
             onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => AddEditProductScreen(
-                  businessId: businessId,
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) =>
+                      AddEditProductScreen(businessId: widget.businessId),
                 ),
-              ));
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
@@ -190,7 +215,10 @@ class ManageMenuScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProductList(BuildContext context, List<QueryDocumentSnapshot> docs) {
+  Widget _buildProductList(
+    BuildContext context,
+    List<QueryDocumentSnapshot> docs,
+  ) {
     return CustomScrollView(
       slivers: [
         // HEADER INFORMATIVO
@@ -201,9 +229,7 @@ class ManageMenuScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.tertiary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.tertiary.withOpacity(0.3),
-              ),
+              border: Border.all(color: AppColors.tertiary.withOpacity(0.3)),
             ),
             child: Row(
               children: [
@@ -229,65 +255,59 @@ class ManageMenuScreen extends StatelessWidget {
 
         // LISTA DE PRODUCTOS AGRUPADOS
         SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final product = docs[index].data()! as Map<String, dynamic>;
-              final String category = product['category'] ?? 'SIN CATEGORÍA';
-              
-              bool isNewCategory = index == 0 || 
-                  (docs[index-1].data()! as Map<String, dynamic>)['category'] != category;
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final product = docs[index].data()! as Map<String, dynamic>;
+            final String category = product['category'] ?? 'SIN CATEGORÍA';
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ENCABEZADO DE CATEGORÍA
-                  if (isNewCategory)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              category,
-                              style: AppText.body.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                                fontSize: 14,
-                              ),
+            bool isNewCategory =
+                index == 0 ||
+                (docs[index - 1].data()! as Map<String, dynamic>)['category'] !=
+                    category;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ENCABEZADO DE CATEGORÍA
+                if (isNewCategory)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            category,
+                            style: AppText.body.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                              fontSize: 14,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Container(
-                              height: 2,
-                              color: AppColors.borders,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Container(height: 2, color: AppColors.borders),
+                        ),
+                      ],
                     ),
-                  
-                  // TARJETA DE PRODUCTO
-                  _buildProductCard(context, docs[index]),
-                ],
-              );
-            },
-            childCount: docs.length,
-          ),
+                  ),
+
+                // TARJETA DE PRODUCTO
+                _buildProductCard(context, docs[index]),
+              ],
+            );
+          }, childCount: docs.length),
         ),
 
         // ESPACIO FINAL PARA FAB
-        const SliverToBoxAdapter(
-          child: SizedBox(height: 80),
-        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 80)),
       ],
     );
   }
@@ -307,14 +327,7 @@ class ManageMenuScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         elevation: 1,
         child: InkWell(
-          onTap: () {
-            Navigator.of(context).push(MaterialPageRoute(
-              builder: (context) => AddEditProductScreen(
-                businessId: product['businessId'],
-                productId: doc.id,
-              ),
-            ));
-          },
+          onTap: () => _openEditor(productId: doc.id),
           borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -330,14 +343,13 @@ class ManageMenuScreen extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: imageUrl.isNotEmpty
-                        ? Image.network(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                _buildImagePlaceholder(),
-                          )
-                        : _buildImagePlaceholder(),
+                    child: ProductPhoto(
+                      productId: doc.id,
+                      hasPhoto: product['hasPhoto'] == true,
+                      legacyUrl: imageUrl,
+                      width: 70,
+                      height: 70,
+                    ),
                   ),
                 ),
 
@@ -464,25 +476,10 @@ class ManageMenuScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildImagePlaceholder() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.componentBase,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.fastfood_rounded,
-          color: AppColors.textSecondary.withOpacity(0.4),
-          size: 30,
-        ),
-      ),
-    );
-  }
-
   Color _getStockColor(int stock) {
     if (stock == 0) return AppColors.error;
     if (stock <= 5) return AppColors.warning;
     return AppColors.success;
   }
 }
+

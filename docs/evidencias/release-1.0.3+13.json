@@ -1,0 +1,143 @@
+{
+  "version": "1.0.3+13",
+  "code_commit": "8a557335d9d59951b96dcd91c683ea3e955b32fd",
+  "apk_filename": "SnackUP-1.0.3+13.apk",
+  "apk_sha256": "f4e84ecc7fd5fb6ddc426fd8ad46b11fa701bb3309374b1c4270b9f6a648b0c3",
+  "apk_bytes": 82738384,
+  "ci_url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/46339196138",
+  "ci_status": "Aprobada: jobs android-apk y firestore-rules. Flutter 3.32.4 en CI Android.",
+  "artifact_id": 15341294141,
+  "signature": "Académica Android Debug; esquemas v1 y v2 verificados en CI",
+  "local_evidence": [
+    {
+      "file": "docs/evidencias/flutter-tests-1.0.3+13.txt",
+      "sha256": "e41aba22797b0820052cf9e1e96f3cb77351c6823148129ea796a6d4dda5c1db",
+      "bytes": 10192,
+      "scope": "Ejecución local del corte 1.0.3+13; no prueba dispositivo ni Firebase publicado."
+    },
+    {
+      "file": "docs/evidencias/flutter-analyze-1.0.3+13.txt",
+      "sha256": "3f5c74a2a3572f95e67c033b336787dfe523ea0072e5ed84799b94052889ff42",
+      "bytes": 31733,
+      "scope": "Ejecución local del corte 1.0.3+13; no prueba dispositivo ni Firebase publicado."
+    },
+    {
+      "file": "docs/evidencias/firestore-tests-1.0.3+13.txt",
+      "sha256": "b83328c8cf4882bb4634f914c42e4d0737f1c9551a38fa0f813472bb362cf667",
+      "bytes": 6132,
+      "scope": "Ejecución local del corte 1.0.3+13; no prueba dispositivo ni Firebase publicado."
+    }
+  ],
+  "physical_validation": {
+    "version": "1.0.3+13",
+    "package_version_code": 13,
+    "device": "Samsung SM-S908E",
+    "android": "16 / API 36",
+    "cold_start_ms": 652,
+    "notification_permission": "Denegado; la aplicación continuó funcionando",
+    "verified": [
+      "Login y clima 11 °C",
+      "Búsqueda, detalle y favorito persistido",
+      "Añadido al carrito y eliminación",
+      "Selector horario en español",
+      "Hora pasada rechazada y futura aceptada",
+      "Pedidos activos, historial y favoritos consultados",
+      "Favorito a carrito con confirmación de precio actual",
+      "Sesión restaurada tras force-stop y reapertura",
+      "Carrito remoto conservado al reabrir; eliminado al terminar"
+    ],
+    "not_executed": [
+      "Envío de pedido",
+      "Pedido completo entre roles",
+      "Entrega QR",
+      "Publicación de nuevas reglas"
+    ],
+    "screenshots": [
+      {
+        "path": "evidencias/android-1.0.3+13/06_acceso_verificado.png",
+        "caption": "APK 13: inicio autenticado y clima cargado.",
+        "sha256": "118f85fb1172c0d76b0bc583436be0ea4a9c18304dd8f8b358bfa723028b9f97",
+        "bytes": 1209121
+      },
+      {
+        "path": "evidencias/android-1.0.3+13/16_hora_pasada_rechazada.png",
+        "caption": "APK 13: hora pasada rechazada.",
+        "sha256": "b4c52e4c1c823a661e0c3bbe191191c4bb0e05893e5a65151818b9f01e40741b",
+        "bytes": 264342
+      },
+      {
+        "path": "evidencias/android-1.0.3+13/17_hora_futura_aceptada.png",
+        "caption": "APK 13: hora futura aceptada; pedido no enviado.",
+        "sha256": "d411b4e53864ef4fb40956ff90223420ddfce719528b72cfe3cd0056c92c8dfd",
+        "bytes": 254437
+      }
+    ],
+    "scope": "Recorridos parciales del APK 13; no acreditan el APK 14 ni el despliegue propuesto.",
+    "force_stop_relaunch_ms": 313,
+    "logcat_sample": {
+      "lines_reviewed": 1000,
+      "source": "build13-validation/android/logcat-beta13.txt",
+      "absent_signatures": [
+        "FATAL EXCEPTION",
+        "Unhandled Exception",
+        "E/flutter",
+        "PERMISSION_DENIED",
+        "ANR"
+      ],
+      "scope": "Muestra acotada al proceso tras la reapertura; no acredita ausencia general de fallos.",
+      "raw_log_in_public_package": false
+    },
+    "final_cart": "Vacío; no se enviaron pedidos ni pagos.",
+    "additional_screenshots": [
+      {
+        "path": "evidencias/android-1.0.3+13/22_favorito_carrito.png",
+        "caption": "APK 13: favorito añadido al carrito con precio actual.",
+        "sha256": "209291542a9e7edd1c66c0fb0e6c0cd514d488cfd28f956b398c9a707fa5c40f",
+        "bytes": 186454
+      },
+      {
+        "path": "evidencias/android-1.0.3+13/23_sesion_restaurada.png",
+        "caption": "APK 13: sesión restaurada al reabrir.",
+        "sha256": "116d4e26a58bf705699b62b0ed185bb72ad1c02542b17c9f5d415b1f19a918cd",
+        "bytes": 1209067
+      },
+      {
+        "path": "evidencias/android-1.0.3+13/24_carrito_restaurado.png",
+        "caption": "APK 13: carrito remoto persistido tras reapertura.",
+        "sha256": "900414eaf1d9042a16f1bb3f711fa3d9080ed679ff881f860596cd692bfdb0ac",
+        "bytes": 257197
+      },
+      {
+        "path": "evidencias/android-1.0.3+13/25_carrito_vacio.png",
+        "caption": "APK 13: carrito vacío al terminar, sin enviar pedido.",
+        "sha256": "818d8fa97602e192ad0e9847f64a48d8525bd222b9da73249b834ca671574306",
+        "bytes": 104369
+      }
+    ]
+  },
+  "deployment_validation": "Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA.",
+  "live_validation": {
+    "file": "docs/evidencias/live-student-access-1.0.3+13.json",
+    "passed": 8,
+    "total": 9,
+    "overall_passed": false,
+    "firestore_document_writes": 0,
+    "administrative_api_calls": 0,
+    "started_at_utc": "2026-11-30T02:40:08.623Z",
+    "scope": "Sonda autorizada de los servicios vigentes; no prueba el APK Android ni acredita publicación de las reglas propuestas.",
+    "deviation": "Catálogo de productos sin autenticación: HTTP 200 observado frente a HTTP 403 esperado localmente. Perfiles y pedidos ajenos recibieron HTTP 403 en los casos probados."
+  },
+  "remote_evidence": [
+    {
+      "file": "docs/evidencias/live-student-access-1.0.3+13.json",
+      "sha256": "c8289eaec2394047b8b1fab45fc9e7f43ded8b5f1fd9f9ce19c1c13a18e048dd",
+      "bytes": 2790,
+      "scope": "Sonda remota autorizada y parcial: 8/9; cero escrituras documentales y cero llamadas administrativas."
+    }
+  ],
+  "next_release_pending": {
+    "version": "1.0.4+14",
+    "status": "Código publicado; CI y artefacto 14 pendientes de registrar. Corregida la navegación de promociones.",
+    "commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b"
+  }
+}

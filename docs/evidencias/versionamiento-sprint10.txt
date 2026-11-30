@@ -1,0 +1,31 @@
+SNACKUP - CONTROL DE VERSIONES Y CORTES
+Repositorio:https://github.com/Gabino-RG/SnackUP-core
+PR27 en borrador:https://github.com/Gabino-RG/SnackUP-core/pull/27
+
+ENTREGA EXACTA APK14
+Código:d5d537403d6bb3d027da48f8b6763a03dc372d7b
+Fuentes:https://github.com/Gabino-RG/SnackUP-core/tree/d5d537403d6bb3d027da48f8b6763a03dc372d7b
+CI:https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+CI, instalación Android, nube publicada, CRUD, pedido/cancelación/reservas y QR físico acreditados.
+
+RAMA POSTERIOR, SIN ATRIBUIRLE PRUEBAS FISICAS14
+1505ffde134610347ef0557c78e9e8d0995ea591 /1.0.5+15: mejora preventiva de cierre de sesión.
+CI 15aprobada:https://github.com/Gabino-RG/SnackUP-core/actions/runs/46345694450
+No se incluye APK15 ni se renombra APK14 como15. Commit documental previo73a541a.
+
+HISTORIAL SANITIZADO
+Hash | fecha de commit ISO8601 | título. Sin autores, correos ni URL de remoto con credenciales.
+1505ffd | 2026-11-29T21:13:14-06:00 | Merge remote-tracking branch 'origin/codex/sprint10-entrega' into codex/sprint10-entrega
+0825b1f | 2026-11-29T21:12:19-06:00 | docs: registrar validación integrada de QA e inventario
+73a541a | 2026-11-29T21:10:17-06:00 | docs: integrar Sprint 10 y evidencias del APK 14
+8e2e0c2 | 2026-11-29T21:09:42-06:00 | Merge remote-tracking branch 'origin/codex/sprint10-entrega' into codex/sprint10-entrega
+a507158 | 2026-11-29T21:08:15-06:00 | fix: validar recogida y precios actuales tras revisión QA
+d5d5374 | 2026-11-29T20:47:25-06:00 | fix: abrir productos desde promociones de inicio
+8a55733 | 2026-11-29T20:10:16-06:00 | fix: cerrar inventario y validaciones del Sprint 10
+70a55c3 | 2026-11-29T09:07:32-06:00 | feat: desplegar productos completos del pedido
+e5bd6ea | 2026-11-28T23:59:06-06:00 | fix: respetar área segura en formulario de productos
+22645bd | 2026-11-28T23:26:12-06:00 | fix: actualizar fotos del menú al volver de editar
+f785c46 | 2026-11-27T21:44:09-06:00 | docs: registrar despliegue limitado a permisos de fotos
+3559b56 | 2026-11-27T21:33:38-06:00 | feat: seleccionar fotos de productos con Firebase Spark
+437d960 | 2026-11-27T15:37:24-06:00 | docs: agregar informe Sprint 10 y evidencia del APK generado
+ff8b54d | 2026-11-27T15:26:34-06:00 | feat: preparar SnackUP para entrega Sprint 10

@@ -1,0 +1,587 @@
+{
+  "title": "SnackUP - antecedentes de Sprints 1 a 9",
+  "date": "2026-11-29",
+  "scope": "Copias originales para trazabilidad. La planeación, los ejemplos y los resultados históricos no certifican la versión final del Sprint 10.",
+  "delivery_directory": "antecedentes/",
+  "count": 30,
+  "files": [
+    {
+      "file": "S01_Entrega_original.pdf",
+      "sprint": 1,
+      "source": {
+        "type": "google_drive",
+        "id": "1Cas4YXpKoNgNi-w8iqFY751cY9cuh6Yb",
+        "title": "SnackUp_Sprint1_Entregable_Completo_Final.pdf",
+        "url": "https://drive.google.com/file/d/1Cas4YXpKoNgNi-w8iqFY751cY9cuh6Yb/view",
+        "modified_at": "2026-09-26T01:27:47.000Z"
+      },
+      "classification": "Entregable histórico",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 10,
+      "bytes": 1913967,
+      "sha256": "c87c7fc605cde045a91824a460dac59647a7e1ae3a55127edf32385036f17a3a",
+      "package_path": "antecedentes/S01_Entrega_original.pdf",
+      "source_date": "2026-09-26",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SnackUp · Sprint 1 · Evidencia formal   01\n06 · ORGANIZACIÓN DE SPRINTS\nSprint 1: base técnica y prototipo navegable\nPresentación breve del trabajo realizado, resultados y evidencia formal de reunión.\nSprint Goal\nDejar un esqueleto de la app que compile, navegue y tenga \narquitectura acordada.\n¿Qué vamos a presentar?\nLo que se hizo en el Sprint 1.\nCómo se trabajó con Scrum.\nBitácoras / actas como evidencia.\nResultado funcional completo.\nPeriodo de evidencia\n21–24 septiembre \n2026\nBitácoras 01–04 · Discord / GitHub · RACI + firmas\nlofi café · creativo · editable\nIntegrantes\nFrancisco Arturo Munguía López · Juan Carlos Jaimes Meneses\nSabina Pér"
+    },
+    {
+      "file": "S01_Planeacion_y_arquitectura.pdf",
+      "sprint": 1,
+      "source": {
+        "type": "google_drive",
+        "id": "1_o60ijZjHBSSg5SwFXVSTFzplrCQAnfd",
+        "title": "SnackUp_Planeacion_Scrum_Lofi_Apartado3_Arquitectura_Con_Indice.pdf",
+        "url": "https://drive.google.com/file/d/1_o60ijZjHBSSg5SwFXVSTFzplrCQAnfd/view",
+        "modified_at": "2026-09-11T02:54:38.000Z"
+      },
+      "classification": "Planeación y arquitectura; decisión original",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 46,
+      "bytes": 1104368,
+      "sha256": "37bf700e68fc75baff11e4213e669c62f07b7cdc3ad309679a6fe233e5b3aac8",
+      "package_path": "antecedentes/S01_Planeacion_y_arquitectura.pdf",
+      "source_date": "2026-09-11",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  |  1\nUNIVERSIDAD TECNOLÓGICA DE SAN JUAN DEL RÍO\nSNACKUP\nPlaneación Scrum para el desarrollo de la aplicación\nDesarrollo de Aplicaciones Móviles\nDocumento inicial de organización, backlog, sprints y pruebas\nEquipo SnackUp\nFrancisco Arturo Munguía López  ·  Juan Carlos Jaimes Meneses\nSabina Pérez Olvera  ·  Miriam Edith García Miguel\nSNACKUP  |  2\nÍNDICE GENERAL\nContenido del documento\nCómo usar este índice\nLas páginas 3-34 reúnen la planeación Scrum de SnackUp. Las páginas 35-46 corresponden al Apartado \n3, donde se documenta la arquitectura de la aplicación con base en el repositorio real.\n01  Contexto y alcance  ·····  p. 3\nProblem"
+    },
+    {
+      "file": "S02_Interfaces_originales.pdf",
+      "sprint": 2,
+      "source": {
+        "type": "google_drive",
+        "id": "1JayLZkYRsRydnnBk4CJA7Frqip2xi2fQ",
+        "title": "SnackUp_Diseno_Interfaces_ENTREGA_FINAL_LOFI_EQUIPO.pdf",
+        "url": "https://drive.google.com/file/d/1JayLZkYRsRydnnBk4CJA7Frqip2xi2fQ/view",
+        "modified_at": "2026-09-18T22:04:43.000Z"
+      },
+      "classification": "Diseño histórico de interfaces",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 44,
+      "bytes": 5001581,
+      "sha256": "a5f3fec0547353eda698952cdd528916150f0acb910c96f4fba71f755fa6067c",
+      "package_path": "antecedentes/S02_Interfaces_originales.pdf",
+      "source_date": "2026-09-18",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "ACTIVIDAD\nDISEÑO Y DOCUMENTACIÓN DE INTERFACES MÓVILES\nPROYECTO:\nSNACKUP\nINGENIERÍA EN DESARROLLO DE SOFTWARE\nPRESENTAN:\nJUAN CARLOS JAIMES MENESES\nFRANCISCO ARTURO MUNGUÍA LÓPEZ\nSABINA PÉREZ OLVERA\nDOCENTE\nDOLORES ABRIL SÁNCHEZ CAMACHO\nASIGNATURA\nDM INTEGRAL - DSM2SV-25\nProyecto académico: SnackUp\nSAN JUAN DEL RÍO, QRO.\nSEPTIEMBRE DE 2026\nIndicaciones de la actividad\nDiseño y documentación de interfaces móviles · SnackUp\nDiseñen las interfaces de la aplicación móvil a partir de las User Stories definidas en el proyecto y documenten la\nfunción de cada pantalla.\nEl diseño se trabajará en Figma y la documentación en Word o en la plataforma de p"
+    },
+    {
+      "file": "S03_Bitacoras_originales.pdf",
+      "sprint": 3,
+      "source": {
+        "type": "local_original",
+        "title": "Bitacoras_Sprint3_SnackUp (1) (1).pdf",
+        "modified_at": "2026-10-15T21:07:17.879373-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 8,
+      "bytes": 210610,
+      "sha256": "20761cfd8bc46cfd410fa8d26e9bb834df35a6444f23c6d94a5e7e2911c1bede",
+      "package_path": "antecedentes/S03_Bitacoras_originales.pdf",
+      "source_date": "2026-10-15",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP \nBitácora de seguimiento diario / evidencia formal \nBITÁCORA 01 \nEquipo SPC · Sprint 3 · SnackUp · 06/10/2026 \nInicio del Sprint 3: Sprint Planning y definición del modelo de productos \nFecha de sesión \n06/10/2026 \nHora de inicio \n01:00 h \nHora de cierre \n02:30 h \nModalidad \nRemoto \nLugar / medio \nDiscord / GitHub \nObjetivo de la sesión \nObjetivo \nDar inicio al Sprint 3, revisar y confirmar el Sprint Goal (consulta del menú y primera gestión de productos por el Negocio), repartir las tareas del Sprint Backlog y dejar definido el modelo de datos de productos. \nTemas tratados \n• Reunión de inicio de Sprint (Sprint Planning) con todo el "
+    },
+    {
+      "file": "S03_Presentacion_original.pdf",
+      "sprint": 3,
+      "source": {
+        "type": "google_drive",
+        "id": "1SEOpIXnRoeNSHAzhUX58zWZIToJuGPOd",
+        "title": "Sprint 3.pdf",
+        "url": "https://drive.google.com/file/d/1SEOpIXnRoeNSHAzhUX58zWZIToJuGPOd/view",
+        "modified_at": "2026-10-10T00:10:39.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 12,
+      "bytes": 1797395,
+      "sha256": "a7c686a682baba3acd7ee214eb070311d941eece24894af4a6c4794cc5ab3a26",
+      "package_path": "antecedentes/S03_Presentacion_original.pdf",
+      "source_date": "2026-10-10",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "S N A C K U P  ·  O R G A N I Z A C I Ó N  D E  S P R I N T S\nSprint 3\nMenú digital y\nadministración básica\n29 septiembre – 2 octubre 2026\nS P R I N T  G O A L\nEntregar consulta de menú y una primera gestión de productos por\nNegocio.\nE Q U I P O\nMiriam Edith García Miguel · Juan Carlos Jaimes Meneses\nFrancisco Arturo Munguía López · Sabina Pérez Olvera\nDisponible\nDisponible\nAgotado\nSnackUP · Sprint 3 · Planeación\n0 1  ·  O B J E T I V O  D E L  S P R I N T\nObjetivo 3\nMenú digital y administración básica · Historias US02 y US08\nS P R I N T  G O A L\nEntregar consulta de menú y una\nprimera gestión de productos por\nNegocio.\nI N C R E M E N T O  E"
+    },
+    {
+      "file": "S04_Presentacion_y_bitacoras.pdf",
+      "sprint": 4,
+      "source": {
+        "type": "google_drive",
+        "id": "1NIbxHQxBtoy7GDOkZRwEvwvO3HZsLEfb",
+        "title": "SnackUp_Sprint_4_13_al_16_Octubre_4_Bitacoras.pdf",
+        "url": "https://drive.google.com/file/d/1NIbxHQxBtoy7GDOkZRwEvwvO3HZsLEfb/view",
+        "modified_at": "2026-10-17T01:04:42.000Z"
+      },
+      "classification": "Cierre declarado en documento histórico; sin repetir ejecución actual",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 10,
+      "bytes": 4501372,
+      "sha256": "393e9e951f161463b333712125f38dd6886e1a3cc3b6b9e622c6934de8ff3238",
+      "package_path": "antecedentes/S04_Presentacion_y_bitacoras.pdf",
+      "source_date": "2026-10-17",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP\n100% COMPLETADO\nSPRINT\n040404\nBúsqueda, filtros y\nexperiencia de menú\n 13-16 OCT 2026 / SPRINT COMPLETADO\nSPRINT GOAL CUMPLIDO\nHacer que el menú sea rápido de explorar\ny usable en distintos tamaños.\nUS03\n3 PUNTOS\n5/5 TAREAS\nMiriam Edith García Miguel · Juan Carlos Jaimes Meneses\nFrancisco Arturo Munguía López · Sabina Pérez Olvera\nSprint 4 completado con éxito al 100 %\n01/10\n\nSNACKUP / SPRINT 04\n01 / OBJETIVO E HISTORIA\nUS03 completada: encontrar productos rápido\nSprint Goal cumplido: hacer que el menú sea rápido de explorar y usable en distintos tamaños.\nSnackUp / US03  |  Cierre al 100 %  |  13-16 octubre 2026\nComo usuario, quiero b"
+    },
+    {
+      "file": "S05_Bitacora_01.pdf",
+      "sprint": 5,
+      "source": {
+        "type": "local_original",
+        "title": "SnackUp_Sprint_5_Bitacora_01_20_Octubre_2026.pdf",
+        "modified_at": "2026-10-23T22:55:52.704724-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 62084,
+      "sha256": "c2cfdb3cc0feb10aa169c8236a29ab2906a9a4c3f70d4b7bdb08e73577be22d9",
+      "package_path": "antecedentes/S05_Bitacora_01.pdf",
+      "source_date": "2026-10-23",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP\nBitácora de seguimiento / registro de cierre\n BITÁCORA 01\n Equipo SPC · Sprint 5 · 20/10/2026\n Inicio del Sprint 5: organización de US04 y modelo de carrito\n Fecha de sesión\n 20/10/2026\n Hora de inicio\n 13:00 h\n Hora de cierre\n 14:30 h\n Modalidad\n Remota\n Lugar / medio\n Discord\nObjetivo de la sesión\nOrganizar US04, distribuir SP5-01 a SP5-05 y definir el modelo de carrito y su estado local para construir la\nselección.\nTemas tratados\n• El equipo distribuyó cinco tareas con una estimación total de 20 horas.\n• Sabina definió el estado del carrito, sus productos y cantidades.\n• Miriam revisó los datos necesarios para subtotales y total.\n•"
+    },
+    {
+      "file": "S05_Bitacora_02.pdf",
+      "sprint": 5,
+      "source": {
+        "type": "local_original",
+        "title": "SnackUp_Sprint_5_Bitacora_02_21_Octubre_2026.pdf",
+        "modified_at": "2026-10-23T22:55:58.255173-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 62039,
+      "sha256": "95f372378c306d12a29716fa3900487d3f6ef9988f41b4eb1bb61d1dbd903d05",
+      "package_path": "antecedentes/S05_Bitacora_02.pdf",
+      "source_date": "2026-10-23",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP\nBitácora de seguimiento / registro de cierre\n BITÁCORA 02\n Equipo SPC · Sprint 5 · 21/10/2026\n Desarrollo del Sprint 5: cantidades, observaciones y validaciones\n Fecha de sesión\n 21/10/2026\n Hora de inicio\n 13:00 h\n Hora de cierre\n 15:00 h\n Modalidad\n Remota\n Lugar / medio\n Discord\nObjetivo de la sesión\nIntegrar las operaciones de agregar, quitar y cambiar cantidades, junto con las observaciones permitidas de cada\nproducto.\nTemas tratados\n• Sabina integró las operaciones de edición de la selección.\n• El alcance contempla eliminar el producto cuando la cantidad llega a cero.\n• Sabina y Juan Carlos revisaron observaciones y validaciones"
+    },
+    {
+      "file": "S05_Bitacora_03.pdf",
+      "sprint": 5,
+      "source": {
+        "type": "local_original",
+        "title": "SnackUp_Sprint_5_Bitacora_03_22_Octubre_2026.pdf",
+        "modified_at": "2026-10-23T22:56:02.275337-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 62129,
+      "sha256": "c4c9494a524e19927e8d688fdb6d543530a2859504bef862feb7d87f03fdc21c",
+      "package_path": "antecedentes/S05_Bitacora_03.pdf",
+      "source_date": "2026-10-23",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP\nBitácora de seguimiento / registro de cierre\n BITÁCORA 03\n Equipo SPC · Sprint 5 · 22/10/2026\n Validación del Sprint 5: totales, límites y persistencia\n Fecha de sesión\n 22/10/2026\n Hora de inicio\n 13:00 h\n Hora de cierre\n 15:00 h\n Modalidad\n Remota\n Lugar / medio\n Discord\nObjetivo de la sesión\nConsolidar el cálculo de subtotal y total, y la revisión de límites y persistencia de la selección durante la\nnavegación.\nTemas tratados\n• Miriam y Sabina consolidaron los importes del carrito.\n• Juan Carlos revisó CP-05: total tras cambios de cantidades.\n• La revisión incluyó CP-06: impedir confirmar un carrito vacío.\n• El equipo cubrió volver"
+    },
+    {
+      "file": "S05_Bitacora_04.pdf",
+      "sprint": 5,
+      "source": {
+        "type": "local_original",
+        "title": "SnackUp_Sprint_5_Bitacora_04_23_Octubre_2026.pdf",
+        "modified_at": "2026-10-23T22:56:04.615514-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 62054,
+      "sha256": "063ca0747da3527edd4e26f167c4dd8df6e5373a134d2893ff945cd77de88d5d",
+      "package_path": "antecedentes/S05_Bitacora_04.pdf",
+      "source_date": "2026-10-23",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP\nBitácora de seguimiento / registro de cierre\n BITÁCORA 04\n Equipo SPC · Sprint 5 · 23/10/2026\n Cierre del Sprint 5: Sprint Review y retrospectiva\n Fecha de sesión\n 23/10/2026\n Hora de inicio\n 13:00 h\n Hora de cierre\n 15:00 h\n Modalidad\n Remota\n Lugar / medio\n Discord\nObjetivo de la sesión\nConsolidar el cierre de US04 y de SP5-01 a SP5-05, y registrar la continuidad hacia la confirmación del pedido en\nel Sprint 6.\nTemas tratados\n• El equipo registró las cinco tareas completadas al 100 %.\n• El carrito integra productos, cantidades y observaciones.\n• La selección conserva importes coherentes y persistencia durante la sesión.\n• La revisió"
+    },
+    {
+      "file": "S05_Presentacion_original.pdf",
+      "sprint": 5,
+      "source": {
+        "type": "local_original",
+        "title": "SnackUp_Sprint_5_Completado_10_Diapositivas.pdf",
+        "modified_at": "2026-10-23T22:55:46.853266-06:00"
+      },
+      "classification": "Cierre declarado en documento histórico; sin repetir ejecución actual",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 10,
+      "bytes": 4533088,
+      "sha256": "6a7d14220b2993c36f641269c56081764232dec4150400a16c27b3f39ae8b3e6",
+      "package_path": "antecedentes/S05_Presentacion_original.pdf",
+      "source_date": "2026-10-23",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP\n100% COMPLETADO\nSPRINT\n050505\nCarrito y personalización\ndel pedido\n 20-23 OCT 2026 / SPRINT COMPLETADO\nSPRINT GOAL CUMPLIDO\nCompletar el flujo de selección\nantes de la compra.\nUS04\n8 PUNTOS\n5/5 TAREAS\nMiriam Edith García Miguel · Juan Carlos Jaimes Meneses\nFrancisco Arturo Munguía López · Sabina Pérez Olvera\nSprint 5 completado con éxito al 100 %\n01/10\n\nSNACKUP / SPRINT 05\n01 / OBJETIVO E HISTORIA\nUS04 completada: carrito y personalización\nSprint Goal cumplido: completar el flujo de selección antes de la compra. [S1, páginas 10 y 25]\nSnackUp / US04  |  Cierre al 100 %  |  20-23 octubre 2026\nComo usuario, quiero agregar productos, camb"
+    },
+    {
+      "file": "S06_Presentacion_original.pdf",
+      "sprint": 6,
+      "source": {
+        "type": "local_original",
+        "title": "SnackUp_Sprint_6.pdf",
+        "modified_at": "2026-11-04T22:48:04.634007-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 10,
+      "bytes": 666998,
+      "sha256": "e78d90e4a78db2dd6c134673211cf76851e902ca1bf7e87a6d861dee9c97b996",
+      "package_path": "antecedentes/S06_Presentacion_original.pdf",
+      "source_date": "2026-11-04",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  /  DESARROLLO DE APLICACIONES MÓVILES\nSPRINT 06  ·  US05\nSPRINT 06\nCheckout y creación\nde pedido\nSPRINT 6  /  27-30 OCT 2026\nSPRINT GOAL\nTransformar el carrito en un pedido trazable y \npreparar el pago de prueba.\nFrancisco · Juan Carlos · Sabina · Miriam\n01 / 10\nSNACKUP  /  SPRINT 06 01 / OBJETIVO E HISTORIA\nUS05: confirmación de pedido y pago\nUS05 / PB-05 es la historia asignada al Sprint 6; depende de US04.\nSnackUp / US05 · Checkout y creación de pedido 02 / 10\nHISTORIA DE USUARIO\nComo usuario, quiero revisar el resumen, elegir el método de pago disponible y \nconfirmar, para generar una orden válida con total, folio y estado inicia"
+    },
+    {
+      "file": "S07_Bitacora_03_noviembre.pdf",
+      "sprint": 7,
+      "source": {
+        "type": "local_original",
+        "title": "Bitacora_SnackUp_Sprint_7_03_noviembre_2026.pdf",
+        "modified_at": "2026-11-06T23:04:19.961976-06:00"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 141759,
+      "sha256": "50dc8a8545f46e10c004b432276b95f2fbe340b8247d521758f153eff0157ea0",
+      "package_path": "antecedentes/S07_Bitacora_03_noviembre.pdf",
+      "source_date": "2026-11-06",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  ·  SPRINT 7  |  03 de noviembre de 2026  |  Completar resultados y firmas después de la jornada  \n  SNACKUP SPRINT 07  ·  01 / PLANEACIÓN   \nBITÁCORA DIARIA DE TRABAJO  /  REGISTRO PROGRAMADO \nFecha 03 de noviembre de 2026 Día Martes \nSprint 7 · Seguimiento y cola de pedidos Foco Planeación y diseño del seguimiento \nObjetivo del día \nDefinir cómo se mostrará al Usuario el avance de su pedido y cómo organizará el Negocio la cola de preparación. \nActividades programadas \nActividad / responsable Descripción del trabajo \nSprint Planning Revisar el Sprint Goal, las historias US06 y US09 y el backlog SP7-01 a SP7-05; asignar prioridades y "
+    },
+    {
+      "file": "S07_Bitacora_04_noviembre.pdf",
+      "sprint": 7,
+      "source": {
+        "type": "google_drive",
+        "id": "1HaCcA3KGhgi_QbIihuu-vnHl0z-PhM4a",
+        "title": "Bitacora_SnackUp_Sprint_7_04_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/1HaCcA3KGhgi_QbIihuu-vnHl0z-PhM4a/view",
+        "modified_at": "2026-11-07T05:04:44.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 139333,
+      "sha256": "71dd4576c71a683bcd72a7860021bc0c47d2f7dba1bc7573792127e6ff619184",
+      "package_path": "antecedentes/S07_Bitacora_04_noviembre.pdf",
+      "source_date": "2026-11-07",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  ·  SPRINT 7  |  04 de noviembre de 2026  |  Completar resultados y firmas después de la jornada  \n  SNACKUP SPRINT 07  ·  02 / INTERFACES   \nBITÁCORA DIARIA DE TRABAJO  /  REGISTRO PROGRAMADO \nFecha 04 de noviembre de 2026 Día Miércoles \nSprint 7 · Seguimiento y cola de pedidos Foco Pantallas de seguimiento y cola \nObjetivo del día \nDesarrollar las vistas que conectan el pedido confirmado con la atención de la cafetería. \nActividades programadas \nActividad / responsable Descripción del trabajo \nDaily Scrum Compartir el avance de SP7-01 y SP7-02, revisar impedimentos y acordar el alcance de la integración con Firebase. \nVista Usuario "
+    },
+    {
+      "file": "S07_Bitacora_05_noviembre.pdf",
+      "sprint": 7,
+      "source": {
+        "type": "google_drive",
+        "id": "1qCGkREUmxHxxbzp9XchlZoM4yQ_7M0nm",
+        "title": "Bitacora_SnackUp_Sprint_7_05_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/1qCGkREUmxHxxbzp9XchlZoM4yQ_7M0nm/view",
+        "modified_at": "2026-11-07T05:04:48.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 141142,
+      "sha256": "a791c985471cfb43daaeba6ce7bdbac04696d57d8d83affe89f62d8ef471e94f",
+      "package_path": "antecedentes/S07_Bitacora_05_noviembre.pdf",
+      "source_date": "2026-11-07",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  ·  SPRINT 7  |  05 de noviembre de 2026  |  Completar resultados y firmas después de la jornada  \n  SNACKUP SPRINT 07  ·  03 / INTEGRACIÓN   \nBITÁCORA DIARIA DE TRABAJO  /  REGISTRO PROGRAMADO \nFecha 05 de noviembre de 2026 Día Jueves \nSprint 7 · Seguimiento y cola de pedidos Foco Estados, timestamps e integración \nObjetivo del día \nIntegrar el control de las transiciones y la actualización de estados entre la cafetería y el Usuario. \nActividades programadas \nActividad / responsable Descripción del trabajo \nDaily e integración Revisar la relación entre la cola de Negocio y la vista de Usuario; identificar datos faltantes y errores de"
+    },
+    {
+      "file": "S07_Bitacora_06_noviembre.pdf",
+      "sprint": 7,
+      "source": {
+        "type": "google_drive",
+        "id": "14vvpPzyDUuUQcZ9totOC-j39BbqCfQEV",
+        "title": "Bitacora_SnackUp_Sprint_7_06_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/14vvpPzyDUuUQcZ9totOC-j39BbqCfQEV/view",
+        "modified_at": "2026-11-07T05:04:52.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 143042,
+      "sha256": "1e660819ddd31c90cce11b48ea014f31ba629c86e6a38dcd1ad2b5fee4f9c3b0",
+      "package_path": "antecedentes/S07_Bitacora_06_noviembre.pdf",
+      "source_date": "2026-11-07",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  ·  SPRINT 7  |  06 de noviembre de 2026  |  Completar resultados y firmas después de la jornada  \n  SNACKUP SPRINT 07  ·  04 / VALIDACIÓN   \nBITÁCORA DIARIA DE TRABAJO  /  REGISTRO PROGRAMADO \nFecha 06 de noviembre de 2026 Día Viernes \nSprint 7 · Seguimiento y cola de pedidos Foco Pruebas, demostración y retrospectiva \nObjetivo del día \nValidar el flujo completo desde el cambio de estado del Negocio hasta su visualización por el Usuario. \nActividades programadas \nActividad / responsable Descripción del trabajo \nPruebas · SP7-05 Juan Carlos: revisar CP-09 (secuencia de estados) y CP-12 (cola con varios pedidos), registrando resultados"
+    },
+    {
+      "file": "S07_Presentacion_planeacion.pdf",
+      "sprint": 7,
+      "source": {
+        "type": "google_drive",
+        "id": "1koOfrWaQanaFtGWctj3w5q1s-HXMuvGn",
+        "title": "Presentacion_SnackUp_Sprint_7_10_Diapositivas.pdf",
+        "url": "https://drive.google.com/file/d/1koOfrWaQanaFtGWctj3w5q1s-HXMuvGn/view",
+        "modified_at": "2026-11-07T05:04:57.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 10,
+      "bytes": 181769,
+      "sha256": "40dd01e796e2d8951d5cd36b8eaaaad4ff1e820d2bf0c110b517cf7932ce6b15",
+      "package_path": "antecedentes/S07_Presentacion_planeacion.pdf",
+      "source_date": "2026-11-07",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "S N A C K U P   /   D E S A R R O L L O  D E  A P L I C A C I O N E S  M Ó V I L E S\nSPRINT 07   ·   US06 + US09\nPEDIDOS EN\nMOVIMIENTO\nSeguimiento del pedido\ny cola de preparación\n03–06 NOVIEMBRE 2026\nFrancisco   ·   Juan Carlos   ·   Sabina   ·   Miriam\nSNACKUP   /   PICK-UP\nP E D I D O   # S U - 1 0 4 2\nT u pedido está en camino\nRECIBIDO PREPARANDO\nActualización en tiempo real\nF L U J O  I L U S T R AT I V O\nSNACKUP   /   SPRINT 07   /   PLANEACIÓN Y PRESENTACIÓN DEL ALCANCE 01 / 10\nS N A C K U P    /    S P R I N T  0 7 02 / 10\n0 1  /  O B J E T I V O  Y  U S U A R I O\nDos perspectivas, un mismo pedido\nObjetivo: conectar el seguimiento del"
+    },
+    {
+      "file": "S08_Bitacora_10_noviembre.pdf",
+      "sprint": 8,
+      "source": {
+        "type": "google_drive",
+        "id": "1fEJ-Oja29z8zP-A2ZEybEyy3OA35bC2l",
+        "title": "Bitacora_SnackUp_Sprint_8_10_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/1fEJ-Oja29z8zP-A2ZEybEyy3OA35bC2l/view",
+        "modified_at": "2026-11-13T22:45:49.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 244811,
+      "sha256": "bb5389057c2d38194e9b99d074ec176c4b0caf984b60f95f2c758b5b6a7ea890",
+      "package_path": "antecedentes/S08_Bitacora_10_noviembre.pdf",
+      "source_date": "2026-11-13",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  |  SPRINT 8  |  10 de noviembre de 2026  |  Página 1 de 1 \nSNACKUP SPRINT 08   /   BITÁCORA 01 \nBITÁCORA DIARIA DE TRABAJO \nREGISTRO PROGRAMADO  •  Actividades sujetas a confirmación y evidencia del equipo \nFecha 10 de noviembre de 2026 Día Martes \nSprint Sprint 8 · Historial, recompra y \nnotificaciones \nFoco Planeación del historial y avisos \nObjetivo del día \nAcordar el alcance de US07 y US10 para facilitar la consulta de compras anteriores y los avisos de pedido listo. \nActividades programadas \nActividad / responsable Descripción del trabajo previsto \nSprint Planning · Francisco y Juan Carlos Revisar el objetivo del Sprint 8 y des"
+    },
+    {
+      "file": "S08_Bitacora_11_noviembre.pdf",
+      "sprint": 8,
+      "source": {
+        "type": "google_drive",
+        "id": "1ujBu7-38mnxpZPzJZU4M8Xd59Nc9NQGS",
+        "title": "Bitacora_SnackUp_Sprint_8_11_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/1ujBu7-38mnxpZPzJZU4M8Xd59Nc9NQGS/view",
+        "modified_at": "2026-11-13T22:45:58.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 242954,
+      "sha256": "cb89faa0b8708540fe0be44d550c47e428cc0562d3fad057313491b6cd09ea91",
+      "package_path": "antecedentes/S08_Bitacora_11_noviembre.pdf",
+      "source_date": "2026-11-13",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  |  SPRINT 8  |  11 de noviembre de 2026  |  Página 1 de 1 \nSNACKUP SPRINT 08   /   BITÁCORA 02 \nBITÁCORA DIARIA DE TRABAJO \nREGISTRO PROGRAMADO  •  Actividades sujetas a confirmación y evidencia del equipo \nFecha 11 de noviembre de 2026 Día Miércoles \nSprint Sprint 8 · Historial, recompra y \nnotificaciones \nFoco Listado y detalle histórico \nObjetivo del día \nDesarrollar las dos vistas principales que permitirán al Usuario consultar sus pedidos anteriores. \nActividades programadas \nActividad / responsable Descripción del trabajo previsto \nDaily Scrum · Equipo Compartir avances y bloqueos relacionados con consulta de pedidos \ne integra"
+    },
+    {
+      "file": "S08_Bitacora_12_noviembre.pdf",
+      "sprint": 8,
+      "source": {
+        "type": "google_drive",
+        "id": "1UVXo7Oy_ssimp4G-OdPa4oz-1QFagW89",
+        "title": "Bitacora_SnackUp_Sprint_8_12_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/1UVXo7Oy_ssimp4G-OdPa4oz-1QFagW89/view",
+        "modified_at": "2026-11-13T22:45:44.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 248759,
+      "sha256": "ff6389e893d55f08833d950fe49de682037a12f33676c81a7776dafe9ef7ef2f",
+      "package_path": "antecedentes/S08_Bitacora_12_noviembre.pdf",
+      "source_date": "2026-11-13",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  |  SPRINT 8  |  12 de noviembre de 2026  |  Página 1 de 1 \nSNACKUP SPRINT 08   /   BITÁCORA 03 \nBITÁCORA DIARIA DE TRABAJO \nREGISTRO PROGRAMADO  •  Actividades sujetas a confirmación y evidencia del equipo \nFecha 12 de noviembre de 2026 Día Jueves \nSprint Sprint 8 · Historial, recompra y \nnotificaciones \nFoco Recompra, FCM y refinamiento \nObjetivo del día \nConectar la reutilización de pedidos con el carrito actual y preparar la notificación de pedido listo. \nActividades programadas \nActividad / responsable Descripción del trabajo previsto \nSP8-03 · Sabina y Miriam Diseñar e integrar “Pedir de nuevo”, reconstruyendo el carrito solo \nc"
+    },
+    {
+      "file": "S08_Bitacora_13_noviembre.pdf",
+      "sprint": 8,
+      "source": {
+        "type": "google_drive",
+        "id": "1fmhupAxzYS-zHvq_QVY2kQv61sfFlWTI",
+        "title": "Bitacora_SnackUp_Sprint_8_13_noviembre_2026.pdf",
+        "url": "https://drive.google.com/file/d/1fmhupAxzYS-zHvq_QVY2kQv61sfFlWTI/view",
+        "modified_at": "2026-11-13T22:45:55.000Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 248615,
+      "sha256": "3b31111ba6ca9848a19cc4170bc7c6bf2a06bc94500110cfb12b9dd3e721edc2",
+      "package_path": "antecedentes/S08_Bitacora_13_noviembre.pdf",
+      "source_date": "2026-11-13",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  |  SPRINT 8  |  13 de noviembre de 2026  |  Página 1 de 1 \nSNACKUP SPRINT 08   /   BITÁCORA 04 \nBITÁCORA DIARIA DE TRABAJO \nREGISTRO PROGRAMADO  •  Actividades sujetas a confirmación y evidencia del equipo \nFecha 13 de noviembre de 2026 Día Viernes \nSprint Sprint 8 · Historial, recompra y \nnotificaciones \nFoco Pruebas, demostración y cierre \nObjetivo del día \nVerificar el incremento previsto y presentar el recorrido de historial, recompra y notificaciones ante el equipo. \nActividades programadas \nActividad / responsable Descripción del trabajo previsto \nSP8-05 · Juan Carlos Aplicar pruebas del historial y detalle, recompra con produc"
+    },
+    {
+      "file": "S08_Permisos_presentacion.pdf",
+      "sprint": 8,
+      "source": {
+        "type": "google_drive",
+        "id": "1hXZ1j3MOSYWxQ6-BA2S8FrwDJNYTeyLd",
+        "title": "Presentacion_SnackUp_Permisos_Camara_Notificaciones_Final.pdf",
+        "url": "https://drive.google.com/file/d/1hXZ1j3MOSYWxQ6-BA2S8FrwDJNYTeyLd/view",
+        "modified_at": "2026-11-12T05:38:38.000Z"
+      },
+      "classification": "Presentación temática; no sustituye pruebas Android",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 11,
+      "bytes": 423353,
+      "sha256": "6dfdbfdc3cd5339056ab629365cc0e35b90b299f0074a5e412cb450fe6866a64",
+      "package_path": "antecedentes/S08_Permisos_presentacion.pdf",
+      "source_date": "2026-11-12",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "DESARROLLO MÓVIL\nPERMISOS DE LAS\nAPLICACIONES\nT ema 2  •  Notificaciones, cámara y privacidad en aplicaciones \nmóviles\nSNACKUP: QR Y AVISOS\nUTSJR  ·  11 de noviembre de 2026\nSnackUp\n¡Pide sin hacer fila!\nMenú del día\nSándwich especial\n$48\nEnsalada fresca\n$42\nCafé del día\n$25\nVer carrito\nT E M A  2  /  P E R M I S O S  D E  L A S  A P L I C A C I O N E S\n¿Qué es un permiso de aplicación?\nSNACKUP • UTSJR 02\nEs una autorización que controla a qué funciones o datos puede acceder una app.\nPermisos del dispositivo\nCámara, micrófono, ubicación y \narchivos del teléfono.\nDatos personales\nContactos, mensajes y otros recursos \nsensibles.\nRoles internos\n"
+    },
+    {
+      "file": "S09_Bitacora_17_noviembre.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "google_drive",
+        "id": "1aa0RItx4o261omRj6CdtYBbeGo2_1xxT",
+        "title": "Bitacora_SnackUp_Sprint_9_17_noviembre_2026_261119_220417.pdf",
+        "url": "https://drive.google.com/file/d/1aa0RItx4o261omRj6CdtYBbeGo2_1xxT/view",
+        "modified_at": "2026-11-21T04:12:45.877Z"
+      },
+      "classification": "Planeación o trabajo planificado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 135964,
+      "sha256": "64d17c32c08ec36d47eb2df50d1756d872082b737ed8a4d0c58e7767899bc58a",
+      "package_path": "antecedentes/S09_Bitacora_17_noviembre.pdf",
+      "source_date": "2026-11-21",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  •  Sprint 9  •  17/11/2026  •  UTSJR  •  Página 1  \n  SNACKUP \n  BITÁCORA DIARIA  /  SPRINT 09 \n17 NOV 2026   \nMARTES   \n \nSprint \n9: Consolidación del panel \nNegocio \nFoco Planeación y alcance \nModalidad \nTrabajo planificado / para \nactualizar \nPeriodo 17–20 de noviembre de 2026 \nObjetivo de la jornada \nOrganizar el Sprint 9, distribuir las tareas SP9-01 a SP9-05 y acordar cómo integrar la propuesta Firebase + Open-\nMeteo a SnackUp. \nActividades previstas / seguimiento del Sprint \nActividad Descripción \nSprint Planning Francisco coordina la revisión del objetivo: completar la administración del \nNegocio y proteger el sistema ante er"
+    },
+    {
+      "file": "S09_Bitacora_18_noviembre.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "google_drive",
+        "id": "1vCtVVMlVFPsUC-5_L3SHTiftb2FFVBgg",
+        "title": "Bitacora_SnackUp_Sprint_9_18_noviembre_2026_261119_220400.pdf",
+        "url": "https://drive.google.com/file/d/1vCtVVMlVFPsUC-5_L3SHTiftb2FFVBgg/view",
+        "modified_at": "2026-11-21T04:12:45.739Z"
+      },
+      "classification": "Planeación o trabajo planificado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 133849,
+      "sha256": "8407e96bc92faad241dd1abe784967f3bc875fdf065c0ac219c96f7cde1aac9f",
+      "package_path": "antecedentes/S09_Bitacora_18_noviembre.pdf",
+      "source_date": "2026-11-21",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  •  Sprint 9  •  18/11/2026  •  UTSJR  •  Página 1  \n  SNACKUP \n  BITÁCORA DIARIA  /  SPRINT 09 \n18 NOV 2026   \nMIÉRCOLES   \n \nSprint \n9: Consolidación del panel \nNegocio \nFoco Interfaces y operaciones \nModalidad \nTrabajo planificado / para \nactualizar \nPeriodo 17–20 de noviembre de 2026 \nObjetivo de la jornada \nPreparar la interfaz administrativa del menú y la cola, además de la vista de sugerencias según el clima.  \nActividades previstas / seguimiento del Sprint \nActividad Descripción \nCRUD de productos Sabina y Miriam trabajan sobre formularios de alta, edición y \ndisponibilidad; contemplan nombre y precio válidos. \nFiltros de pedi"
+    },
+    {
+      "file": "S09_Bitacora_19_noviembre.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "google_drive",
+        "id": "1RBpxIzMRXCCRLeafBLBA2yQ-SFpHvEVN",
+        "title": "Bitacora_SnackUp_Sprint_9_19_noviembre_2026_261119_220344.pdf",
+        "url": "https://drive.google.com/file/d/1RBpxIzMRXCCRLeafBLBA2yQ-SFpHvEVN/view",
+        "modified_at": "2026-11-21T04:12:45.797Z"
+      },
+      "classification": "Planeación o trabajo planificado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 134634,
+      "sha256": "5582fa632ed872d78952b27ded37a719aa30bb25a3121e8e19adb3d8fe2751d9",
+      "package_path": "antecedentes/S09_Bitacora_19_noviembre.pdf",
+      "source_date": "2026-11-21",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  •  Sprint 9  •  19/11/2026  •  UTSJR  •  Página 1  \n  SNACKUP \n  BITÁCORA DIARIA  /  SPRINT 09 \n19 NOV 2026   \nJUEVES   \n \nSprint \n9: Consolidación del panel \nNegocio \nFoco Seguridad e integración \nModalidad \nTrabajo planificado / para \nactualizar \nPeriodo 17–20 de noviembre de 2026 \nObjetivo de la jornada \nIntegrar las reglas de acceso y el manejo de cancelaciones, y preparar una consulta segura y tolerante a fallos a Open -\nMeteo. \nActividades previstas / seguimiento del Sprint \nActividad Descripción \nSecurity Rules Miriam trabaja en las restricciones: cada Usuario accede a sus pedidos; el \nNegocio administra menú y estados autoriz"
+    },
+    {
+      "file": "S09_Bitacora_20_noviembre.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "google_drive",
+        "id": "1AXmtUDa_BGwOGlIP3AJGnGKjIzeg96y4",
+        "title": "Bitacora_SnackUp_Sprint_9_20_noviembre_2026_261119_220331.pdf",
+        "url": "https://drive.google.com/file/d/1AXmtUDa_BGwOGlIP3AJGnGKjIzeg96y4/view",
+        "modified_at": "2026-11-21T04:12:45.743Z"
+      },
+      "classification": "Planeación o trabajo planificado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 134427,
+      "sha256": "d12548bd807af258442b262d676036123cb3ac0c6c98f44ca32d088d8e617af1",
+      "package_path": "antecedentes/S09_Bitacora_20_noviembre.pdf",
+      "source_date": "2026-11-21",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP  •  Sprint 9  •  20/11/2026  •  UTSJR  •  Página 1 \n  SNACKUP \n  BITÁCORA DIARIA  /  SPRINT 09 \n20 NOV 2026   \nVIERNES   \n \nSprint \n9: Consolidación del panel \nNegocio \nFoco Pruebas, revisión y cierre \nModalidad \nTrabajo planificado / para \nactualizar \nPeriodo 17–20 de noviembre de 2026 \nObjetivo de la jornada \nRevisar la estabilidad del panel Negocio, validar los permisos y presentar el módulo de clima como integración \nadicional. \nActividades previstas / seguimiento del Sprint \nActividad Descripción \nPruebas de autorización Juan Carlos verifica que una cuenta Usuario no pueda editar productos, \nconsultar pedidos ajenos ni actualizar"
+    },
+    {
+      "file": "S09_Guion_exposicion.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "local_original",
+        "title": "Guion_SnackUP_Sprint9_Para_Exponer.pdf",
+        "modified_at": "2026-11-20T13:08:18.516188-06:00"
+      },
+      "classification": "Antecedente histórico conservado",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 6,
+      "bytes": 90218,
+      "sha256": "b2beed59a602c27a480584c2853e11d63f0670a26474ca845d1541c60b51ce7a",
+      "package_path": "antecedentes/S09_Guion_exposicion.pdf",
+      "source_date": "2026-11-20",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SNACKUP · Guion de ensayo · 20 NOV 2026\n1\nSNACKUP / SPRINT 09 / GUÍA PARA ENSAYAR\nQué presentar\ny cómo explicarlo\nEjemplo de exposición para tu profa\nUsa tus 10 diapositivas como apoyo. Este guion propone unos 6 a 8 minutos con una demostración breve; el\ntiempo real depende de tu ritmo. Habla con tus palabras y practica una vez con cronómetro.\nLa idea que debes entender\nSnackUP conecta al estudiante con la cafetería: el estudiante consulta el menú y hace pedidos; el negocio\nadministra productos y atiende la cola. El Sprint 9 refuerza ese funcionamiento con mejores validaciones y\npermisos.\nMenú: evitar nombres vacíos, precios inválidos y produ"
+    },
+    {
+      "file": "S09_Presentacion_original.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "google_drive",
+        "id": "1mjDH90tNZMWj-L2fecegnd9Fe5DPOyt1",
+        "title": "Sprint 9.pdf",
+        "url": "https://drive.google.com/file/d/1mjDH90tNZMWj-L2fecegnd9Fe5DPOyt1/view",
+        "modified_at": "2026-11-21T04:12:45.712Z"
+      },
+      "classification": "Planeación o registro programado; no acredita ejecución",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 10,
+      "bytes": 77917,
+      "sha256": "1b78acbec9a50a92457cee1c6ad728f778eda3c31135107e91798056c24f3073",
+      "package_path": "antecedentes/S09_Presentacion_original.pdf",
+      "source_date": "2026-11-21",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "U T S J R   •   S N AC K U P   •   2 0 2 6\nSPRINT\n09\nConsolidación del panel \nNegocio\ny servicios conectados en la nube\n17–20 NOV 2026 US08 · US09\nFrancisco  ·  Juan Carlos  ·  Sabina  ·  Miriam\nNEGOCIO Menú  +  pedidos\nFIREBASE Roles  +  datos\nOPEN-METEO Clima  +  sugerencias\nFIREBASE  ·  BASE DE DATOS  ·  OPEN-METEO\n01 / 10\nS N AC K U P   /   S P R I N T  0 9 0 1  /  O B J E T I VO  Y  A LCA N C E\nSNACKUP  •  DESARROLLO DE APLICACIONES MÓVILES  •  PLAN DE TRABAJO 02 / 10\nUn panel estable y una app más conectada\nObjetivo original del Sprint 9 + propuesta adicional de integración con servicios en la nube.\nSPRINT GOAL Completar operaciones adm"
+    },
+    {
+      "file": "S09_Pruebas_completas.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "local_original",
+        "title": "Pruebas_Completas_Sprint9.pdf",
+        "modified_at": "2026-11-20T18:02:22.409642-06:00"
+      },
+      "classification": "Resultados históricos de emulador local; no valida APK actual",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 3,
+      "bytes": 82020,
+      "sha256": "e4c1b16ae9d6c192467f1f6fafda046407e3c54793ac9c6c9bde2598ecff256f",
+      "package_path": "antecedentes/S09_Pruebas_completas.pdf",
+      "source_date": "2026-11-20",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SnackUP - Evidencias completas de pruebas locales\n1 / 3\nPermisos HTTP - Sprint 9\nParte 1 de 2 · Acceso, roles y productos\nEjecución: 20 de noviembre de 2026, 13:51 h · Ciudad de México.\n 20\ncomprobaciones aprobadas\n 13\nrespuestas HTTP 403\n 7\nrespuestas HTTP 200\nHTTP 403: operación rechazada. HTTP 200: operación completada.\nEn todos los casos, la respuesta coincide con el resultado esperado.\nN.º\nComprobación\nHTTP\nResultado\n1\nPreparación de datos de prueba\n 200\nCorrecto\nDatos preparados\n2\nRegistro con correo institucional\n 200\nCorrecto\nCompletada\n3\nEstudiante intenta cambiar su rol a Negocio\n 403\nCorrecto\nRechazada\n4\nDueño crea un producto váli"
+    },
+    {
+      "file": "S09_Pruebas_permisos_HTTP.pdf",
+      "sprint": 9,
+      "source": {
+        "type": "local_original",
+        "title": "Pruebas_Permisos_HTTP_Sprint9.pdf",
+        "modified_at": "2026-11-20T17:58:04.770701-06:00"
+      },
+      "classification": "Resultados históricos de emulador local; no valida APK actual",
+      "state": "antecedente histórico; no acredita la liberación actual",
+      "pages": 1,
+      "bytes": 75713,
+      "sha256": "ad91134b0be1920ab40ae424a6eabea0034558090d5019df2c130edfd4454276",
+      "package_path": "antecedentes/S09_Pruebas_permisos_HTTP.pdf",
+      "source_date": "2026-11-20",
+      "source_date_kind": "modificación de la fuente; no acredita fecha de ejecución",
+      "heading_excerpt": "SnackUP - Evidencia local de permisos HTTP\n1\nPermisos por rol - Sprint 9\nSnackUP · Evidencia de pruebas de autorización en Firestore\nEjecutado: 20 de noviembre de 2026, 13:51 h · Ciudad de México.\n 20\ncomprobaciones aprobadas\n 13\noperaciones bloqueadas\n 7\noperaciones permitidas\nHTTP 403: las reglas rechazaron la operación, como se esperaba.\nHTTP 200: la operación válida fue permitida.\nIntento realizado\nHTTP\nResultado esperado\nEstudiante intenta convertirse en Negocio\n 403\nCorrecto\nAcceso rechazado\nEstudiante intenta crear un producto\n 403\nCorrecto\nAcceso rechazado\nEstudiante intenta cambiar un precio\n 403\nCorrecto\nAcceso rechazado\nEstudiante "
+    }
+  ]
+}

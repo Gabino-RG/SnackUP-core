@@ -96,12 +96,24 @@ const change = (uid, values) => commit(uid, write('orders/' + order, values, 'st
 await expect('estudiante no cambia estado', change(student, { status: 'preparing' }), 403);
 await expect('otro negocio no cancela', change(otherManager, { status: 'cancelled', cancellationReason: 'Sin insumos' }), 403);
 await expect('impedir salto de estado', change(manager, { status: 'ready' }), 403);
-await expect('negocio cambia a preparación', change(manager, { status: 'preparing' }));
+const inventoryWrite = (action, beforeStock, beforeReserved, stock, reservedStock) => {
+  const operation = write('products/' + product, {
+    stock, reservedStock,
+    stockOperation: { orderId: order, action, quantity: 1, itemIndex: 0, beforeStock, beforeReserved },
+  }, null, true);
+  operation.updateTransforms = [requestTime('stockOperation.at')];
+  return operation;
+};
+await expect('negocio cambia a preparación y reserva inventario', commit(manager,
+  write('orders/' + order, { status: 'preparing', stockReserved: true }, 'statusUpdatedAt', true),
+  inventoryWrite('reserve', 4, 0, 3, 1)));
 await expect('motivo vacío rechazado', change(manager, { status: 'cancelled', cancellationReason: '   ' }), 403);
 await expect('negocio no cambia total', change(manager, {
   status: 'cancelled', cancellationReason: 'Sin insumos', totalPrice: 0,
 }), 403);
-await expect('negocio cancela con motivo', change(manager, { status: 'cancelled', cancellationReason: 'Sin insumos' }));
+await expect('negocio cancela con motivo y repone inventario', commit(manager,
+  write('orders/' + order, { status: 'cancelled', stockReserved: false, cancellationReason: 'Sin insumos' }, 'statusUpdatedAt', true),
+  inventoryWrite('release', 3, 1, 4, 0)));
 await expect('pedido cancelado no se reabre', change(manager, { status: 'preparing' }), 403);
 
 const customerOrder = 'customer-cancellation-' + suffix;
@@ -126,3 +138,32 @@ await expect('cliente no vuelve a cancelar el mismo pedido',
 await expect('crear pedido listo para verificar transición', commit('owner',
   write('orders/' + readyOrder, { ...checkout, status: 'ready' }, 'createdAt')));
 await expect('cliente no cancela un pedido listo', cancel(student, readyOrder), 403);
+
+// La eliminación debe respetar el propietario y conservar pedidos históricos.
+const removableProduct = 'removable-product-' + suffix;
+const removeProduct = (uid) => commit(uid, { delete: root + '/products/' + removableProduct });
+await expect('crear producto para eliminación', commit(manager,
+  write('products/' + removableProduct, productData)));
+const historicalOrder = 'historical-order-' + suffix;
+await expect('crear pedido antes de eliminar producto', commit(student,
+  write('orders/' + historicalOrder, {
+    ...checkout, items: [{ ...item, productId: removableProduct }],
+  }, 'createdAt')));
+await expect('estudiante no elimina producto', removeProduct(student), 403);
+await expect('otro negocio no elimina producto', removeProduct(otherManager), 403);
+await expect('negocio propietario elimina producto', removeProduct(manager));
+await expect('producto eliminado no existe', request('owner', '/products/' + removableProduct), 404);
+await expect('pedido previo permanece después de eliminar producto', request(student, '/orders/' + historicalOrder));
+
+// Regresión: concatenar IDs con List.concat, sin permitir productos repetidos.
+const boundaryProducts = Array.from({ length: 9 }, (_, i) => 'boundary-' + i + '-' + suffix);
+await expect('preparar productos para límites de checkout', commit('owner',
+  ...boundaryProducts.map((id) => write('products/' + id, productData))));
+const boundaryItems = boundaryProducts.map((id) => ({ ...item, productId: id }));
+const boundaryCheckout = (id, items) => commit(student, write('orders/' + id + '-' + suffix,
+  { ...checkout, items, totalPrice: items.reduce((total, line) => total + line.price * line.quantity, 0) }, 'createdAt'));
+await expect('ocho productos distintos permitidos', boundaryCheckout('eight', boundaryItems.slice(0, 8)));
+await expect('nueve productos distintos rechazados', boundaryCheckout('nine', boundaryItems), 403);
+await expect('productos repetidos con notas distintas rechazados', boundaryCheckout('duplicate',
+  [item, { ...item, notes: 'Otra nota' }]), 403);
+await expect('cantidad cero rechazada', boundaryCheckout('zero', [{ ...item, quantity: 0 }]), 403);
