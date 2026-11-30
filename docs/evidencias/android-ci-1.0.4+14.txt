@@ -1,0 +1,12 @@
+SNACKUP 1.0.4+14 — Extracto verificable de CI
+Run: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+Commit: d5d537403d6bb3d027da48f8b6763a03dc372d7b
+No es una ejecución local. Se conservaron sólo líneas de resultados y firma.
+
+2026-11-30T02:49:06.2279054Z 182 issues found. (ran in 13.0s)
+2026-11-30T02:49:22.8314555Z 00:07 +66: All tests passed!
+2026-11-30T02:54:31.3097799Z ✓ Built build/app/outputs/flutter-apk/app-release.apk (82.7MB)
+2026-11-30T02:54:31.8942707Z Verifies
+2026-11-30T02:54:31.8943176Z Verified using v1 scheme (JAR signing): true
+2026-11-30T02:54:31.8943694Z Verified using v2 scheme (APK Signature Scheme v2): true
+

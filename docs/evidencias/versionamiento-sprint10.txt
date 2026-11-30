@@ -1,0 +1,29 @@
+SNACKUP - EVIDENCIA DE CONTROL DE VERSIONES
+Corte documental: 29 de noviembre de 2026.
+Repositorio público: https://github.com/Gabino-RG/SnackUP-core
+Revisión del equipo: https://github.com/Gabino-RG/SnackUP-core/pull/27
+Estado del PR reportado al corte: borrador; no fusionado automáticamente.
+
+CODIGO Y APK DISTINGUIDOS
+13: 8a557335d9d59951b96dcd91c683ea3e955b32fd.
+    APK/CI y recorridos Android parciales verificados.
+14: d5d537403d6bb3d027da48f8b6763a03dc372d7b.
+    APK, CI, instalación y recorridos parciales de estudiante verificados. Negocio/QR y nuevas reglas pendientes.
+
+HISTORIAL SANITIZADO
+Formato: hash abreviado | fecha de commit ISO8601 | título.
+No se incluyen autores, correos, tokens ni URL de remoto obtenida de credenciales.
+d5d5374 | 2026-11-29T20:47:25-06:00 | fix: abrir productos desde promociones de inicio
+8a55733 | 2026-11-29T20:10:16-06:00 | fix: cerrar inventario y validaciones del Sprint 10
+70a55c3 | 2026-11-29T09:07:32-06:00 | feat: desplegar productos completos del pedido
+e5bd6ea | 2026-11-28T23:59:06-06:00 | fix: respetar área segura en formulario de productos
+22645bd | 2026-11-28T23:26:12-06:00 | fix: actualizar fotos del menú al volver de editar
+f785c46 | 2026-11-27T21:44:09-06:00 | docs: registrar despliegue limitado a permisos de fotos
+3559b56 | 2026-11-27T21:33:38-06:00 | feat: seleccionar fotos de productos con Firebase Spark
+437d960 | 2026-11-27T15:37:24-06:00 | docs: agregar informe Sprint 10 y evidencia del APK generado
+ff8b54d | 2026-11-27T15:26:34-06:00 | feat: preparar SnackUP para entrega Sprint 10
+04865e0 | 2026-11-26T00:45:53-06:00 | Permite usar una URL para las fotos del menú en el plan gratuito
+79776d5 | 2026-11-26T00:26:51-06:00 | Evita que el formulario se bloquee al cargar una foto
+32a74f9 | 2026-11-26T00:06:08-06:00 | Actualiza las listas del negocio cuando se cancela un pedido
+
+CI14 verificada: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399

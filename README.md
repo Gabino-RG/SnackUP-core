@@ -1,89 +1,68 @@
-# SnackUP Sprint 10
+# SnackUP - Sprint 10
 
-Aplicación móvil Flutter para pedidos de cafetería universitaria. Incluye acceso de estudiante y negocio, menú, carrito, pedidos y entrega mediante QR por pedido.
+Aplicación móvil Flutter para pedidos de cafetería universitaria con estudiante y negocio, Firebase Auth/Firestore, catálogo, carrito y entrega por QR.
 
-## Estado de la entrega
+## Corte de entrega
 
-Versión preparada: **1.0.0+10**. Base: `sprint9`, commit `04865e07e4cd7a2068c183b44741c915894a5623`.
+| Dato | Registro |
+|---|---|
+| Versión preparada | 1.0.4+14 |
+| Estado de liberación | APK 14, CI e instalación Android verificados; nube parcial y negocio/QR pendientes |
+| Commit del código | d5d537403d6bb3d027da48f8b6763a03dc372d7b |
+| Archivo APK | SnackUP-1.0.4+14.apk |
+| Tamaño APK (bytes) | 82738380 |
+| SHA256 APK | 876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd |
+| Firma | Académica Android Debug; firma v1 y v2 verificadas en CI |
+| Ejecución CI | https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399 |
+| Pruebas del corte | CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior. |
+| Dispositivo / recorrido | Samsung SM-S908E, Android 16/API 36, usuario 0: instalación Success y versionCode 14 comprobado; arranque frío 335 ms. Login/logout, catálogo, clima, promoción a detalle, favorito y carrito verificados; selector en español rechaza pasado y acepta futuro. Sin pedidos enviados. |
+| Reglas y despliegue | Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA. |
 
-Se aprobaron 23 pruebas Flutter y 40 comprobaciones de Firestore en el emulador local el 27 de noviembre de 2026. La instalación y el recorrido completo en Android con Firebase publicado deben quedar registrados antes de entregar. El APK fue generado en [GitHub Actions](https://github.com/Gabino-RG/SnackUP-core/actions/runs/46070359806) y se verificó su firma v1/v2. Código del APK: `ff8b54d2a826171e0098669b5a9f2da04d97124c`. El archivo debe descargarse del workflow o generarse localmente; el código fuente por sí solo no sustituye al APK.
+La evidencia física anterior corresponde a **1.0.2+12**, instalada en Samsung SM-S908E, Android 16 / API 36. Registro/login, lectura de catálogo, búsqueda, favoritos y carrito fueron observados allí; no se atribuyen automáticamente al APK nuevo.
 
-## Política de integración del equipo
+## Documentación y antecedentes
 
-Prohibido hacer push directo a `main` o `develop`. Integrar mediante pull request y al menos una aprobación de un socio. Esta preparación utiliza la rama `codex/sprint10-entrega`, sin fusionar automáticamente.
+- [Informe Sprint 10](docs/SnackUP_Documentacion_Sprint10.pdf) y [HTML](docs/Sprint10.html).
+- [Fuente única JSON](docs/sprint10.json), [pruebas y cierre](docs/PRUEBAS_Y_CIERRE.txt) y [guía de entrega](docs/LEEME_ENTREGA.txt).
+- [Índice de originales de Sprints 1 a 9](docs/ANEXOS_SPRINTS_1_9.json). Las copias PDF se entregan en `antecedentes/`, fuera de Git por tamaño. Planeaciones y resultados históricos conservan su alcance.
+- Regenerar con `python tools/generate_sprint10_docs.py` y ReportLab instalado. Renderizar el PDF con Poppler y verificar las páginas antes de entregar. No modificar HTML/PDF a mano.
 
-## Entorno probado
+## Entorno y comandos
 
-- Flutter 3.32.4 y Dart 3.8.1. `pubspec.yaml` exige Dart ^3.8.0.
-- Android: minSdk 23, compileSdk y targetSdk 36; NDK 27.0.12077973.
-- Java 17 para compilar Android; Java 21 usado en el emulador Firestore local.
-- Node 22 o superior para las pruebas de Firestore y Firebase CLI.
-
-## Preparación
+CI Android: Flutter 3.32.4 / Dart 3.8.x, Java 17, Android SDK 36 y NDK 27.0.12077973. El emulador Firestore usa Node 24, Java 21 y Firebase CLI 15.37.0.
 
 ```powershell
 flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --reporter expanded
-flutter build apk --release --build-name=1.0.0 --build-number=10
+firebase emulators:exec --only firestore --project demo-snackup-sprint9 "node tools/run_firestore_tests.mjs"
+flutter build apk --release --build-name=1.0.4 --build-number=14
 ```
 
-La salida será `build/app/outputs/flutter-apk/app-release.apk`. El build release conserva la **firma debug para demostración académica**. Para distribución de producción se necesita una clave propia y conservarla de forma privada. No incluir `.jks`, `.keystore` ni `android/key.properties` en Git.
+El runner de reglas rechaza un host que no sea el emulador local seleccionado. Los tests usan datos ficticios; no ejecutarlos contra la base real.
 
-La configuración cliente de Firebase usa el proyecto **snackup-8fe96** y el paquete `com.example.snackup`. `android/app/google-services.json` contiene únicamente la configuración pública equivalente a `lib/firebase_options.dart`. Las claves cliente no conceden acceso administrativo; la autorización se implementa con Auth y Rules. Si se cambia de proyecto, regenerar ambos mediante FlutterFire de forma coherente. No seleccionar el nombre antiguo snackup-official por error.
+La salida Android es `build/app/outputs/flutter-apk/app-release.apk`. El workflow `.github/workflows/android-apk.yml` conserva el APK académico, firma y SHA256 como artefactos por 30 días. Debe adjuntarse el APK descargable a la asignación, además de instalar y probar ese mismo archivo. El build académico usa firma debug; no equivale a una firma propia de producción. Una actualización Android requiere firma compatible.
 
-## Pruebas Firestore con datos ficticios
+## Arquitectura y roles
 
-```powershell
-firebase emulators:exec --only firestore --project demo-snackup-sprint9 "node test/firestore_sprint9.mjs"
-```
+La selección del curso es **Arquitectura modular en capas sobre Firebase BaaS**, documentada en la planeación original, páginas 36 y 39. Flutter se organiza por funcionalidades; los servicios separan clima, fotografías y transiciones de entrega. Varias pantallas aún consultan Firebase directamente: la separación por repositorios es progresiva y no se declara MVVM completo ni Provider como estado realmente utilizado.
 
-El script solo permite localhost y usa un proyecto `demo-`. No ejecutarlo contra la base real. Si una versión antigua del emulador falla por el idioma Java, iniciarlo con `-Duser.language=en -Duser.country=US`. La bitácora detalla la versión ejecutada.
+El registro crea una cuenta de estudiante. El acceso de negocio depende del rol autorizado y de `businesses.ownerId`; elegir su pantalla no concede permisos. El equipo documentado es Francisco Arturo Munguía López (Scrum Master), Juan Carlos Jaimes Meneses (PO/QA), Sabina Pérez Olvera (frontend) y Miriam Edith García Miguel (backend). Identificador de curso DSM2SV-25 (según portada original).
 
-Las reglas e índices del repositorio **no demuestran estar desplegados**. Probarlos en un proyecto de prueba y revisar las cuentas de demostración antes de publicar cambios de backend. La eliminación de productos nueva requiere la regla `allow delete` del propietario; con reglas antiguas puede recibir permission-denied.
+## Inventario, reglas y compatibilidad
 
-## Descargar el APK desde GitHub Actions
+`OrderFulfillmentService` reserva stock al pasar de pendiente a preparación; cancelar libera esa reserva y completar la consume. La transacción y las reglas deben corresponder al mismo corte. Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.
 
-El workflow `.github/workflows/android-apk.yml` se ejecuta al cambiar código en `codex/**`, y también permite ejecución manual. Compila con Flutter 3.32.4, analiza, ejecuta pruebas y verifica la firma. En una ejecución aprobada, descargar el artefacto `SnackUP-Android-1.0.0-build10-*`, extraer el APK y su SHA256, e instalar ese mismo archivo en el teléfono. El artefacto se conserva 30 días; Scrum Master debe subir el APK a la asignación, no solo el enlace temporal de Actions.
+Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA. Compilar o pasar emulador no publica reglas ni índices. Preparar acceso autorizado a los servicios para la evaluación y comprobar el flujo completo de ambos roles.
 
-```powershell
-adb install -r "SnackUP-1.0.0+10.apk"
-Get-FileHash "SnackUP-1.0.0+10.apk" -Algorithm SHA256
-```
+La configuración cliente corresponde a Firebase `snackup-8fe96` y paquete `com.example.snackup`. No incluir credenciales administrativas, contraseñas de cuentas, keystores ni archivos privados. Google Services cliente no sustituye Auth y Rules como autorización.
 
-Android exige la misma firma para actualizar una instalación existente. La firma debug de este runner puede diferir de una versión instalada desde otro equipo; conservar la clave propia del equipo si se necesitan actualizaciones continuas.
+## Límites de la demostración
 
-## Arquitectura implementada
+Open-Meteo usa coordenadas fijas del campus, timeout y caché sin enviar GPS o identidad personal. Los avisos del negocio funcionan dentro de la app activa mediante Firestore y sonido; no se acredita push con la app cerrada. Los métodos de pago son una selección del pedido, sin pasarela. El cifrado administrado de Firebase no equivale a cifrado propio de campos ni extremo a extremo. Las cuentas ficticias beta autorizadas no prueban identidad institucional.
 
-`lib/features/{auth,home,user,business}` agrupa pantallas por función; `lib/theme` comparte estilos; `lib/services/weather_service.dart` separa la API climática. Widgets gestionan estado local con setState y observan datos con StreamBuilder/FutureBuilder. Muchas pantallas acceden directamente a Firebase. Provider está declarado, pero no se usa como patrón de estado; no afirmar MVVM ni una capa completa de repositorios.
+## Integración y evaluación
 
-WeatherService permite inyectar HTTP, reloj y timeout. Consulta Open-Meteo con coordenadas fijas del campus; no envía nombre, correo ni GPS del estudiante. Caché en memoria 15 minutos y fallback menor de una hora. Ante fallo conserva el menú y una sugerencia general.
+Prohibido hacer push directo a `main` o `develop`; los cambios se revisan mediante PR con al menos una aprobación del equipo. Los commits de documentación y este generador no crean otro APK en el workflow.
 
-## Roles y demostración
-
-El registro crea rol `user` con correo @utsjr.edu.mx. Una cuenta de negocio debe ser asignada por el administrador autorizado con `users/{uid}.role = business` y `businesses/{businessId}.ownerId = uid`. Elegir el acceso Negocio no concede permisos.
-
-El QR utiliza `snackup:order:<orderId>` y se compara con el pedido abierto. El código manual es el ID completo. Es una referencia del pedido, no una credencial secreta; Rules restringe las transiciones al dueño del negocio.
-
-Permisos declarados: internet, cámara y notificaciones. Los avisos actuales del negocio utilizan Firestore y sonido dentro de la aplicación activa. No se acredita un backend de notificaciones push para app cerrada.
-
-## Documentación y pendientes de cierre
-
-- `docs/SnackUP_Documentacion_Sprint10.pdf`: informe de entrega.
-- `docs/Sprint10.html`: copia editable del informe.
-- `docs/sprint10.json`: contenido de documentación y matriz de requisitos.
-- `docs/PRUEBAS_Y_CIERRE.txt`: resultados, casos manuales y checklist.
-- `docs/evidencias/`: registros reales de Flutter y Firestore.
-
-Completar integrantes, grupo, Scrum Master, arquitectura elegida previamente, fecha asignada y documentos de sprints anteriores. Todos deben asistir presencialmente y puntuales el 1 o 3 de diciembre según la asignación del grupo. Solo Scrum Master sube APK y documentación; los demás marcan entregada.
-
-Limitaciones: el stock se valida pero no se descuenta ni reserva automáticamente; no se verifica propiedad del correo institucional con emailVerified; Tarjeta/Vale son selección del pedido, sin pasarela de pago integrada; no se ha demostrado cifrado de extremo a extremo ni cifrado propio de campos. Firebase proporciona protección de transporte y cifrado administrado de su servicio, que debe describirse con precisión.
-
-## Fotos desde galería en Firebase Spark
-
-Versión de fotos: 1.0.1+11. El negocio selecciona una foto, ve la vista previa y puede cambiarla o quitarla. Se comprime a JPEG de hasta 150 KiB, sin EXIF, en productImages/{productId}. Los bytes se guardan separados del catálogo y se excluyen de índices. La operación de producto y foto es atómica. Carrito y favoritos conservan referencias, sin duplicar los bytes.
-
-Cloud Storage requiere Blaze; esta función usa la cuota gratuita de Firestore y no cambia el plan ni vincula tarjeta. Es una solución para catálogos pequeños: siguen aplicando cuotas de almacenamiento, lecturas y transferencia. Fuente: https://firebase.google.com/docs/firestore/quotas
-
-Validación: 37 pruebas Flutter aprobadas; 48 comprobaciones nuevas de fotos y 40 de pedidos aprobadas en emulador local. Con autorización del usuario se publicó únicamente el bloque productImages en snackup-8fe96, conservando literalmente todas las reglas anteriores. No se modificaron datos, índices ni facturación. El archivo firestore.rules del repositorio contiene además las reglas completas propuestas del Sprint 10: esta autorización limitada no comprende desplegar ese archivo completo.
-
+Fecha asignada por confirmar: martes 1 o jueves 3 de diciembre de 2026. Asistencia presencial y puntual de todos los integrantes. Solo Scrum Master sube APK y documentación; los demás marcan entregada. Todos los integrantes deben asistir y demostrar la versión móvil, junto con cualquier interfaz complementaria necesaria.

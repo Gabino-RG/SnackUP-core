@@ -1,44 +1,30 @@
 SNACKUP - ENTREGA DEL SPRINT 10
+29 de noviembre de 2026
 
-Cambios en GitHub:
-https://github.com/Gabino-RG/SnackUP-core/pull/27
-Rama: codex/sprint10-entrega
-Pull request en borrador; falta revisión del equipo antes de fusionar.
+REGISTRO ACTUAL
+Versión preparada: 1.0.4+14
+Estado de liberación: APK 14, CI e instalación Android verificados; nube parcial y negocio/QR pendientes
+Commit del código: d5d537403d6bb3d027da48f8b6763a03dc372d7b
+Archivo APK: SnackUP-1.0.4+14.apk
+Tamaño APK (bytes): 82738380
+SHA256 APK: 876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd
+Firma: Académica Android Debug; firma v1 y v2 verificadas en CI
+Ejecución CI: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+Pruebas del corte: CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.
+Dispositivo / recorrido: Samsung SM-S908E, Android 16/API 36, usuario 0: instalación Success y versionCode 14 comprobado; arranque frío 335 ms. Login/logout, catálogo, clima, promoción a detalle, favorito y carrito verificados; selector en español rechaza pasado y acepta futuro. Sin pedidos enviados.
+Reglas y despliegue: Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA.
 
-QUÉ SE PREPARÓ
-- Corrección de pedidos válidos y límites en Firestore Rules.
-- Eliminación autorizada de productos y recuperación de contraseña.
-- Recuperación de perfiles de registro incompleto.
-- QR distinto por pedido y código manual.
-- Inicio con reintento, servicio climático probado y ajustes Android.
-- Documentación, pruebas y compilación de APK mediante GitHub Actions.
+DOCUMENTACIÓN
+SnackUP_Documentacion_Sprint10.pdf y Sprint10.html proceden de sprint10.json.
+ANEXOS_SPRINTS_1_9.json identifica 30 PDF originales.
+Las copias se incluyen en antecedentes/ fuera del código Git.
+La planeación y los resultados históricos no certifican el APK actual.
 
-PRUEBAS EJECUTADAS
-23 pruebas Flutter aprobadas y 40 comprobaciones Firestore aprobadas.
-Los casos de clima y recuperación usan simulaciones; Firestore usa datos ficticios.
-Sin escrituras en la base de datos real.
+COMPATIBILIDAD
+Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.
 
-ANTES DE SUBIR LA ASIGNACIÓN
-1. Instalar el APK exacto entregado en un teléfono Android.
-2. Iniciar sesión como estudiante y negocio y completar un pedido.
-3. Verificar cámara, QR, CRUD, errores y conexión con Firebase.
-4. Confirmar que las reglas e índices usados en la demostración están publicados.
-   La eliminación de productos nueva requiere las reglas del Sprint 10.
-5. Añadir nombres, grupo, Scrum Master y fecha asignada a la documentación.
-6. Integrar los documentos de Sprints anteriores que conserva el equipo.
-7. Scrum Master sube APK y documentación. Los demás marcan entregada.
-8. Todos asisten presencialmente y puntuales el día asignado: 1 o 3 de diciembre.
-
-No incluir contraseñas de demostración ni credenciales administrativas en GitHub
-ni dentro de la documentación pública.
-
-La firma del APK académico es debug. No es una liberación firmada para producción.
-El registro de instalación y las comprobaciones manuales están en
-docs/PRUEBAS_Y_CIERRE.txt dentro del código fuente.
-
-APK COMPILADO Y COMPROBADO
-Archivo: SnackUP-1.0.0+10.apk
-Código: ff8b54d2a826171e0098669b5a9f2da04d97124c
-SHA256: 50e7b8945b1f13d28b8be92a0ecefd0b2b004e3a403ffe02627a739c680a0358
-CI: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46070359806
-Firma v1/v2 verificada; instalación en teléfono aún pendiente.
+ENTREGA
+Fecha asignada por confirmar: martes 1 o jueves 3 de diciembre de 2026. Asistencia presencial y puntual de todos los integrantes.
+Scrum Master sube APK y documentación; los demás marcan entregada.
+Todos los integrantes asisten presencialmente y puntuales.
+No incluir credenciales, archivos privados ni claves administrativas.

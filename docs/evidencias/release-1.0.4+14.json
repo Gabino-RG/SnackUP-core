@@ -1,0 +1,137 @@
+{
+  "version": "1.0.4+14",
+  "status": "APK 14, CI e instalación Android verificados; nube parcial y negocio/QR pendientes",
+  "commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b",
+  "apk_filename": "SnackUP-1.0.4+14.apk",
+  "apk_sha256": "876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd",
+  "apk_bytes": 82738380,
+  "ci_url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399",
+  "ci_status": "Aprobada: ambos jobs android-apk y firestore-rules. Flutter 3.32.4 en CI Android.",
+  "artifact_id": 15343621177,
+  "artifact_name": "SnackUP-Android-1.0.4-build14-7",
+  "artifact_zip_sha256": "6111774b6aba72567137f17043c88125cd358ab3cee1357ffe38b0e3eef72d19",
+  "signature": "Académica Android Debug; firma v1 y v2 verificadas en CI",
+  "device_validation": "Samsung SM-S908E, Android 16/API 36, usuario 0: instalación Success y versionCode 14 comprobado; arranque frío 335 ms. Login/logout, catálogo, clima, promoción a detalle, favorito y carrito verificados; selector en español rechaza pasado y acepta futuro. Sin pedidos enviados.",
+  "automated_tests": "CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.",
+  "test_counts": {
+    "flutter_passed": 66,
+    "firestore_passed": 135,
+    "analyzer_errors": 0,
+    "analyzer_warnings": 0,
+    "analyzer_infos": 182
+  },
+  "deployment_status": "Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA.",
+  "compatibility": "Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.",
+  "live_validation": {
+    "file": "docs/evidencias/live-student-access-1.0.3+13.json",
+    "passed": 8,
+    "total": 9,
+    "overall_passed": false,
+    "firestore_document_writes": 0,
+    "administrative_api_calls": 0,
+    "started_at_utc": "2026-11-30T02:40:08.623Z",
+    "scope": "Sonda autorizada de los servicios vigentes; no prueba el APK Android ni acredita publicación de las reglas propuestas.",
+    "deviation": "Catálogo de productos sin autenticación: HTTP 200 observado frente a HTTP 403 esperado localmente. Perfiles y pedidos ajenos recibieron HTTP 403 en los casos probados."
+  },
+  "evidence": [
+    {
+      "file": "docs/evidencias/BUILD-INFO-1.0.4+14.txt",
+      "sha256": "c529869077e1b4020c086e8ae27feda4d6792bbe9ffe5c4372c1e501953b46e4",
+      "bytes": 113,
+      "scope": "Metadato original del artefacto CI14 descargado; no es prueba física."
+    },
+    {
+      "file": "docs/evidencias/SHA256SUMS-1.0.4+14.txt",
+      "sha256": "f953e1b080551fd7bc380b6e2bf1faa7dcf42539abce8eb7a7402fff393c23db",
+      "bytes": 87,
+      "scope": "Metadato original del artefacto CI14 descargado; no es prueba física."
+    },
+    {
+      "file": "docs/evidencias/android-ci-1.0.4+14.txt",
+      "sha256": "6c19b8e4727848a9913d2bf361d6dcf40aba7512d5fd36fe4404d1d88927037f",
+      "bytes": 663,
+      "scope": "Extracto auténtico y sanitizado del job CI14; conserva resultados de pruebas y compilación."
+    },
+    {
+      "file": "docs/evidencias/firestore-ci-1.0.4+14.txt",
+      "sha256": "5126c4f1037f597733138f3c5383b18f82a54dd5bc3cd181315892ad4fe2efa8",
+      "bytes": 484,
+      "scope": "Extracto auténtico y sanitizado del job CI14; conserva resultados de pruebas y compilación."
+    }
+  ],
+  "physical_validation": {
+    "version": "1.0.4+14",
+    "code_commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b",
+    "apk_sha256": "876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd",
+    "date_local": "2026-11-29",
+    "device": "Samsung SM-S908E",
+    "android": "16 / API 36",
+    "android_user": 0,
+    "package_version_code": 14,
+    "install_result": "Success",
+    "install_note": "Reinstalación sólo de la aplicación beta por incompatibilidad de firma debug con la prueba anterior.",
+    "cold_start_ms": 335,
+    "notification_permission": "Denegado; la aplicación continuó al login y funcionó.",
+    "verified": [
+      "Login beta y catálogo con clima 11 °C",
+      "Promoción a detalle mediante la flecha; favorito persistido visible",
+      "Un producto flautas a $20 añadido al carrito",
+      "Selector horario en español",
+      "Hora 9:28 AM rechazada a las 20:59; 9:29 PM aceptada sin enviar pedido",
+      "Eliminación del artículo y carrito vacío",
+      "Cierre de sesión correcto",
+      "Acceso Negocio abre el formulario vacío, sin autenticar negocio"
+    ],
+    "not_executed": [
+      "Autenticación del negocio",
+      "CRUD del negocio",
+      "Envío y seguimiento completo de pedido entre roles",
+      "Entrega QR y cámara",
+      "Publicación de nuevas reglas e índices"
+    ],
+    "final_cart": "Vacío; cero pedidos enviados y cero pagos.",
+    "screenshots": [
+      {
+        "path": "evidencias/android-1.0.4+14/02_catalogo.png",
+        "sha256": "8d65a49e07678cacf70b7894a94cded165a8608e8ade514d6cdb298ecdebf41e",
+        "bytes": 1208552
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/03_promocion_detalle.png",
+        "sha256": "42d3fd6f21cfd1c8f428efdf01996b35058ce1a45ab60687ba1acdede991f1fc",
+        "bytes": 1658422
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/04_carrito.png",
+        "sha256": "4581d645ef15fe242829dad7ac3022d1257a34bba71bc2aa664bb92b37207df4",
+        "bytes": 257803
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/05_selector_hora_es.png",
+        "sha256": "4d2ef9860d5064b7eb755cf22339a93e6e1c9ea0aecf06377d3f255909219ebf",
+        "bytes": 119784
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/06_hora_pasada_rechazada.png",
+        "sha256": "7a6751c07ab8c4d8766956593dcf394670e1bd4ed35e8d650221c686ec376b1b",
+        "bytes": 263141
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/07_hora_futura_aceptada.png",
+        "sha256": "b05c803bbfcf78ae1c013609fc75ea8cdb50cb3494edc7167219bffbba43ab97",
+        "bytes": 253777
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/08_carrito_vacio.png",
+        "sha256": "9c51af322adfedfbcd433923c5972fbfb89fb28b2d5504cc743720363307be97",
+        "bytes": 103276
+      },
+      {
+        "path": "evidencias/android-1.0.4+14/10_sesion_cerrada.png",
+        "sha256": "002cfe4c606145b8215cdc6b7d9c9fe5cc7d15ef23acbba16c2811fdb71947dc",
+        "bytes": 372302
+      }
+    ],
+    "scope": "Pruebas de estudiante en el APK 14 exacto; no demuestran el recorrido completo de negocio ni el despliegue propuesto."
+  }
+}
