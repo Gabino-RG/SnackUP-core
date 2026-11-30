@@ -631,7 +631,8 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     } on FirebaseException catch (error) {
       _showError(
         error.code == 'permission-denied'
-            ? 'No tienes permiso para eliminar este producto.'
+            ? 'Comprueba tus permisos y completa o cancela los pedidos que '
+                  'reservan este producto antes de eliminarlo.'
             : 'No se pudo eliminar el producto. Revisa tu conexión.',
       );
     } catch (_) {

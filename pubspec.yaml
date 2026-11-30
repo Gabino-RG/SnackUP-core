@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.3+15
+version: 1.0.5+15
 
 environment:
   sdk: ^3.8.0
@@ -39,7 +39,7 @@ dependencies:
   # --- QR ---
   # Para generar el QR del usuario
   qr_flutter: ^4.1.0
-  
+
 
   # Para que el negocio pueda escanear el QR (necesitarás configurar permisos de cámara)
 
@@ -57,7 +57,7 @@ dependencies:
   firebase_messaging: ^14.9.2 # (O la versión más reciente)
   audioplayers: ^6.0.0   # Para el sonido de alerta
   flutter_launcher_icons: "^0.13.1"
-  
+
   # 2. Para la Pantalla de Carga (Splash Screen)
   flutter_native_splash: "^2.3.1"
 
@@ -71,10 +71,10 @@ flutter_launcher_icons:
 # --- CONFIGURACIÓN DEL SPLASH SCREEN ---
 flutter_native_splash:
   color: "#4a54df" # El mismo blanco que pusimos en Web
-  
+
   image: "assets/logo.png"
   fullscreen: true
-  android_12: 
+  android_12:
     image: "assets/logo.png"
     color: "#ffffff"
 dev_dependencies:
@@ -110,7 +110,7 @@ flutter:
         - asset: assets/fonts/Lato/Lato-Bold.ttf
           weight: 700
         # (Puedes añadir los otros pesos de Lato si los necesitas, ej. Lato-Regular.ttf)
-    
+
     - family: Quicksand
       fonts:
         # ¡IMPORTANTE! La ruta es 'Quicksand' -> 'static' -> archivo

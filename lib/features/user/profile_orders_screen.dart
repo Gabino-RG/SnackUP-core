@@ -1,4 +1,3 @@
-import '../../services/checkout_validation.dart';
 import '../../widgets/order_items_summary.dart';
 import '../../widgets/product_photo.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +9,7 @@ import 'show_qr_screen.dart';
 import 'rate_order_screen.dart'; // NUEVO: Pantalla de calificación
 import 'package:snackup/theme/app_colors.dart';
 import 'package:snackup/theme/app_text.dart';
+import 'reorder_plan.dart';
 
 class ProfileOrdersScreen extends StatefulWidget {
   const ProfileOrdersScreen({super.key});
@@ -24,6 +24,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   late Stream<QuerySnapshot> _allOrdersStream;
   late Stream<QuerySnapshot> _favoritesStream;
   final Set<String> _cancellingOrders = {};
+  bool _isReordering = false;
   final String userId = FirebaseAuth.instance.currentUser!.uid;
 
   @override
@@ -160,11 +161,15 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   }
 
   Future<void> _cancelOrder(QueryDocumentSnapshot doc) async {
+    if ((doc.data() as Map<String, dynamic>)['status'] != 'pending') return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('¿Cancelar pedido?'),
-        content: const Text('Le avisaremos a la cafetería de la cancelación.'),
+        content: const Text(
+          'Puedes cancelar mientras la cafetería no haya aceptado el pedido. '
+          'Le avisaremos de la cancelación.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -195,7 +200,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
         SnackBar(
           content: Text(
             error.code == 'permission-denied'
-                ? 'El pedido ya no se puede cancelar. Revisa su estado.'
+                ? 'El pedido ya no se puede cancelar desde tu cuenta. Revisa su estado; si está en preparación, contacta al negocio.'
                 : 'No se pudo cancelar el pedido. Intenta de nuevo.',
           ),
         ),
@@ -401,7 +406,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
 
             const SizedBox(height: 16),
 
-            if (status == 'pending' || status == 'preparing')
+            if (status == 'pending')
               Center(
                 child: TextButton.icon(
                   onPressed: _cancellingOrders.contains(doc.id)
@@ -545,7 +550,9 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                       ),
                     ),
                     tooltip: 'Volver a Pedir',
-                    onPressed: () => _reorder(context, items),
+                    onPressed: _isReordering
+                        ? null
+                        : () => _reorder(context, items),
                   ),
 
                 // NUEVO: BOTÓN DE CALIFICAR (SOLO PARA COMPLETADOS)
@@ -719,46 +726,91 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   // FUNCIONES DE REORDENAR Y AÑADIR FAVORITOS
   Future<void> _reorder(BuildContext context, List<dynamic> items) async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null || items.isEmpty) return;
+    if (userId == null || items.isEmpty || _isReordering) return;
 
+    setState(() => _isReordering = true);
     try {
-      final cartRef = FirebaseFirestore.instance
+      final firestore = FirebaseFirestore.instance;
+      final cartRef = firestore
           .collection('users')
           .doc(userId)
           .collection('cart');
-      final productsRef = FirebaseFirestore.instance.collection('products');
-      final batch = FirebaseFirestore.instance.batch();
-      int itemsAdded = 0;
-      int itemsSkipped = 0;
+      final productsRef = firestore.collection('products');
+      final currentProducts = <String, Map<String, dynamic>?>{};
 
-      for (var item in items) {
-        if (item is Map<String, dynamic> && item.containsKey('productId')) {
-          final productDoc = await productsRef
-              .doc(item['productId'])
+      for (final item in items) {
+        if (item is! Map) continue;
+        final id = item['productId'];
+        if (id is! String ||
+            id.trim().isEmpty ||
+            id.contains('/') ||
+            currentProducts.containsKey(id)) {
+          continue;
+        }
+        try {
+          // A historical price or an offline catalog copy must not be reused.
+          final product = await productsRef
+              .doc(id)
               .get(const GetOptions(source: Source.server));
-
-          final currentItem = currentReorderItem(item, productDoc.data());
-          if (currentItem != null) {
-            final docRef = cartRef.doc(item['productId']);
-            batch.set(docRef, {
-              ...currentItem,
-              'addedAt': FieldValue.serverTimestamp(),
-            });
-            itemsAdded++;
-          } else {
-            itemsSkipped++;
+          currentProducts[id] = product.data();
+        } on FirebaseException catch (error) {
+          if (error.code != 'permission-denied' && error.code != 'not-found') {
+            rethrow;
           }
+          // Rules hide deleted or unavailable products from student accounts.
+          currentProducts[id] = null;
         }
       }
 
-      if (itemsAdded > 0) {
+      if (!mounted ||
+          !context.mounted ||
+          FirebaseAuth.instance.currentUser?.uid != userId) {
+        return;
+      }
+      final plan = buildReorderPlan(items, currentProducts);
+      if (plan.cartItems.isNotEmpty) {
+        final batch = firestore.batch();
+        for (final item in plan.cartItems) {
+          batch.set(cartRef.doc(item['productId'] as String), {
+            ...item,
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+        }
         await batch.commit();
-        if (!mounted) return;
+      }
+      if (!mounted || !context.mounted) return;
+      if (plan.omissions.isNotEmpty) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(
+              plan.cartItems.isEmpty
+                  ? 'No se pudo volver a pedir'
+                  : 'Pedido añadido parcialmente',
+            ),
+            content: SingleChildScrollView(
+              child: Text(
+                [
+                  if (plan.cartItems.isNotEmpty)
+                    '${plan.cartItems.length} producto(s) añadidos con sus precios actuales.',
+                  'Se omitieron estos productos:',
+                  ...plan.omissions.map((reason) => '• $reason'),
+                ].join('\n\n'),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Entendido'),
+              ),
+            ],
+          ),
+        );
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '$itemsAdded producto(s) añadidos con precio actual. '
-              '$itemsSkipped omitido(s) por disponibilidad o stock.',
+              '${plan.cartItems.length} producto(s) añadidos al carrito con sus precios actuales.',
             ),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
@@ -767,24 +819,14 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
             ),
           ),
         );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'No se pudo reordenar. Los productos pueden no estar disponibles.',
-            ),
-            backgroundColor: AppColors.warning,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
       }
-    } catch (e) {
+    } catch (_) {
+      if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al reordenar: ${e.toString()}'),
+          content: const Text(
+            'No se pudo consultar el catálogo actual. Revisa tu conexión e intenta de nuevo.',
+          ),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -792,6 +834,8 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
           ),
         ),
       );
+    } finally {
+      if (mounted) setState(() => _isReordering = false);
     }
   }
 
@@ -804,7 +848,11 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
 
     final favData = doc.data()! as Map<String, dynamic>;
     final productId = favData['productId'];
-    if (productId == null) return;
+    if (productId is! String ||
+        productId.trim().isEmpty ||
+        productId.contains('/')) {
+      return;
+    }
 
     try {
       final cartRef = FirebaseFirestore.instance
@@ -813,17 +861,39 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
           .collection('cart')
           .doc(productId);
 
-      final productDoc = await FirebaseFirestore.instance
-          .collection('products')
-          .doc(productId)
-          .get();
+      Map<String, dynamic>? productData;
+      try {
+        final productDoc = await FirebaseFirestore.instance
+            .collection('products')
+            .doc(productId)
+            .get(const GetOptions(source: Source.server));
+        productData = productDoc.data();
+      } on FirebaseException catch (error) {
+        if (error.code != 'permission-denied' && error.code != 'not-found') {
+          rethrow;
+        }
+      }
+      if (!mounted ||
+          !context.mounted ||
+          FirebaseAuth.instance.currentUser?.uid != userId) {
+        return;
+      }
+      final plan = buildReorderPlan(
+        [
+          {
+            'productId': productId,
+            'name': favData['name'],
+            'quantity': 1,
+            'notes': favData['notes'],
+          },
+        ],
+        {productId: productData},
+      );
 
-      if (!productDoc.exists || !(productDoc.data()?['isAvailable'] ?? false)) {
+      if (plan.cartItems.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'Este producto no está disponible actualmente.',
-            ),
+            content: Text(plan.omissions.join('\n')),
             backgroundColor: AppColors.warning,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -833,25 +903,15 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
         );
         return;
       }
-      final productData = productDoc.data()!;
+      final cartItem = plan.cartItems.single;
+      await cartRef.set({...cartItem, 'addedAt': FieldValue.serverTimestamp()});
 
-      final cartItem = {
-        'productId': productId,
-        'businessId': favData['businessId'],
-        'name': favData['name'],
-        'price': productData['price'],
-        'imageUrl': productData['imageUrl'] ?? '',
-        'hasPhoto': productData['hasPhoto'] == true,
-        'quantity': 1,
-        'notes': favData['notes'] ?? '',
-        'addedAt': FieldValue.serverTimestamp(),
-      };
-
-      await cartRef.set(cartItem);
-
+      if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('"${favData['name']}" añadido al carrito.'),
+          content: Text(
+            '"${cartItem['name']}" añadido al carrito con su precio actual.',
+          ),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -859,10 +919,13 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
           ),
         ),
       );
-    } catch (e) {
+    } catch (_) {
+      if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al añadir al carrito: ${e.toString()}'),
+          content: const Text(
+            'No se pudo añadir el producto. Revisa tu conexión e intenta de nuevo.',
+          ),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
