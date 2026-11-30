@@ -68,7 +68,7 @@ jobs:
       - name: Build the academic Android APK
         # The project signs this academic build with the Android debug key.
         # This workflow does not deploy Firebase or publish a store release.
-        run: flutter build apk --release --build-name=1.0.2 --build-number=12
+        run: flutter build apk --release --build-name=1.0.3 --build-number=15
 
       - name: Verify the APK signature and prepare its checksum
         run: |
@@ -76,20 +76,20 @@ jobs:
           test -s "$snackup_apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$snackup_apk"
           mkdir -p build/entrega
-          cp "$snackup_apk" 'build/entrega/SnackUP-1.0.2+12.apk'
+          cp "$snackup_apk" 'build/entrega/SnackUP-1.0.3+15.apk'
           (
             cd build/entrega
-            sha256sum 'SnackUP-1.0.2+12.apk' > SHA256SUMS.txt
+            sha256sum 'SnackUP-1.0.3+15.apk' > SHA256SUMS.txt
           )
-          printf 'Commit: %s\nVersion: 1.0.2+12\nFlutter: 3.32.4\nSignature: academic debug key\n' \
+          printf 'Commit: %s\nVersion: 1.0.3+15\nFlutter: 3.32.4\nSignature: academic debug key\n' \
             "$GITHUB_SHA" > build/entrega/BUILD-INFO.txt
 
       - name: Upload the APK and SHA256
         uses: actions/upload-artifact@v7
         with:
-          name: SnackUP-Android-1.0.2-build12-${{ github.run_number }}
+          name: SnackUP-Android-1.0.3-build15-${{ github.run_number }}
           path: |
-            build/entrega/SnackUP-1.0.2+12.apk
+            build/entrega/SnackUP-1.0.3+15.apk
             build/entrega/SHA256SUMS.txt
             build/entrega/BUILD-INFO.txt
           if-no-files-found: error

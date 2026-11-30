@@ -1,3 +1,4 @@
+import '../../services/checkout_validation.dart';
 import '../../widgets/product_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -17,6 +18,7 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
   String _selectedPaymentMethod = 'Efectivo';
   TimeOfDay? _selectedTime;
+  DateTime? _scheduledPickup;
   bool _isLoading = false;
 
   final List<String> _paymentMethods = ['Efectivo', 'Tarjeta', 'Vale'];
@@ -24,6 +26,12 @@ class _CartScreenState extends State<CartScreen> {
   Future<void> _pickTime() async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
+      helpText: 'Selecciona la hora de recogida',
+      cancelText: 'Cancelar',
+      confirmText: 'Aceptar',
+      hourLabelText: 'Hora',
+      minuteLabelText: 'Minuto',
+      errorInvalidText: 'Introduce una hora válida',
       initialTime: TimeOfDay.fromDateTime(
         DateTime.now().add(const Duration(minutes: 30)),
       ),
@@ -41,11 +49,17 @@ class _CartScreenState extends State<CartScreen> {
         );
       },
     );
-    if (picked != null) {
-      setState(() {
-        _selectedTime = picked;
-      });
+    if (!mounted || picked == null) return;
+    final now = DateTime.now();
+    final pickup = pickupToday(now, picked.hour, picked.minute);
+    if (!pickupIsFuture(pickup, now)) {
+      _showError('Elige una hora de recogida posterior a la hora actual.');
+      return;
     }
+    setState(() {
+      _selectedTime = picked;
+      _scheduledPickup = pickup;
+    });
   }
 
   Future<bool> _showConfirmDialog(String title, String content) async {
@@ -96,7 +110,11 @@ class _CartScreenState extends State<CartScreen> {
     double totalPrice,
   ) async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) return;
+    if (userId == null || _isLoading) return;
+    if (!pickupIsFuture(_scheduledPickup, DateTime.now())) {
+      _showError('La hora de recogida ya pasó. Selecciona una nueva hora.');
+      return;
+    }
 
     if (cartDocs.isEmpty) {
       _showError('Tu carrito está vacío.');
@@ -174,18 +192,13 @@ class _CartScreenState extends State<CartScreen> {
         });
       }
 
-      Timestamp? pickupTimestamp;
-      if (_selectedTime != null) {
-        final now = DateTime.now();
-        final scheduledDateTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          _selectedTime!.hour,
-          _selectedTime!.minute,
-        );
-        pickupTimestamp = Timestamp.fromDate(scheduledDateTime);
+      if (!pickupIsFuture(_scheduledPickup, DateTime.now())) {
+        _showError('La hora de recogida ya pasó. Selecciona una nueva hora.');
+        return;
       }
+      final pickupTimestamp = _scheduledPickup == null
+          ? null
+          : Timestamp.fromDate(_scheduledPickup!);
 
       final orderData = {
         'businessId': businessId,
@@ -210,6 +223,12 @@ class _CartScreenState extends State<CartScreen> {
 
       await batch.commit();
 
+      if (mounted) {
+        setState(() {
+          _selectedTime = null;
+          _scheduledPickup = null;
+        });
+      }
       _showSuccess('¡Pedido realizado con éxito!');
     } on FirebaseException catch (error) {
       _showError(
@@ -635,7 +654,10 @@ class _CartScreenState extends State<CartScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () => setState(() => _selectedTime = null),
+                onPressed: () => setState(() {
+                  _selectedTime = null;
+                  _scheduledPickup = null;
+                }),
                 child: Text(
                   'Quitar hora programada',
                   style: AppText.notes.copyWith(color: AppColors.textSecondary),

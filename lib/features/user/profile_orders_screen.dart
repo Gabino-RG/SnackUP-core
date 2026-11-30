@@ -1,3 +1,4 @@
+import '../../services/checkout_validation.dart';
 import '../../widgets/order_items_summary.dart';
 import '../../widgets/product_photo.dart';
 import 'package:flutter/material.dart';
@@ -728,36 +729,37 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
       final productsRef = FirebaseFirestore.instance.collection('products');
       final batch = FirebaseFirestore.instance.batch();
       int itemsAdded = 0;
+      int itemsSkipped = 0;
 
       for (var item in items) {
         if (item is Map<String, dynamic> && item.containsKey('productId')) {
-          final productDoc = await productsRef.doc(item['productId']).get();
+          final productDoc = await productsRef
+              .doc(item['productId'])
+              .get(const GetOptions(source: Source.server));
 
-          if (productDoc.exists &&
-              (productDoc.data()?['isAvailable'] ?? false)) {
-            final productData = productDoc.data()!;
+          final currentItem = currentReorderItem(item, productDoc.data());
+          if (currentItem != null) {
             final docRef = cartRef.doc(item['productId']);
             batch.set(docRef, {
-              'productId': item['productId'],
-              'businessId': productData['businessId'],
-              'name': item['name'],
-              'price': item['price'],
-              'imageUrl': productData['imageUrl'] ?? '',
-              'hasPhoto': productData['hasPhoto'] == true,
-              'quantity': item['quantity'],
-              'notes': item['notes'] ?? '',
+              ...currentItem,
               'addedAt': FieldValue.serverTimestamp(),
             });
             itemsAdded++;
+          } else {
+            itemsSkipped++;
           }
         }
       }
 
       if (itemsAdded > 0) {
         await batch.commit();
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('$itemsAdded item(s) añadidos al carrito!'),
+            content: Text(
+              '$itemsAdded producto(s) añadidos con precio actual. '
+              '$itemsSkipped omitido(s) por disponibilidad o stock.',
+            ),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
