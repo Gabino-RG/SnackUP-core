@@ -19,16 +19,25 @@
     "Hora 9:28 AM rechazada a las 20:59; 9:29 PM aceptada sin enviar pedido",
     "Eliminación del artículo y carrito vacío",
     "Cierre de sesión correcto",
-    "Acceso Negocio abre el formulario vacío, sin autenticar negocio"
+    "Acceso Negocio abre el formulario vacío, sin autenticar negocio",
+    "Negocio recibe pedidos y actualiza estados",
+    "Cancelación con reserva restituida",
+    "Permiso de cámara denegado con manejo comprensible",
+    "Permiso durante uso concedido al reintentar",
+    "QR físico leído y entrega confirmada en servidor; sin envío manual válido",
+    "CRUD completo del negocio en nube",
+    "Pedido A reservado y cancelado con restitución",
+    "Pedido B entregado por lectura física de QR sin código manual válido",
+    "Estadísticas12/1 e historial cancelado/completado a12",
+    "Recompra usa precio actual15 y no genera tercer pedido",
+    "Producto QA eliminado; menú vacío y negocio cerrado"
   ],
   "not_executed": [
-    "Autenticación del negocio",
-    "CRUD del negocio",
-    "Envío y seguimiento completo de pedido entre roles",
-    "Entrega QR y cámara",
-    "Publicación de nuevas reglas e índices"
+    "Recepción real del correo de recuperación",
+    "Push con app cerrada",
+    "Pasarela de pagos: no implementada"
   ],
-  "final_cart": "Vacío; cero pedidos enviados y cero pagos.",
+  "final_cart": "Carrito QA y favorito QA retirados; ningún tercer pedido. Producto temporal eliminado y negocio cerrado.",
   "screenshots": [
     {
       "path": "evidencias/android-1.0.4+14/02_catalogo.png",
@@ -71,5 +80,62 @@
       "bytes": 372302
     }
   ],
-  "scope": "Pruebas de estudiante en el APK 14 exacto; no demuestran el recorrido completo de negocio ni el despliegue propuesto."
+  "scope": "Cierre funcional de estudiante y negocio beta en APK 14 exacto y Firebase publicado. Datos ficticios autorizados; sin cobro real.",
+  "business_flow_assets": [
+    {
+      "path": "evidencias/android-1.0.4+14/17_panel_negocio.png",
+      "bytes": 153161,
+      "sha256": "0ca801b03fc7757c508e9a20d1afcc0f6b9ca084c54dbabafce3b14b2c13b1c8"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/21_producto_creado.png",
+      "bytes": 131208,
+      "sha256": "d9efc508d81288ec46a7b76fbcfa172a359614035ff36ef392f9ec616d587784"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/23_producto_actualizado.png",
+      "bytes": 131299,
+      "sha256": "d40157399dc399fe9984a538b893aebc8741cf643915c920905334ef4e940e57"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/45_codigo_incorrecto_rechazado.png",
+      "bytes": 184803,
+      "sha256": "1e8cce57ef54e159b096a56243194ed3c3c924401bf6eb5641c5ef1516a59cd1"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/53_camara_denegada.png",
+      "bytes": 143204,
+      "sha256": "11b4bcc5287106748b513eb5f6d9a0d166fbdcd26176bf5a0bb84bb30f3209d3"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/55_entrega_qr_confirmada.png",
+      "bytes": 153985,
+      "sha256": "71d0c302d45105035491899bfd444f3542e7890762fc3a5f90c5c022d4814c57"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/56_estadisticas_entrega.png",
+      "bytes": 290364,
+      "sha256": "77179478fd5418a5919834df7ac329b71531092ec99d9b074c2c9f37293a85f1"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/57_precio_actual_15.png",
+      "bytes": 132017,
+      "sha256": "8f91cb8eec5e0503f8fe4e08389ddb44f56ebe03ce0e6928b70ad47f99c2058d"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/58_historial_cliente_entregado.png",
+      "bytes": 139762,
+      "sha256": "65d5217d9513575379318dde4b2e1d6e98c902c8dbad497ff93ea485863c5f02"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/60_recompra_precio_actual_15.png",
+      "bytes": 177409,
+      "sha256": "44b974015036ce3705621c2aff519d8595b905561cdd46a675ae2f2915e53f91"
+    },
+    {
+      "path": "evidencias/android-1.0.4+14/64_producto_eliminado_negocio_cerrado.png",
+      "bytes": 130592,
+      "sha256": "0d33ce44253412bf73417ca2c37d23dbcf099487c21d78569e9b1875f25ff45c"
+    }
+  ]
 }

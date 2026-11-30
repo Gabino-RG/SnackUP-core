@@ -1,3 +1,25 @@
+# Cierre QA verificado - entrega APK 1.0.4+14
+
+## Corte vigente de esta entrega
+
+- APK entregado: **1.0.4+14**, código `d5d537403d6bb3d027da48f8b6763a03dc372d7b`, SHA256 `876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd`.
+- CI 14 aprobada: 66 Flutter,135 comprobaciones Rules; análisis 0 errores/advertencias y 182 infos. Android físico Samsung SM-S908E/Android 16 verificado.
+- Reglas publicadas y cotejadas; índices requeridos habilitados y sonda posterior 9/9 aprobada.
+- Negocio beta aislado: CRUD completo, dos pedidos, reserva/cancelación con restitución y entrega por QR óptico real. La cámara fue denegada/reintentada, autorizada durante uso y cerrada al terminar.
+- Inventario3r0→2r1→3r0→2r1→2r0. Informe 97/97 de comparación local de snapshots; no confundir con135 pruebas de Rules.
+- Estadísticas $12/1 completado de prueba; histórico $12, recompra actual $15 sin tercer pedido. Producto QA eliminado, negocio cerrado y pedidos históricos conservados.
+- Credenciales, Auth UID y archivos privados excluidos de la documentación pública. No se afirma correo recibido, push con app cerrada ni cobro real.
+
+## Avance posterior conservado
+
+La rama `1505ffde134610347ef0557c78e9e8d0995ea591` usa1.0.5+15 e incorpora el desmontaje preventivo de PageView/listeners antes de cerrar sesión. Su CI está aprobada: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46345694450 . No se ha atribuido al15 la validación física del14. La reproducción exacta del APK entregado requiere checkout del commit d5 indicado arriba. Se preserva la mejora del compañero.
+
+## Histórico previo al cierre de nube y teléfono
+
+El texto siguiente conserva la revisión anterior. Sus pendientes de nube, inventario, imágenes faltantes y aceptación física quedaron sustituidos por el cierre acreditado arriba; la recepción de correo y demás límites indicados continúan sin afirmarse. No describe el estado actual de entrega14.
+
+<details><summary>Revisión anterior conservada íntegramente</summary>
+
 # Revisión QA y correcciones del Sprint 10
 
 La revisión externa del 29 de noviembre probó el código `70a55c3` mediante un APK `1.0.2+12` en Samsung SM-S908E, Android 16/API 36. Reportó instalación y recorrido estudiantil correctos dentro de su alcance, sin enviar pedidos ni realizar cobros. El archivo de revisión se conserva en el paquete de evidencias de la documentación.
@@ -34,3 +56,5 @@ El reporte enumera capturas existentes en una carpeta `android/`, pero esas imá
 ## Integración con las actualizaciones remotas
 
 Se integraron 8a55733 y d5d5374 conservando las implementaciones de pickup_schedule, reorder_plan y OrderFulfillmentService. El inventario ahora dispone de transacción local de reserva al preparar, devolución al cancelar y control de repetición. Las tres suites de Firestore pasaron 135 comprobaciones en emulador, incluidas 47 de inventario y concurrencia. Esto actualiza el pendiente de código descrito arriba: queda por verificar el backend publicado y la aceptación física. No se desplegaron reglas ni se escribieron datos reales. Los helpers alternativos iniciales se retiraron para evitar dos implementaciones del mismo flujo.
+
+</details>

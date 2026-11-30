@@ -1,0 +1,20 @@
+SNACKUP - FUENTE EXACTA DE LA ENTREGA
+APK entregado y validado físicamente:1.0.4+14.
+Código:d5d537403d6bb3d027da48f8b6763a03dc372d7b
+URL:https://github.com/Gabino-RG/SnackUP-core/tree/d5d537403d6bb3d027da48f8b6763a03dc372d7b
+SHA256 APK:876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd
+
+REPRODUCCION AISLADA DEL APK14
+ git clone --no-checkout https://github.com/Gabino-RG/SnackUP-core.git SnackUP-verificado-14
+ cd SnackUP-verificado-14
+ git checkout --detach d5d537403d6bb3d027da48f8b6763a03dc372d7b
+ flutter pub get
+ flutter test --reporter expanded
+ flutter build apk --release --build-name=1.0.4 --build-number=14
+La nueva firma debug puede diferir; el SHA entregado corresponde al artefacto CI verificado.
+
+RAMA POSTERIOR CONSERVADA
+1505ffde134610347ef0557c78e9e8d0995ea591, versión1.0.5+15: mejora preventiva de listeners/logout.
+CI15 aprobada:https://github.com/Gabino-RG/SnackUP-core/actions/runs/46345694450
+No se le atribuye el QA físico14 ni se incluye su APK. No compilar HEAD15 etiquetándolo como14.
+Documentación final:fuente JSON, generador y evidencias incluidos en este paquete.

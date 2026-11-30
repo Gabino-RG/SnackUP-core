@@ -29,7 +29,7 @@
   "evaluation": "Fecha asignada por confirmar: martes 1 o jueves 3 de diciembre de 2026. Asistencia presencial y puntual de todos los integrantes.",
   "release": {
     "version": "1.0.4+14",
-    "status": "APK 14, CI e instalación Android verificados; nube parcial y negocio/QR pendientes",
+    "status": "Cierre funcional acreditado en APK 14 y nube publicada; límites de producción documentados",
     "commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b",
     "apk_filename": "SnackUP-1.0.4+14.apk",
     "apk_sha256": "876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd",
@@ -40,7 +40,7 @@
     "artifact_name": "SnackUP-Android-1.0.4-build14-7",
     "artifact_zip_sha256": "6111774b6aba72567137f17043c88125cd358ab3cee1357ffe38b0e3eef72d19",
     "signature": "Académica Android Debug; firma v1 y v2 verificadas en CI",
-    "device_validation": "Samsung SM-S908E, Android 16/API 36, usuario 0: instalación Success y versionCode 14 comprobado; arranque frío 335 ms. Login/logout, catálogo, clima, promoción a detalle, favorito y carrito verificados; selector en español rechaza pasado y acepta futuro. Sin pedidos enviados.",
+    "device_validation": "Samsung SM-S908E, Android 16/API36, usuario0 y versionCode14 verificados. Estudiante y negocio beta: CRUD, dos pedidos, reserva/cancelación, QR físico, estadísticas, historial y recompra a precio actual probados. Cámara cerrada al terminar. Producto QA eliminado; negocio cerrado.",
     "automated_tests": "CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.",
     "test_counts": {
       "flutter_passed": 66,
@@ -49,43 +49,55 @@
       "analyzer_warnings": 0,
       "analyzer_infos": 182
     },
-    "deployment_status": "Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA.",
+    "deployment_status": "Reglas publicadas y fuente exacta verificada; sonda posterior 9/9. Seis índices compuestos requeridos habilitados,11 totales preservados y exención imageBytes confirmada. Flujo móvil completo del negocio beta y limpieza comprobados.",
     "compatibility": "Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.",
     "live_validation": {
-      "file": "docs/evidencias/live-student-access-1.0.3+13.json",
-      "passed": 8,
+      "file": "docs/evidencias/live-student-access-after-rules-1.0.4+14.json",
+      "passed": 9,
       "total": 9,
-      "overall_passed": false,
+      "overall_passed": true,
       "firestore_document_writes": 0,
       "administrative_api_calls": 0,
-      "started_at_utc": "2026-11-30T02:40:08.623Z",
-      "scope": "Sonda autorizada de los servicios vigentes; no prueba el APK Android ni acredita publicación de las reglas propuestas.",
-      "deviation": "Catálogo de productos sin autenticación: HTTP 200 observado frente a HTTP 403 esperado localmente. Perfiles y pedidos ajenos recibieron HTTP 403 en los casos probados."
+      "started_at_utc": "2026-11-30T03:25:25.687Z",
+      "phase": "Después de publicar las reglas; lectura de usuario sin privilegios administrativos.",
+      "scope": "Nueve controles remotos aprobados. No sustituye pruebas de escritura, recorrido completo de negocio ni QR. Sus conteos pertenecen al instante de la sonda, no al estado final posterior de la demo."
     },
     "evidence": [
       {
         "file": "docs/evidencias/BUILD-INFO-1.0.4+14.txt",
         "sha256": "c529869077e1b4020c086e8ae27feda4d6792bbe9ffe5c4372c1e501953b46e4",
         "bytes": 113,
-        "scope": "Metadato original del artefacto CI14 descargado; no es prueba física."
+        "scope": "Metadato original del artefacto CI 14 descargado; no es prueba física."
       },
       {
         "file": "docs/evidencias/SHA256SUMS-1.0.4+14.txt",
         "sha256": "f953e1b080551fd7bc380b6e2bf1faa7dcf42539abce8eb7a7402fff393c23db",
         "bytes": 87,
-        "scope": "Metadato original del artefacto CI14 descargado; no es prueba física."
+        "scope": "Metadato original del artefacto CI 14 descargado; no es prueba física."
       },
       {
         "file": "docs/evidencias/android-ci-1.0.4+14.txt",
         "sha256": "6c19b8e4727848a9913d2bf361d6dcf40aba7512d5fd36fe4404d1d88927037f",
         "bytes": 663,
-        "scope": "Extracto auténtico y sanitizado del job CI14; conserva resultados de pruebas y compilación."
+        "scope": "Extracto auténtico y sanitizado del job CI 14; conserva resultados de pruebas y compilación."
       },
       {
         "file": "docs/evidencias/firestore-ci-1.0.4+14.txt",
         "sha256": "5126c4f1037f597733138f3c5383b18f82a54dd5bc3cd181315892ad4fe2efa8",
         "bytes": 484,
-        "scope": "Extracto auténtico y sanitizado del job CI14; conserva resultados de pruebas y compilación."
+        "scope": "Extracto auténtico y sanitizado del job CI 14; conserva resultados de pruebas y compilación."
+      },
+      {
+        "file": "docs/evidencias/live-student-access-after-rules-1.0.4+14.json",
+        "sha256": "1857437d9b39864d94fad1bb39f8b885a8fd08169ae523a10ff39fc693598409",
+        "bytes": 2789,
+        "scope": "Sonda remota posterior a publicación: 9/9. Sin escrituras documentales ni llamadas administrativas."
+      },
+      {
+        "file": "docs/evidencias/live-inventory-sequence-verification-1.0.4+14.json",
+        "bytes": 14091,
+        "sha256": "55a5c53bc0bbf1e6208662bdf8239ebc6d38164db6b4f94a1036a0056e55b138",
+        "scope": "97 verificaciones locales de evidencia sobre snapshots de servidor leídos como cliente normal. No son135 tests Rules ni97 acciones nuevas en nube."
       }
     ],
     "physical_validation": {
@@ -109,16 +121,25 @@
         "Hora 9:28 AM rechazada a las 20:59; 9:29 PM aceptada sin enviar pedido",
         "Eliminación del artículo y carrito vacío",
         "Cierre de sesión correcto",
-        "Acceso Negocio abre el formulario vacío, sin autenticar negocio"
+        "Acceso Negocio abre el formulario vacío, sin autenticar negocio",
+        "Negocio recibe pedidos y actualiza estados",
+        "Cancelación con reserva restituida",
+        "Permiso de cámara denegado con manejo comprensible",
+        "Permiso durante uso concedido al reintentar",
+        "QR físico leído y entrega confirmada en servidor; sin envío manual válido",
+        "CRUD completo del negocio en nube",
+        "Pedido A reservado y cancelado con restitución",
+        "Pedido B entregado por lectura física de QR sin código manual válido",
+        "Estadísticas12/1 e historial cancelado/completado a12",
+        "Recompra usa precio actual15 y no genera tercer pedido",
+        "Producto QA eliminado; menú vacío y negocio cerrado"
       ],
       "not_executed": [
-        "Autenticación del negocio",
-        "CRUD del negocio",
-        "Envío y seguimiento completo de pedido entre roles",
-        "Entrega QR y cámara",
-        "Publicación de nuevas reglas e índices"
+        "Recepción real del correo de recuperación",
+        "Push con app cerrada",
+        "Pasarela de pagos: no implementada"
       ],
-      "final_cart": "Vacío; cero pedidos enviados y cero pagos.",
+      "final_cart": "Carrito QA y favorito QA retirados; ningún tercer pedido. Producto temporal eliminado y negocio cerrado.",
       "screenshots": [
         {
           "path": "evidencias/android-1.0.4+14/02_catalogo.png",
@@ -161,7 +182,244 @@
           "bytes": 372302
         }
       ],
-      "scope": "Pruebas de estudiante en el APK 14 exacto; no demuestran el recorrido completo de negocio ni el despliegue propuesto."
+      "scope": "Cierre funcional de estudiante y negocio beta en APK 14 exacto y Firebase publicado. Datos ficticios autorizados; sin cobro real.",
+      "business_flow_assets": [
+        {
+          "path": "evidencias/android-1.0.4+14/17_panel_negocio.png",
+          "bytes": 153161,
+          "sha256": "0ca801b03fc7757c508e9a20d1afcc0f6b9ca084c54dbabafce3b14b2c13b1c8"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/21_producto_creado.png",
+          "bytes": 131208,
+          "sha256": "d9efc508d81288ec46a7b76fbcfa172a359614035ff36ef392f9ec616d587784"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/23_producto_actualizado.png",
+          "bytes": 131299,
+          "sha256": "d40157399dc399fe9984a538b893aebc8741cf643915c920905334ef4e940e57"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/45_codigo_incorrecto_rechazado.png",
+          "bytes": 184803,
+          "sha256": "1e8cce57ef54e159b096a56243194ed3c3c924401bf6eb5641c5ef1516a59cd1"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/53_camara_denegada.png",
+          "bytes": 143204,
+          "sha256": "11b4bcc5287106748b513eb5f6d9a0d166fbdcd26176bf5a0bb84bb30f3209d3"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/55_entrega_qr_confirmada.png",
+          "bytes": 153985,
+          "sha256": "71d0c302d45105035491899bfd444f3542e7890762fc3a5f90c5c022d4814c57"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/56_estadisticas_entrega.png",
+          "bytes": 290364,
+          "sha256": "77179478fd5418a5919834df7ac329b71531092ec99d9b074c2c9f37293a85f1"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/57_precio_actual_15.png",
+          "bytes": 132017,
+          "sha256": "8f91cb8eec5e0503f8fe4e08389ddb44f56ebe03ce0e6928b70ad47f99c2058d"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/58_historial_cliente_entregado.png",
+          "bytes": 139762,
+          "sha256": "65d5217d9513575379318dde4b2e1d6e98c902c8dbad497ff93ea485863c5f02"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/60_recompra_precio_actual_15.png",
+          "bytes": 177409,
+          "sha256": "44b974015036ce3705621c2aff519d8595b905561cdd46a675ae2f2915e53f91"
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/64_producto_eliminado_negocio_cerrado.png",
+          "bytes": 130592,
+          "sha256": "0d33ce44253412bf73417ca2c37d23dbcf099487c21d78569e9b1875f25ff45c"
+        }
+      ]
+    },
+    "cloud_access": {
+      "administrative_google_mfa": "Resuelto y confirmado por el usuario. No es MFA de la aplicación SnackUP.",
+      "project_console": "Proyecto SNACKUP abierto; Firestore Data y Rules accesibles.",
+      "new_rules_published": true,
+      "indexes_verified": true,
+      "beta_business_account_ready": true,
+      "previous_rules_backup": "Respaldo privado conservado fuera de Git y del paquete; no se incluyen credenciales.",
+      "scope": "Avance de acceso administrativo; no acredita publicación ni funcionamiento del negocio."
+    },
+    "cloud_deployment": {
+      "project": "snackup-8fe96",
+      "method": "Firebase Console",
+      "published_at_local": "29/11/2026 21:24 CDMX",
+      "rules_normalization": "UTF-8; finales LF",
+      "rules_lf_characters": 14076,
+      "rules_lf_sha256": "faff331a7c717623539d4c9999cf38ba4d5cfda9abe5d271a3fc6bd7d03622b1",
+      "source_code_commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b",
+      "console_reload_verified": true,
+      "previous_rules_backup": "Privado fuera de Git y del paquete.",
+      "new_indexes": [
+        {
+          "fields": "businessId / status / createdAt; ASC",
+          "state": "Habilitado; verificado en consola."
+        },
+        {
+          "fields": "businessId / status / scheduledPickupTime / createdAt; todos ASC",
+          "state": "Habilitado; verificado en consola."
+        }
+      ],
+      "other_required_composite_indexes": "Figuraban habilitados según comprobación de consola.",
+      "post_publication_readonly_probe": "9/9 aprobados; cero escrituras documentales y cero llamadas administrativas.",
+      "beta_business_and_phone_flow": "Cierre completo: login, apertura, CRUD, pedidos, reserva/cancelación, QR físico, estadísticas, historial, recompra actual y limpieza comprobados.",
+      "enabled_new_index_ids": [
+        "CICAgLiIkYMK",
+        "CICAgLjy8IAK"
+      ],
+      "required_composites_enabled": 6,
+      "required_composites_total": 6,
+      "total_indexes_preserved": 11,
+      "field_exemption": {
+        "collection_group": "productImages",
+        "field_path": "imageBytes",
+        "query_scope": "COLLECTION",
+        "ascending_enabled": false,
+        "descending_enabled": false,
+        "array_enabled": false,
+        "console_persistence_verified": true
+      }
+    },
+    "live_validation_history": [
+      {
+        "file": "docs/evidencias/live-student-access-1.0.3+13.json",
+        "passed": 8,
+        "total": 9,
+        "overall_passed": false,
+        "firestore_document_writes": 0,
+        "administrative_api_calls": 0,
+        "started_at_utc": "2026-11-30T02:40:08.623Z",
+        "scope": "Sonda autorizada de los servicios vigentes; no prueba el APK Android ni acredita publicación de las reglas propuestas.",
+        "deviation": "Catálogo de productos sin autenticación: HTTP 200 observado frente a HTTP 403 esperado localmente. Perfiles y pedidos ajenos recibieron HTTP 403 en los casos probados.",
+        "phase": "Histórico previo a la publicación del 29/11/2026 21:24 CDMX."
+      }
+    ],
+    "business_validation": {
+      "isolated_beta_merchant": true,
+      "student_role_preserved": true,
+      "existing_owners_unchanged": true,
+      "credentials": "Privadas fuera de Git y del paquete.",
+      "verified": [
+        "Login negocio en APK 14",
+        "Cambio cerrado a abierto",
+        "Creación de producto temporal: precio 10, stock 3",
+        "Actualización de precio a12",
+        "Recepción de dos pedidos de estudiante",
+        "Reserva al aceptar",
+        "Cancelación con devolución de reserva",
+        "Estado listo y rechazo de código incorrecto",
+        "Entrega por QR físico y consumo de reserva",
+        "Estadísticas: $12 de ingresos de prueba y 1 completado",
+        "Historial: A cancelado y B completado conservan $12",
+        "Precio actual cambiado a15; recompra de B carga15 sin tercer pedido",
+        "Eliminación sólo del producto QA sin reservas",
+        "Negocio cerrado y menú vacío al terminar"
+      ],
+      "pending": [],
+      "evidence_source": "build14-validation/android/17_panel_negocio.png;18_menu_negocio.png;21_producto_creado.png;23_producto_actualizado.png"
+    },
+    "workflow_validation": {
+      "scope": "Dos pedidos ficticios autorizados entre estudiante beta y negocio beta aislado, mediante APK 14 y Firestore real. Sin cobro ni entrega comercial.",
+      "order_identifiers": "Tablas y reporte JSON público usan alias A/B; sin credenciales, UID de autenticación ni IDs reales de esos documentos. El original se conserva fuera del paquete.",
+      "initial_stock": 3,
+      "events": [
+        {
+          "order": "A",
+          "action": "Aceptar / iniciar preparación",
+          "server_status": "preparing",
+          "available_stock": 2,
+          "reserved_stock": 1,
+          "source": "serverafter-accept-a"
+        },
+        {
+          "order": "A",
+          "action": "Cancelar y restituir reserva",
+          "server_status": "cancelled",
+          "available_stock": 3,
+          "reserved_stock": 0,
+          "source": "serverafter-cancel-a"
+        },
+        {
+          "order": "B",
+          "action": "Aceptar y marcar listo",
+          "server_status": "ready",
+          "available_stock": 2,
+          "reserved_stock": 1,
+          "source": "after-ready-b"
+        },
+        {
+          "order": "B",
+          "action": "Intentar código manual incorrecto",
+          "observed": "La UI rechazó el código y conservó el pedido listo; no se envió código manual válido."
+        },
+        {
+          "order": "B",
+          "action": "Leer QR físico con cámara",
+          "server_status": "completed",
+          "available_stock": 2,
+          "reserved_stock": 0,
+          "stock_operation": "consume",
+          "completed_at_local": "29/11/2026 21:44:52 CDMX",
+          "source": "after-camera-delivery-b"
+        }
+      ],
+      "camera": {
+        "first_permission": "Denegado",
+        "denial_handling": "Mensaje comprensible y alternativa manual disponibles.",
+        "retry_permission": "Mientras se usa la app",
+        "appops_during_scan": "foreground allow (running)",
+        "user_confirmation": "El usuario apuntó la cámara al QR del PC y confirmó que fue leído.",
+        "valid_manual_submit_used": false,
+        "usage_seconds": 18.923,
+        "closed_after_scan": true
+      },
+      "student_verified": "Pedido B mostrado como Listo y QR correspondiente visible antes del escaneo.",
+      "business_verified": "Recepción de dos pedidos; tras lectura física el servidor confirmó entrega y no quedaron pedidos listos en la vista observada.",
+      "backend_assertion_report": {
+        "file": "docs/evidencias/live-inventory-sequence-verification-1.0.4+14.json",
+        "passed_checks": 97,
+        "total_checks": 97,
+        "cloud_requests_performed_by_verifier": 0,
+        "meaning": "Comparación local de snapshots del flujo real y su limpieza; cámara/QR acreditados por separado."
+      },
+      "pending_final_checks": [],
+      "final_checks": {
+        "stats_recorded_revenue": 12,
+        "completed_orders": 1,
+        "real_payment_performed": false,
+        "historical_order_totals": [
+          12,
+          12
+        ],
+        "current_product_price_for_reorder": 15,
+        "reordered_cart_unit_price": 15,
+        "third_order_submitted": false,
+        "qa_product_deleted": true,
+        "business_closed": true,
+        "remaining_qa_products": 0,
+        "historical_orders_preserved": true,
+        "final_snapshot_time_utc": "03:50:30Z",
+        "cleanup_scope": "Sólo producto/carrito/favorito QA; propietarios y datos anteriores preservados."
+      }
+    },
+    "snapshot_verification": {
+      "file": "docs/evidencias/live-inventory-sequence-verification-1.0.4+14.json",
+      "passed_checks": 97,
+      "total_checks": 97,
+      "cloud_requests_performed_by_verifier": 0,
+      "meaning": "Comparación local de snapshots del flujo real y su limpieza; cámara/QR acreditados por separado.",
+      "public_derivative": true,
+      "original_sha256": "17a03122f5eaaf355483c415fba4058188b3216e9a6286274fcf10cc45df1ca7"
     }
   },
   "baseline": {
@@ -178,7 +436,7 @@
       "title": "1. Alcance integrado y control del corte",
       "paragraphs": [
         "SnackUP es una aplicación móvil Flutter que conecta a estudiantes con negocios de alimentos del campus. Integra registro, autenticación, catálogo, búsqueda, favoritos, carrito, pedidos y entrega, además del panel de negocio para gestionar productos y pedidos.",
-        "El corte 1.0.4+14 aprobó ambos jobs CI y su APK descargado fue instalado y comprobado en Samsung Android 16. Se verificaron login/logout, catálogo y clima, navegación desde promoción, favorito, carrito y rechazo de hora pasada. No se enviaron pedidos. El recorrido completo de negocio/QR y la publicación de reglas siguen pendientes; la sonda de nube coincide en 8 de 9 controles y mantiene una diferencia de catálogo sin sesión. No se declara cumplimiento total sin cerrar esos puntos."
+        "El corte entregado 1.0.4+14 se fija al commit d5d5374, con APK, CI y prueba física verificados. Firebase está publicado y el negocio beta completó CRUD, reserva/cancelación y entrega por QR físico. Se verificaron estadísticas, historial y recompra al precio actual, sin cobro ni tercer pedido. La limpieza conservó los dos pedidos históricos y dejó el negocio cerrado, sin producto QA. La rama posterior 1.0.5+15 tiene una mejora preventiva de cierre de sesión y CI aprobada; no se le atribuye esta evidencia física."
       ]
     },
     {
@@ -311,12 +569,12 @@
           [
             "Nube, CRUD y autenticación",
             "features/auth/*; business/add_edit_product_screen.dart; Firestore y Firebase Auth",
-            "Login, perfil propio y lecturas remotas verificados; 3 negocios, 3 productos y 0 pedidos propios. CRUD de negocio y pedido completo pendientes."
+            "Estudiante/negocio autenticados; CRUD real del producto QA y dos pedidos procesados. Eliminación y conservación de historial confirmadas."
           ],
           [
             "Protección de datos",
             "firestore.rules; storage.rules; auth/auth_gate.dart; test/firestore_*.mjs",
-            "Sonda remota 8/9: perfil sin sesión y perfil/pedidos ajenos rechazados con 403. Catálogo sin sesión 200 frente al 403 local esperado; revisar reglas publicadas."
+            "Reglas publicadas con SHA cotejado; sonda posterior 9/9, denegación de accesos ajenos y pruebas negativas de escritura en emulador."
           ],
           [
             "API de terceros",
@@ -326,12 +584,12 @@
           [
             "Permisos necesarios",
             "android/app/src/main/AndroidManifest.xml; main.dart; business/order_detail_screen.dart",
-            "Avisos denegados y app funcional en APK 14. Cámara y entrega QR pendientes de prueba con negocio."
+            "Cámara denegada con alternativa y reintento; permiso durante uso concedido. QR físico leído, entrega confirmada y cámara cerrada. Avisos denegados sin bloquear la app."
           ],
           [
             "Interfaces y navegación",
             "home/user_dashboard_screen.dart; home/business_home_screen.dart; features/user/*",
-            "APK 14: login/logout, catálogo, promoción a detalle, favorito y carrito verificados. Búsqueda documentada en 13. Negocio completo pendiente de credenciales."
+            "APK 14: estudiante y negocio, promoción/detalle, carrito, pedidos/estados, menú/CRUD, QR, estadísticas e historial observados. Búsqueda conserva además evidencia13."
           ],
           [
             "Arquitectura y patrones",
@@ -341,7 +599,7 @@
           [
             "Errores y validaciones",
             "pickup_schedule.dart; reorder_plan.dart; app_bootstrap.dart; test/*",
-            "CI 14: 66 Flutter y 135 Firestore aprobados. Android14 rechaza hora pasada, acepta futura y presenta selector en español. No se envió pedido."
+            "CI 14:66 Flutter/135 Firestore; horario pasado, código incorrecto y cámara denegada/reintento observados. Recompra actual y reservas verificadas."
           ],
           [
             "GitHub, APK y Android",
@@ -357,7 +615,9 @@
         "Firebase Authentication administra las credenciales. Firestore conserva perfiles, roles, negocios, productos, carrito, favoritos y pedidos. Las contraseñas no se incluyen en documentos públicos, código ni anexos de entrega. La cuenta ficticia beta usada en QA fue autorizada por el usuario; su identidad no acredita pertenencia institucional.",
         "Las reglas deben exigir identidad y propiedad para cada operación, y proteger las transiciones de pedidos y los cambios de inventario. Las pruebas de emulador usan identidades y bases ficticias; no demuestran que las mismas reglas estén publicadas. El acceso administrativo para la evaluación se mantiene fuera del paquete.",
         "Firebase proporciona transporte HTTPS/TLS y cifrado administrado de sus servicios. Esto no equivale a cifrado propio de campos, caché local ni extremo a extremo. La cuenta con dominio institucional y la verificación de propiedad del correo son hechos distintos; no se presenta el registro beta como validación académica.",
-        "La comprobación remota del 29 de noviembre de 2026, 20:40 de Ciudad de México, usó la cuenta beta autorizada y una sonda de acceso de usuario: cero escrituras de documentos Firestore y cero llamadas administrativas. Aprobó 8 de 9 controles. El catálogo disponible respondió 200 sin sesión, mientras las reglas locales exigen 403. Esto acredita una diferencia de política publicada respecto al código, no acceso a datos personales ajenos: los controles de perfil y pedidos ajenos fueron rechazados con 403. No se guardaron credenciales, correos, IDs ni cuerpos de documentos."
+        "La comprobación remota posterior a la publicación aprobó los 9 controles esperados, incluido403 para catálogo sin sesión y para perfil/pedidos ajenos. Usó la cuenta de estudiante autorizada, cero escrituras documentales y cero llamadas administrativas. La sonda anterior 8/9 conserva su fecha y estado histórico; su diferencia de catálogo no describe la política actual. No se guardaron credenciales, correos, UID ni cuerpos de documentos.",
+        "La consola confirmó seis índices compuestos requeridos habilitados y 11 totales preservados. Los dos índices agregados están habilitados. La exención productImages/imageBytes quedó persistida con ASC, DESC y ARRAY deshabilitados para colección. El negocio beta y su perfil business se prepararon sin modificar el rol del estudiante ni propietarios anteriores; las credenciales permanecen privadas.",
+        "La sonda 9/9 es un corte de lectura, con cero escrituras y sin llamadas administrativas. Después se preparó un negocio beta aislado y se ejecutaron escrituras autorizadas desde la aplicación. Los conteos de la sonda no describen el estado final posterior. Credenciales y UID de autenticación permanecen fuera de los informes públicos."
       ],
       "table": {
         "headers": [
@@ -379,42 +639,42 @@
           [
             "Perfil propio autenticado",
             "200",
-            "200 - rol estudiante"
+            "200 - correcto"
           ],
           [
             "Perfil sin autenticación",
             "403",
-            "403 - rechazado"
+            "403 - correcto"
           ],
           [
             "Catálogo sin autenticación",
             "403",
-            "200 - DIFERENCIA"
+            "403 - correcto"
           ],
           [
             "Negocios autenticado",
             "200",
-            "200 - 3 documentos"
+            "200 - correcto; 3 documentos"
           ],
           [
-            "Productos disponibles autenticado",
+            "Productos autenticado",
             "200",
-            "200 - 3 documentos"
+            "200 - correcto; 3 documentos"
           ],
           [
             "Pedidos propios",
             "200",
-            "200 - 0 documentos"
+            "200 - correcto; 0 documentos"
           ],
           [
             "Perfil de otra cuenta",
             "403",
-            "403 - rechazado"
+            "403 - correcto"
           ],
           [
             "Pedidos de otra cuenta",
             "403",
-            "403 - rechazado"
+            "403 - correcto"
           ]
         ]
       }
@@ -428,7 +688,7 @@
       ]
     },
     {
-      "title": "6. Pruebas Android acreditadas en el corte anterior",
+      "title": "6. Antecedente de QA del APK1.0.2+12 (histórico)",
       "paragraphs": [
         "La siguiente evidencia corresponde exclusivamente al APK 1.0.2+12 identificado en el registro histórico de este documento. Debe repetirse o ampliarse sobre el APK final cuando cambien las funciones afectadas."
       ],
@@ -476,7 +736,7 @@
     {
       "title": "7. Correcciones y pruebas del corte 1.0.3+13",
       "paragraphs": [
-        "El corte 1.0.3+13 corrige recogida pasada y recompra con precio histórico, y añade reserva al iniciar preparación, liberación al cancelar y consumo al entregar. Pruebas locales y CI aprobadas. En el teléfono se comprobó la corrección del horario; no se creó pedido ni se probó negocio/QR. Una flecha de promoción sin acción detectada después motiva el corte 1.0.4+14, todavía en preparación."
+        "Las correcciones iniciadas en 1.0.3+13 incluyen horario pasado, recompra con precio histórico y transacciones de reserva/devolución/consumo de inventario. El corte 14 conserva esas funciones y añade navegación de promoción. La validación móvil y de servidor de cierre se documenta abajo; las notas y registros13 mantienen su condición histórica."
       ],
       "table": {
         "headers": [
@@ -560,12 +820,12 @@
       "title": "7B. Corrección y compilación del corte 1.0.4+14",
       "paragraphs": [
         "El commit d5d537403d6bb3d027da48f8b6763a03dc372d7b conecta la promoción de Inicio con el detalle y actualiza a 1.0.4+14. CI aprobó 66 pruebas Flutter y 135 comprobaciones Firestore. El APK descargado coincide con el hash registrado y fue reinstalado únicamente como beta por la diferencia de firma debug. Samsung SM-S908E, Android 16 / API 36, versionCode 14 y arranque frío de 335 ms comprobados. Son observaciones puntuales, no una medición estadística de rendimiento.",
-        "No se acreditó una sesión de negocio en la nube; sólo se accedió a su formulario vacío. Las cuentas históricas de emulador pertenecen a un entorno aislado. Los recorridos de esta sección corresponden a estudiante y no se presentan como prueba de CRUD de negocio, pedido entre roles ni QR."
+        "La sesión de negocio beta se autenticó y completó el recorrido móvil y de nube descrito en la sección siguiente. Las figuras de esta sección muestran pruebas iniciales de estudiante; sus leyendas sin envío de pedido corresponden únicamente a ese momento previo, antes del escenario QA de dos pedidos."
       ],
       "bullets": [
-        "CI14: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399",
-        "Extractos CI14 auténticos: docs/evidencias/android-ci-1.0.4+14.txt y firestore-ci-1.0.4+14.txt. Los logs locales con13 conservan esa versión; no se renombran.",
-        "La sonda remota y su diferencia de catálogo sin sesión son independientes del APK instalado. Las reglas nuevas continúan pendientes de publicación y comprobación."
+        "CI 14: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399",
+        "Extractos CI 14 auténticos: docs/evidencias/android-ci-1.0.4+14.txt y firestore-ci-1.0.4+14.txt. Los logs locales con13 conservan esa versión; no se renombran.",
+        "La sonda remota y su diferencia de catálogo sin sesión son independientes del APK instalado. Reglas, índices, sonda posterior 9/9 y recorrido funcional quedaron verificados."
       ],
       "screenshots": [
         {
@@ -611,10 +871,100 @@
           ],
           [
             "Acceso negocio",
-            "Formulario vacío accesible. Autenticación y operaciones del negocio pendientes."
+            "Login y menú de negocio verificados; CRUD y pedidos completos acreditados en el escenario QA posterior."
           ]
         ]
       }
+    },
+    {
+      "title": "7C. Cierre real de pedidos, QR e inventario",
+      "paragraphs": [
+        "Se usaron dos pedidos ficticios del estudiante y un negocio beta aislado en Firebase real. A se aceptó y canceló; B se preparó, se marcó listo y se completó al leer su QR con la cámara física. El usuario apuntó al QR del PC y confirmó la lectura. No hubo envío manual válido. El servidor confirmó completed y operación consume a las 21:44:52 CDMX, con stock 2 y reserva 0.",
+        "La cámara fue denegada inicialmente: apareció un mensaje comprensible y una alternativa manual. Al reintentar se concedió permiso durante uso; AppOps registró 18.923 segundos y confirmó la cámara cerrada al terminar. No se incluyen imágenes del entorno de cámara ni formularios con credenciales.",
+        "Las estadísticas mostraron $12 y 1 completado como registro de prueba, no cobro. El historial conservó A cancelado/B completado a $12. Tras cambiar el precio actual a $15, la recompra cargó $15 sin crear un tercer pedido. Se retiraron carrito/favorito QA y el producto temporal; el negocio quedó cerrado y ambos pedidos históricos conservaron total 12 y reserva desactivada."
+      ],
+      "table": {
+        "headers": [
+          "Paso confirmado",
+          "Disponible",
+          "Reservado",
+          "Resultado"
+        ],
+        "weights": [
+          0.42,
+          0.13,
+          0.13,
+          0.32
+        ],
+        "rows": [
+          [
+            "Inicial / pedidos pendientes",
+            3,
+            0,
+            "Sin descuento previo."
+          ],
+          [
+            "A aceptado / preparación",
+            2,
+            1,
+            "Reserva."
+          ],
+          [
+            "A cancelado",
+            3,
+            0,
+            "Restitución íntegra."
+          ],
+          [
+            "B preparado y listo",
+            2,
+            1,
+            "Reserva vigente."
+          ],
+          [
+            "Código manual incorrecto",
+            2,
+            1,
+            "Rechazado; permaneció listo."
+          ],
+          [
+            "QR físico y entrega B",
+            2,
+            0,
+            "Consume reserva una vez."
+          ],
+          [
+            "Limpieza final",
+            "Producto eliminado",
+            0,
+            "Negocio cerrado; A/B conservados."
+          ]
+        ]
+      },
+      "screenshots": [
+        {
+          "path": "evidencias/android-1.0.4+14/55_entrega_qr_confirmada.png",
+          "bytes": 153985,
+          "sha256": "71d0c302d45105035491899bfd444f3542e7890762fc3a5f90c5c022d4814c57",
+          "caption": "Después del QR: pedidos listos vacíos."
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/60_recompra_precio_actual_15.png",
+          "bytes": 177409,
+          "sha256": "44b974015036ce3705621c2aff519d8595b905561cdd46a675ae2f2915e53f91",
+          "caption": "Recompra usa precio actual $15."
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/64_producto_eliminado_negocio_cerrado.png",
+          "bytes": 130592,
+          "sha256": "0d33ce44253412bf73417ca2c37d23dbcf099487c21d78569e9b1875f25ff45c",
+          "caption": "Producto QA eliminado; negocio cerrado."
+        }
+      ],
+      "bullets": [
+        "Informe 97/97: docs/evidencias/live-inventory-sequence-verification-1.0.4+14.json. Son verificaciones locales de snapshots normales de cliente; el verificador no hizo peticiones nuevas ni escrituras en nube. No equivalen a 97 nuevas pruebas UI,135 Rules ni 66 Flutter.",
+        "Capturas seguras adicionales: alta21, edición23, estadísticas56, precio57 e historial58, dentro de docs/evidencias/android-1.0.4+14/. Los identificadores técnicos de QA no son credenciales."
+      ]
     },
     {
       "title": "8. Validación final, demostración y límites",
@@ -623,45 +973,33 @@
       ],
       "table": {
         "headers": [
-          "Cierre requerido",
-          "Estado",
-          "Evidencia o pendiente"
-        ],
-        "weights": [
-          0.28,
-          0.18,
-          0.54
+          "Requisito de cierre",
+          "Resultado acreditado"
         ],
         "rows": [
           [
-            "Instalar APK 14",
-            "Acreditado",
-            "APK exacto por SHA256; Samsung Android16; versión14 y arranque335ms."
+            "Instalación y versión",
+            "APK 14 exacto por SHA256; Samsung Android 16, versión 14 y arranque 335 ms observados."
           ],
           [
-            "Estudiante",
-            "Parcial",
-            "Login/logout, catálogo/clima, promoción, favorito, carrito y horario probados en14; búsqueda en13. No se envió pedido."
+            "Estudiante y negocio",
+            "Login, navegación, pedidos/estados, menú, CRUD, historial, estadísticas y recompra probados con cuentas beta autorizadas."
           ],
           [
-            "Negocio y entrega",
-            "Pendiente",
-            "Cuenta de negocio todavía sin autenticación; preparar, listo, QR y alternativa manual sin prueba completa."
+            "Inventario",
+            "A:3r0→2r1→3r0 al cancelar. B:2r1→2r0 al entregar. Balance3=2 disponibles+1 vendida;97 verificaciones locales de evidencia."
           ],
           [
-            "CRUD y acceso",
-            "Parcial",
-            "Reglas/emulador y lecturas reales verificadas. CRUD de producto desde negocio pendiente de prueba autorizada."
+            "Permisos y errores",
+            "Hora pasada rechazada; código incorrecto rechazado; cámara denegada con manejo comprensible y reintento. QR físico leído y cámara cerrada."
           ],
           [
-            "Validaciones",
-            "Parcial",
-            "Horario pasado rechazado y futuro aceptado. Cámara/QR, errores reales de red y recompra histórica pendientes."
+            "Nube y autorización",
+            "Reglas publicadas con fuente cotejada; seis compuestos habilitados, exención imageBytes y sonda posterior 9/9."
           ],
           [
-            "Servicios publicados",
-            "Parcial (8/9)",
-            "Acceso a perfil/pedidos ajenos rechazado. Catálogo sin sesión 200frente403 local esperado; nuevas reglas/índices pendientes por acceso administrativo/MFA."
+            "Limpieza e histórico",
+            "Producto temporal eliminado, negocio cerrado, carrito/favorito QA retirados; pedidos cancelado/completado conservados con total 12."
           ]
         ]
       },
@@ -669,9 +1007,10 @@
         "Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.",
         "Los métodos Efectivo, Tarjeta y Vale son una selección del pedido; no acreditan una pasarela de cobro.",
         "Los avisos en primer plano no equivalen a push con la aplicación cerrada.",
-        "No se han ejecutado los escenarios completos de negocio, QR/cámara ni recepción de correo de recuperación. Deben actualizarse con evidencia real, sin afirmar 100%.",
         "La firma debug es académica. Un APK instalable para evaluación no equivale a una distribución firmada para producción.",
-        "Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA."
+        "Reglas publicadas y fuente exacta verificada; sonda posterior 9/9. Seis índices compuestos requeridos habilitados,11 totales preservados y exención imageBytes confirmada. Flujo móvil completo del negocio beta y limpieza comprobados.",
+        "Recuperación de contraseña: lógica cubierta por pruebas aisladas; recepción de correo real no ensayada.",
+        "No se presenta una certificación de todos los escenarios ni rendimiento productivo. Se acredita el alcance funcional documentado, con identidades beta ficticias autorizadas."
       ]
     },
     {
@@ -700,7 +1039,9 @@
         "Fuentes de protección de datos y servicios: https://firebase.google.com/support/privacy y https://open-meteo.com/en/docs.",
         "Evidencia Git sanitizada: docs/evidencias/versionamiento-sprint10.txt. Código 13: 8a557335; código 14: d5d5374 (APK objetivo actual).",
         "PR 27 en borrador para revisión del equipo: https://github.com/Gabino-RG/SnackUP-core/pull/27",
-        "Diagnóstico remoto incluido en el código 14: tools/verify_live_student_access.mjs; reporte de usuario sin secretos ni escrituras de documentos."
+        "Diagnóstico remoto incluido en el código 14: tools/verify_live_student_access.mjs; reporte de usuario sin secretos ni escrituras de documentos.",
+        "Fuentes exactas APK 14: https://github.com/Gabino-RG/SnackUP-core/tree/d5d537403d6bb3d027da48f8b6763a03dc372d7b",
+        "Rama posterior1505ffd, versión1.0.5+15: CI aprobada, sin atribución de esta validación física14."
       ]
     }
   ],
@@ -807,5 +1148,24 @@
         "analyzer_infos": 182
       }
     }
+  ],
+  "source_branch": {
+    "commit": "1505ffde134610347ef0557c78e9e8d0995ea591",
+    "version": "1.0.5+15",
+    "change": "Mejora preventiva que desmonta PageView/listeners antes de cerrar sesión; conserva el resto del código funcional probado.",
+    "ci_url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/46345694450",
+    "ci_status": "Aprobada",
+    "physical_validation": "No se atribuye la evidencia física14 a15.",
+    "verified_source_url": "https://github.com/Gabino-RG/SnackUP-core/tree/d5d537403d6bb3d027da48f8b6763a03dc372d7b"
+  },
+  "final_validation_summary": [
+    "APK 14 exacto instalado y verificado: CI66 Flutter y135 Firestore; firma/commit/SHA256 registrados.",
+    "Firebase publicado: reglas con SHA cotejado, seis índices requeridos habilitados y sonda remota9/9.",
+    "Negocio beta aislado: alta/consulta/edición/eliminación reales; sin modificar el estudiante ni propietarios anteriores.",
+    "Dos pedidos de prueba: A reservado/cancelado con restitución; B completado por QR físico. Stock3→2→3→2 y reserva final0.",
+    "Cámara denegada con mensaje y alternativa; reintento durante uso, lectura real confirmada por usuario y cámara cerrada. No se usó envío manual válido.",
+    "Estadísticas $12/1 completado e historial$12; recompra tomó precio actual $15 sin tercer pedido. Datos de prueba, sin cobro.",
+    "97/97 verificaciones locales de snapshots y limpieza aprobadas; distintas de las135 comprobaciones Rules y66 Flutter.",
+    "Producto QA eliminado, carrito/favorito QA retirados y negocio cerrado. Recuperación por correo, push cerrado y cobro no se presentan como probados."
   ]
 }

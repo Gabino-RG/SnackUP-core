@@ -1,18 +1,25 @@
-SNACKUP - EVIDENCIA DE CONTROL DE VERSIONES
-Corte documental: 29 de noviembre de 2026.
-Repositorio público: https://github.com/Gabino-RG/SnackUP-core
-Revisión del equipo: https://github.com/Gabino-RG/SnackUP-core/pull/27
-Estado del PR reportado al corte: borrador; no fusionado automáticamente.
+SNACKUP - CONTROL DE VERSIONES Y CORTES
+Repositorio:https://github.com/Gabino-RG/SnackUP-core
+PR27 en borrador:https://github.com/Gabino-RG/SnackUP-core/pull/27
 
-CODIGO Y APK DISTINGUIDOS
-13: 8a557335d9d59951b96dcd91c683ea3e955b32fd.
-    APK/CI y recorridos Android parciales verificados.
-14: d5d537403d6bb3d027da48f8b6763a03dc372d7b.
-    APK, CI, instalación y recorridos parciales de estudiante verificados. Negocio/QR y nuevas reglas pendientes.
+ENTREGA EXACTA APK14
+Código:d5d537403d6bb3d027da48f8b6763a03dc372d7b
+Fuentes:https://github.com/Gabino-RG/SnackUP-core/tree/d5d537403d6bb3d027da48f8b6763a03dc372d7b
+CI:https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+CI, instalación Android, nube publicada, CRUD, pedido/cancelación/reservas y QR físico acreditados.
+
+RAMA POSTERIOR, SIN ATRIBUIRLE PRUEBAS FISICAS14
+1505ffde134610347ef0557c78e9e8d0995ea591 /1.0.5+15: mejora preventiva de cierre de sesión.
+CI 15aprobada:https://github.com/Gabino-RG/SnackUP-core/actions/runs/46345694450
+No se incluye APK15 ni se renombra APK14 como15. Commit documental previo73a541a.
 
 HISTORIAL SANITIZADO
-Formato: hash abreviado | fecha de commit ISO8601 | título.
-No se incluyen autores, correos, tokens ni URL de remoto obtenida de credenciales.
+Hash | fecha de commit ISO8601 | título. Sin autores, correos ni URL de remoto con credenciales.
+1505ffd | 2026-11-29T21:13:14-06:00 | Merge remote-tracking branch 'origin/codex/sprint10-entrega' into codex/sprint10-entrega
+0825b1f | 2026-11-29T21:12:19-06:00 | docs: registrar validación integrada de QA e inventario
+73a541a | 2026-11-29T21:10:17-06:00 | docs: integrar Sprint 10 y evidencias del APK 14
+8e2e0c2 | 2026-11-29T21:09:42-06:00 | Merge remote-tracking branch 'origin/codex/sprint10-entrega' into codex/sprint10-entrega
+a507158 | 2026-11-29T21:08:15-06:00 | fix: validar recogida y precios actuales tras revisión QA
 d5d5374 | 2026-11-29T20:47:25-06:00 | fix: abrir productos desde promociones de inicio
 8a55733 | 2026-11-29T20:10:16-06:00 | fix: cerrar inventario y validaciones del Sprint 10
 70a55c3 | 2026-11-29T09:07:32-06:00 | feat: desplegar productos completos del pedido
@@ -22,8 +29,3 @@ f785c46 | 2026-11-27T21:44:09-06:00 | docs: registrar despliegue limitado a perm
 3559b56 | 2026-11-27T21:33:38-06:00 | feat: seleccionar fotos de productos con Firebase Spark
 437d960 | 2026-11-27T15:37:24-06:00 | docs: agregar informe Sprint 10 y evidencia del APK generado
 ff8b54d | 2026-11-27T15:26:34-06:00 | feat: preparar SnackUP para entrega Sprint 10
-04865e0 | 2026-11-26T00:45:53-06:00 | Permite usar una URL para las fotos del menú en el plan gratuito
-79776d5 | 2026-11-26T00:26:51-06:00 | Evita que el formulario se bloquee al cargar una foto
-32a74f9 | 2026-11-26T00:06:08-06:00 | Actualiza las listas del negocio cuando se cancela un pedido
-
-CI14 verificada: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399

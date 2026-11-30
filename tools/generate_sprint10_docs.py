@@ -59,6 +59,9 @@ def release_rows(data):
     ]
     if data.get('next_release'):
         rows.append(['Próximo corte, aún no acreditado', data['next_release']['version']+' - '+data['next_release']['status']])
+    if data.get('source_branch'):
+        rows.append(['Fuentes exactas del APK entregado', data['source_branch']['verified_source_url']])
+        rows.append(['Avance posterior de la rama', data['source_branch']['version']+' / '+data['source_branch']['commit']+' - CI aprobada; sin atribución de pruebas físicas14.'])
     return rows
 
 
@@ -137,7 +140,7 @@ def generate_html(data, annexes, destination):
     parts.extend(['<section><h2>Índice de antecedentes originales</h2>', f'<p>{esc(annexes["scope"])}</p>',
                   html_table(['Sprint', 'Archivo del paquete', 'Páginas', 'Estado documental'], rows),
                   '<p class="note">Fuente, fecha, tamaño y SHA256 completos en ANEXOS_SPRINTS_1_9.json. Las copias PDF se conservan en antecedentes/.</p></section></body></html>'])
-    destination.write_text('\n'.join(parts), encoding='utf-8')
+    destination.write_text('\n'.join(parts), encoding='utf-8', newline='\n')
 
 
 def pdf_fonts():
@@ -264,7 +267,7 @@ def generate_text_records(data, annexes, output_dir):
                   'Scrum Master sube APK y documentación; los demás marcan entregada.',
                   'Todos los integrantes asisten presencialmente y puntuales.',
                   'No incluir credenciales, archivos privados ni claves administrativas.'])
-    (output_dir/'LEEME_ENTREGA.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    (output_dir/'LEEME_ENTREGA.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
     lines=['SNACKUP SPRINT 10 - PRUEBAS Y CIERRE',data['date'],'',
            'CORTE ACTUAL: '+release['version'],fact(release.get('automated_tests')),
            'CI: '+fact(release.get('ci_url')),
@@ -293,9 +296,11 @@ def generate_text_records(data, annexes, output_dir):
            'Tarjeta/Vale no acreditan pasarela de cobro.',
            'La cuenta beta ficticia no acredita identidad institucional.',
            'No sobrescribir ni atribuir a este APK los logs antiguos de docs/evidencias/.']
-    (output_dir/'PRUEBAS_Y_CIERRE.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    if data.get('final_validation_summary'):
+        lines.extend(['','CIERRE FUNCIONAL ACREDITADO',*data['final_validation_summary']])
+    (output_dir/'PRUEBAS_Y_CIERRE.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
     if data.get('next_release'):
-        with (output_dir/'PRUEBAS_Y_CIERRE.txt').open('a',encoding='utf-8') as handle:
+        with (output_dir/'PRUEBAS_Y_CIERRE.txt').open('a',encoding='utf-8',newline='\n') as handle:
             handle.write('\nPRÓXIMO CORTE AÚN NO ACREDITADO: '+data['next_release']['version']+' - '+data['next_release']['status']+'\n')
 
 
@@ -316,6 +321,8 @@ Aplicación móvil Flutter para pedidos de cafetería universitaria con estudian
 
 La evidencia física anterior corresponde a **{data['baseline']['version']}**, instalada en {data['baseline']['device']}. Registro/login, lectura de catálogo, búsqueda, favoritos y carrito fueron observados allí; no se atribuyen automáticamente al APK nuevo.
 
+La entrega reproducible se fija al commit **{release['commit']}**: [fuentes exactas del APK14](https://github.com/Gabino-RG/SnackUP-core/tree/{release['commit']}). La rama posterior contiene **1.0.5+15 / 1505ffd**, con mejora preventiva de desmontaje de listeners al cerrar sesión y CI aprobada; no se le atribuye la validación física del APK14 ni se incluye su APK en esta entrega.
+
 ## Documentación y antecedentes
 
 - [Informe Sprint 10](docs/SnackUP_Documentacion_Sprint10.pdf) y [HTML](docs/Sprint10.html).
@@ -328,6 +335,9 @@ La evidencia física anterior corresponde a **{data['baseline']['version']}**, i
 CI Android: Flutter 3.32.4 / Dart 3.8.x, Java 17, Android SDK 36 y NDK 27.0.12077973. El emulador Firestore usa Node 24, Java 21 y Firebase CLI 15.37.0.
 
 ```powershell
+git clone --no-checkout https://github.com/Gabino-RG/SnackUP-core.git SnackUP-verificado-14
+Set-Location SnackUP-verificado-14
+git checkout --detach {release['commit']}
 flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --reporter expanded
@@ -363,7 +373,9 @@ Prohibido hacer push directo a `main` o `develop`; los cambios se revisan median
 
 {data['evaluation']} Solo Scrum Master sube APK y documentación; los demás marcan entregada. Todos los integrantes deben asistir y demostrar la versión móvil, junto con cualquier interfaz complementaria necesaria.
 '''
-    destination.write_text(text,encoding='utf-8')
+    if data.get('final_validation_summary'):
+        text+='\n## Resultados funcionales acreditados\n\n'+'\n'.join('- '+line for line in data['final_validation_summary'])+'\n'
+    destination.write_text(text,encoding='utf-8',newline='\n')
 
 
 def main():

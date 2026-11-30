@@ -1,0 +1,540 @@
+{
+  "project": "snackup-8fe96",
+  "businessId": "NEGOCIO_BETA",
+  "productId": "PRODUCTO_QA",
+  "generatedAtUtc": "2026-11-30T03:53:56.482Z",
+  "method": "Local comparison of sanitized, normal-client read-only Firebase snapshots",
+  "cloudRequestsPerformedByVerifier": 0,
+  "tests": [
+    {
+      "name": "baseline-price12-stock3: source exists",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: isolated project and authenticated ownership",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: evidence chronology",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: exactly the QA product",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: available and reserved units",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: current price",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: exact expected orders",
+      "passed": true
+    },
+    {
+      "name": "baseline-price12-stock3: no units created or lost",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: source exists",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: isolated project and authenticated ownership",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: evidence chronology",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: exactly the QA product",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: available and reserved units",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: current price",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: exact expected orders",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: PEDIDO_A status",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: PEDIDO_A reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: PEDIDO_A quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: PEDIDO_B status",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: PEDIDO_B reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: PEDIDO_B quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-pending-a-b: no units created or lost",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: source exists",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: isolated project and authenticated ownership",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: evidence chronology",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: exactly the QA product",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: available and reserved units",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: current price",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: exact expected orders",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: PEDIDO_A status",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: PEDIDO_A reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: PEDIDO_A quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: PEDIDO_B status",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: PEDIDO_B reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: PEDIDO_B quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: no units created or lost",
+      "passed": true
+    },
+    {
+      "name": "after-accept-a: inventory operation belongs to expected order",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: source exists",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: isolated project and authenticated ownership",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: evidence chronology",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: exactly the QA product",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: available and reserved units",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: current price",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: exact expected orders",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: PEDIDO_A status",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: PEDIDO_A reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: PEDIDO_A quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: PEDIDO_B status",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: PEDIDO_B reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: PEDIDO_B quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: no units created or lost",
+      "passed": true
+    },
+    {
+      "name": "after-cancel-a: inventory operation belongs to expected order",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: source exists",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: isolated project and authenticated ownership",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: evidence chronology",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: exactly the QA product",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: available and reserved units",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: current price",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: exact expected orders",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: PEDIDO_A status",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: PEDIDO_A reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: PEDIDO_A quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: PEDIDO_B status",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: PEDIDO_B reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: PEDIDO_B quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: no units created or lost",
+      "passed": true
+    },
+    {
+      "name": "after-ready-b: inventory operation belongs to expected order",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: source exists",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: isolated project and authenticated ownership",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: evidence chronology",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: exactly the QA product",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: available and reserved units",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: current price",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: exact expected orders",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: PEDIDO_A status",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: PEDIDO_A reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: PEDIDO_A quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: PEDIDO_B status",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: PEDIDO_B reservation marker",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: PEDIDO_B quantity and amount",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: no units created or lost",
+      "passed": true
+    },
+    {
+      "name": "after-camera-delivery-b: inventory operation belongs to expected order",
+      "passed": true
+    },
+    {
+      "name": "cleanup snapshot exists",
+      "passed": true
+    },
+    {
+      "name": "cleanup uses isolated verified business",
+      "passed": true
+    },
+    {
+      "name": "cleanup snapshot has no document or administrative writes",
+      "passed": true
+    },
+    {
+      "name": "cleanup follows the delivery evidence",
+      "passed": true
+    },
+    {
+      "name": "QA business is closed after testing",
+      "passed": true
+    },
+    {
+      "name": "QA product removed after delivery",
+      "passed": true
+    },
+    {
+      "name": "historical cancelled and completed orders survive product deletion",
+      "passed": true
+    },
+    {
+      "name": "historical orders retain their prices and released reservation flags",
+      "passed": true
+    },
+    {
+      "name": "cleanup does not add another order",
+      "passed": true
+    }
+  ],
+  "sequence": [
+    {
+      "label": "baseline-price12-stock3",
+      "snapshot": "live-business-baseline-price12-stock3-2026-11-30T03-34-43-306Z.json",
+      "snapshotSha256": "881fe86d42b1a3c43a3d190099b41b9ddd0f63fbaae80544e76b86e1b017f03a",
+      "capturedAtUtc": "2026-11-30T03:34:43.306Z",
+      "stock": 3,
+      "reservedStock": 0,
+      "soldUnits": 0,
+      "orders": []
+    },
+    {
+      "label": "after-pending-a-b",
+      "snapshot": "live-business-after-pending-a-b-2026-11-30T03-37-16-929Z.json",
+      "snapshotSha256": "fd544500ac266844583dfc7c8c7d439d8bf0641ae9ce049e9c991d7c246649e0",
+      "capturedAtUtc": "2026-11-30T03:37:16.929Z",
+      "stock": 3,
+      "reservedStock": 0,
+      "soldUnits": 0,
+      "orders": [
+        {
+          "id": "PEDIDO_A",
+          "status": "pending",
+          "stockReserved": false
+        },
+        {
+          "id": "PEDIDO_B",
+          "status": "pending",
+          "stockReserved": false
+        }
+      ]
+    },
+    {
+      "label": "after-accept-a",
+      "snapshot": "live-business-after-accept-a-2026-11-30T03-38-56-758Z.json",
+      "snapshotSha256": "3bdb1a3f398dbcfe6cdacdb4e0d5db9b2a4cc7cfa5f14b5a188b95fc65ddc97f",
+      "capturedAtUtc": "2026-11-30T03:38:56.758Z",
+      "stock": 2,
+      "reservedStock": 1,
+      "soldUnits": 0,
+      "orders": [
+        {
+          "id": "PEDIDO_A",
+          "status": "preparing",
+          "stockReserved": true
+        },
+        {
+          "id": "PEDIDO_B",
+          "status": "pending",
+          "stockReserved": false
+        }
+      ]
+    },
+    {
+      "label": "after-cancel-a",
+      "snapshot": "live-business-after-cancel-a-2026-11-30T03-39-31-259Z.json",
+      "snapshotSha256": "756ed1346b776829418a914f94cf21ec57d623120d0fdd37d9fa022c585cc6b4",
+      "capturedAtUtc": "2026-11-30T03:39:31.259Z",
+      "stock": 3,
+      "reservedStock": 0,
+      "soldUnits": 0,
+      "orders": [
+        {
+          "id": "PEDIDO_A",
+          "status": "cancelled",
+          "stockReserved": false
+        },
+        {
+          "id": "PEDIDO_B",
+          "status": "pending",
+          "stockReserved": false
+        }
+      ]
+    },
+    {
+      "label": "after-ready-b",
+      "snapshot": "live-business-after-ready-b-2026-11-30T03-40-24-016Z.json",
+      "snapshotSha256": "ba8eb63f2cddde7e2759d876a7d93d763bbc823caad4821bc0c23ab30beccf3a",
+      "capturedAtUtc": "2026-11-30T03:40:24.016Z",
+      "stock": 2,
+      "reservedStock": 1,
+      "soldUnits": 0,
+      "orders": [
+        {
+          "id": "PEDIDO_A",
+          "status": "cancelled",
+          "stockReserved": false
+        },
+        {
+          "id": "PEDIDO_B",
+          "status": "ready",
+          "stockReserved": true
+        }
+      ]
+    },
+    {
+      "label": "after-camera-delivery-b",
+      "snapshot": "live-business-after-camera-delivery-b-2026-11-30T03-45-22-738Z.json",
+      "snapshotSha256": "aeb98a21c9631ea3f08e824df48888cad3b173a49d6a2c95e12922163a02b7c9",
+      "capturedAtUtc": "2026-11-30T03:45:22.738Z",
+      "stock": 2,
+      "reservedStock": 0,
+      "soldUnits": 1,
+      "orders": [
+        {
+          "id": "PEDIDO_A",
+          "status": "cancelled",
+          "stockReserved": false
+        },
+        {
+          "id": "PEDIDO_B",
+          "status": "completed",
+          "stockReserved": false
+        }
+      ]
+    }
+  ],
+  "scope": "Verifies server inventory and order states. Camera and physical QR observations have separate device evidence.",
+  "cleanup": {
+    "label": "after-delete-qa",
+    "snapshot": "live-business-after-delete-qa-2026-11-30T03-50-30-508Z.json",
+    "snapshotSha256": "5b9f64646cd8d44f2ea866adc7ee6c7894f3bea9b82365390907b641f4abaadd",
+    "capturedAtUtc": "2026-11-30T03:50:30.508Z",
+    "remainingQaProductCount": 0,
+    "businessClosed": true
+  },
+  "balance": {
+    "initialUnits": 3,
+    "soldUnits": 1,
+    "finalAvailableUnits": 2,
+    "finalReservedUnits": 0
+  },
+  "passed": true,
+  "totalChecks": 97,
+  "passedChecks": 97,
+  "publicDerivative": {
+    "sourceFile": "live-inventory-sequence-verification.json",
+    "sourceSha256": "17a03122f5eaaf355483c415fba4058188b3216e9a6286274fcf10cc45df1ca7",
+    "changes": "IDs técnicos QA sustituidos por alias de negocio, producto y pedidos A/B. Estados, cantidades, resultados97/97 y hashes de snapshots conservados.",
+    "original": "Conservado en QA fuera de Git y del paquete.",
+    "cloudRequestsAdded": 0
+  }
+}
