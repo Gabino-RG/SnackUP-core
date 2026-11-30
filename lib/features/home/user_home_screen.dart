@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../user/menu_screen.dart';
+import '../user/product_detail_screen.dart';
 import 'campus_weather_card.dart';
 import 'package:snackup/theme/app_colors.dart';
 import 'package:snackup/theme/app_text.dart';
@@ -204,14 +205,24 @@ class UserHomeScreen extends StatelessWidget {
               // Pasamos un padding diferente al último item
               bool isLastItem = index == docs.length - 1;
 
-              return _buildPromotionCard(
-                productId: docs[index].id,
-                hasPhoto: promo['hasPhoto'] == true,
-                title: promo['name'] ?? 'Promoción',
-                price: '\$${(promo['price'] ?? 0.0).toStringAsFixed(2)}',
-                imageUrl: promo['imageUrl'] ?? '',
-                description: promo['description'] ?? '',
-                isLastItem: isLastItem,
+              return GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProductDetailScreen(
+                      product: promo,
+                      productId: docs[index].id,
+                    ),
+                  ),
+                ),
+                child: _buildPromotionCard(
+                  productId: docs[index].id,
+                  hasPhoto: promo['hasPhoto'] == true,
+                  title: promo['name'] ?? 'Promoción',
+                  price: '\$${(promo['price'] ?? 0.0).toStringAsFixed(2)}',
+                  imageUrl: promo['imageUrl'] ?? '',
+                  description: promo['description'] ?? '',
+                  isLastItem: isLastItem,
+                ),
               );
             },
           );
