@@ -96,12 +96,24 @@ const change = (uid, values) => commit(uid, write('orders/' + order, values, 'st
 await expect('estudiante no cambia estado', change(student, { status: 'preparing' }), 403);
 await expect('otro negocio no cancela', change(otherManager, { status: 'cancelled', cancellationReason: 'Sin insumos' }), 403);
 await expect('impedir salto de estado', change(manager, { status: 'ready' }), 403);
-await expect('negocio cambia a preparación', change(manager, { status: 'preparing' }));
+const inventoryWrite = (action, beforeStock, beforeReserved, stock, reservedStock) => {
+  const operation = write('products/' + product, {
+    stock, reservedStock,
+    stockOperation: { orderId: order, action, quantity: 1, itemIndex: 0, beforeStock, beforeReserved },
+  }, null, true);
+  operation.updateTransforms = [requestTime('stockOperation.at')];
+  return operation;
+};
+await expect('negocio cambia a preparación y reserva inventario', commit(manager,
+  write('orders/' + order, { status: 'preparing', stockReserved: true }, 'statusUpdatedAt', true),
+  inventoryWrite('reserve', 4, 0, 3, 1)));
 await expect('motivo vacío rechazado', change(manager, { status: 'cancelled', cancellationReason: '   ' }), 403);
 await expect('negocio no cambia total', change(manager, {
   status: 'cancelled', cancellationReason: 'Sin insumos', totalPrice: 0,
 }), 403);
-await expect('negocio cancela con motivo', change(manager, { status: 'cancelled', cancellationReason: 'Sin insumos' }));
+await expect('negocio cancela con motivo y repone inventario', commit(manager,
+  write('orders/' + order, { status: 'cancelled', stockReserved: false, cancellationReason: 'Sin insumos' }, 'statusUpdatedAt', true),
+  inventoryWrite('release', 3, 1, 4, 0)));
 await expect('pedido cancelado no se reabre', change(manager, { status: 'preparing' }), 403);
 
 const customerOrder = 'customer-cancellation-' + suffix;

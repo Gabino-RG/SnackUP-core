@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:snackup/theme/app_colors.dart';
 import 'package:snackup/theme/app_text.dart';
+import 'pickup_schedule.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key, required this.onContinueShopping});
@@ -16,17 +17,27 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   String _selectedPaymentMethod = 'Efectivo';
-  TimeOfDay? _selectedTime;
+  DateTime? _selectedPickupTime;
   bool _isLoading = false;
 
   final List<String> _paymentMethods = ['Efectivo', 'Tarjeta', 'Vale'];
 
   Future<void> _pickTime() async {
+    final openedAt = DateTime.now();
+    final initial = suggestedPickupToday(openedAt);
+    if (initial == null) {
+      _showError('Ya no hay una hora futura disponible hoy. Usa Pedir ahora.');
+      return;
+    }
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(
-        DateTime.now().add(const Duration(minutes: 30)),
-      ),
+      initialTime: TimeOfDay.fromDateTime(initial),
+      helpText: 'Hora de recogida de hoy',
+      cancelText: 'Cancelar',
+      confirmText: 'Aceptar',
+      hourLabelText: 'Hora',
+      minuteLabelText: 'Minuto',
+      errorInvalidText: 'Escribe una hora válida',
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -41,9 +52,19 @@ class _CartScreenState extends State<CartScreen> {
         );
       },
     );
+    if (!mounted) return;
     if (picked != null) {
+      final pickup = pickupTimeToday(
+        openedAt,
+        hour: picked.hour,
+        minute: picked.minute,
+      );
+      if (pickup == null || !isFuturePickupToday(pickup, DateTime.now())) {
+        _showError('Elige una hora futura de hoy o usa Pedir ahora.');
+        return;
+      }
       setState(() {
-        _selectedTime = picked;
+        _selectedPickupTime = pickup;
       });
     }
   }
@@ -95,8 +116,18 @@ class _CartScreenState extends State<CartScreen> {
     List<QueryDocumentSnapshot> cartDocs,
     double totalPrice,
   ) async {
+    if (_isLoading) return;
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
+
+    final selectedPickup = _selectedPickupTime;
+    if (selectedPickup != null &&
+        !isFuturePickupToday(selectedPickup, DateTime.now())) {
+      _showError(
+        'La hora de recogida ya pasó. Elige otra hora o usa Pedir ahora.',
+      );
+      return;
+    }
 
     if (cartDocs.isEmpty) {
       _showError('Tu carrito está vacío.');
@@ -174,18 +205,17 @@ class _CartScreenState extends State<CartScreen> {
         });
       }
 
-      Timestamp? pickupTimestamp;
-      if (_selectedTime != null) {
-        final now = DateTime.now();
-        final scheduledDateTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          _selectedTime!.hour,
-          _selectedTime!.minute,
+      // Catalog reads can take long enough for the selected minute to expire.
+      if (selectedPickup != null &&
+          !isFuturePickupToday(selectedPickup, DateTime.now())) {
+        _showError(
+          'La hora de recogida ya pasó. Elige otra hora o usa Pedir ahora.',
         );
-        pickupTimestamp = Timestamp.fromDate(scheduledDateTime);
+        return;
       }
+      final pickupTimestamp = selectedPickup == null
+          ? null
+          : Timestamp.fromDate(selectedPickup);
 
       final orderData = {
         'businessId': businessId,
@@ -567,7 +597,7 @@ class _CartScreenState extends State<CartScreen> {
             color: AppColors.componentBase,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
-              onTap: _pickTime,
+              onTap: _isLoading ? null : _pickTime,
               borderRadius: BorderRadius.circular(12),
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -584,7 +614,7 @@ class _CartScreenState extends State<CartScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _selectedTime == null
+                            _selectedPickupTime == null
                                 ? 'Pedir Ahora (ASAP)'
                                 : 'Programado',
                             style: AppText.body.copyWith(
@@ -594,8 +624,8 @@ class _CartScreenState extends State<CartScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _selectedTime != null
-                                ? 'Recoger a las: ${_selectedTime!.format(context)}'
+                            _selectedPickupTime != null
+                                ? 'Recoger hoy a las: ${TimeOfDay.fromDateTime(_selectedPickupTime!).format(context)}'
                                 : 'Recoger lo antes posible',
                             style: AppText.notes.copyWith(
                               color: AppColors.textSecondary,
@@ -610,13 +640,13 @@ class _CartScreenState extends State<CartScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: _selectedTime == null
+                        color: _selectedPickupTime == null
                             ? AppColors.primary
                             : AppColors.accent,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        _selectedTime == null ? 'ASAP' : 'Programado',
+                        _selectedPickupTime == null ? 'ASAP' : 'Programado',
                         style: AppText.notes.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
@@ -630,12 +660,14 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
 
-          if (_selectedTime != null) ...[
+          if (_selectedPickupTime != null) ...[
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () => setState(() => _selectedTime = null),
+                onPressed: _isLoading
+                    ? null
+                    : () => setState(() => _selectedPickupTime = null),
                 child: Text(
                   'Quitar hora programada',
                   style: AppText.notes.copyWith(color: AppColors.textSecondary),

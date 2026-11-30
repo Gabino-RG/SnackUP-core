@@ -28,8 +28,11 @@ service cloud.firestore {
       return nonBlank(product.name, 120) && nonBlank(product.category, 80)
         && product.price is number && product.price > 0 && product.price <= 1000000
         && product.stock is int && product.stock >= 0 && product.stock <= 1000000
-        && product.isAvailable is bool && (!product.isAvailable || product.stock > 0)
+        && product.isAvailable is bool
         && product.isFeatured is bool
+        && (!('reservedStock' in product)
+          || (product.reservedStock is int && product.reservedStock >= 0
+            && product.reservedStock <= 1000000))
         && (!('hasPhoto' in product) || product.hasPhoto is bool);
     }
 
@@ -88,12 +91,80 @@ service cloud.firestore {
         && distinctProducts(items) && validTotal(order, items);
     }
 
-    function validStatusChange(oldOrder, newOrder) {
+    function stockChangeMatches(orderId, item, index, action) {
+      let operation = getAfter(/databases/$(database)/documents/products/$(item.productId)).data.stockOperation;
+      return operation.orderId == orderId && operation.action == action
+        && operation.quantity == item.quantity && operation.itemIndex == index
+        && operation.at == request.time;
+    }
+
+    function inventoryProductsMatch(orderId, order, action) {
+      let items = order.items;
+      let n = items.size();
+      return n >= 1 && n <= 8
+        && stockChangeMatches(orderId, items[0], 0, action)
+        && (n <= 1 || stockChangeMatches(orderId, items[1], 1, action))
+        && (n <= 2 || stockChangeMatches(orderId, items[2], 2, action))
+        && (n <= 3 || stockChangeMatches(orderId, items[3], 3, action))
+        && (n <= 4 || stockChangeMatches(orderId, items[4], 4, action))
+        && (n <= 5 || stockChangeMatches(orderId, items[5], 5, action))
+        && (n <= 6 || stockChangeMatches(orderId, items[6], 6, action))
+        && (n <= 7 || stockChangeMatches(orderId, items[7], 7, action));
+    }
+
+    function validStockOperation(productId, before, after) {
+      let op = after.stockOperation;
+      let oldOrder = get(/databases/$(database)/documents/orders/$(op.orderId)).data;
+      let newOrder = getAfter(/databases/$(database)/documents/orders/$(op.orderId)).data;
+      let reserved = before.get('reservedStock', 0);
+      let reserve = op.action == 'reserve' && oldOrder.status == 'pending'
+        && newOrder.status == 'preparing' && !oldOrder.get('stockReserved', false)
+        && newOrder.stockReserved == true;
+      let release = op.action == 'release' && oldOrder.status in ['preparing', 'ready']
+        && newOrder.status == 'cancelled' && oldOrder.get('stockReserved', false)
+        && newOrder.stockReserved == false;
+      let consume = op.action == 'consume' && oldOrder.status == 'ready'
+        && newOrder.status == 'completed' && oldOrder.get('stockReserved', false)
+        && newOrder.stockReserved == false;
+      return op.keys().hasAll(['orderId', 'action', 'quantity', 'itemIndex', 'beforeStock', 'beforeReserved', 'at'])
+        && op.keys().hasOnly(['orderId', 'action', 'quantity', 'itemIndex', 'beforeStock', 'beforeReserved', 'at'])
+        && op.at == request.time && op.quantity is int && op.quantity > 0
+        && op.itemIndex is int && op.itemIndex >= 0 && op.itemIndex < oldOrder.items.size()
+        && oldOrder.items[op.itemIndex].productId == productId
+        && oldOrder.items[op.itemIndex].quantity == op.quantity
+        && oldOrder.businessId == before.businessId
+        && op.beforeStock == before.stock && op.beforeReserved == reserved
+        && after.diff(before).affectedKeys().hasOnly(['stock', 'reservedStock', 'stockOperation'])
+        && ((reserve && before.isAvailable == true && before.stock >= op.quantity
+            && after.stock == before.stock - op.quantity
+            && after.reservedStock == reserved + op.quantity)
+          || (release && reserved >= op.quantity
+            && after.stock == before.stock + op.quantity
+            && after.reservedStock == reserved - op.quantity)
+          || (consume && reserved >= op.quantity && after.stock == before.stock
+            && after.reservedStock == reserved - op.quantity));
+    }
+
+    function validInventoryChange(orderId, oldOrder, newOrder) {
+      let reserved = oldOrder.get('stockReserved', false);
+      let nextReserved = newOrder.get('stockReserved', false);
+      return (oldOrder.status == 'pending' && newOrder.status == 'preparing'
+          && !reserved && nextReserved && inventoryProductsMatch(orderId, oldOrder, 'reserve'))
+        || (oldOrder.status == 'preparing' && newOrder.status == 'ready'
+          && nextReserved == reserved)
+        || (newOrder.status == 'cancelled' && !nextReserved
+          && (!reserved || inventoryProductsMatch(orderId, oldOrder, 'release')))
+        || (oldOrder.status == 'ready' && newOrder.status == 'completed'
+          && !nextReserved && (!reserved || inventoryProductsMatch(orderId, oldOrder, 'consume')));
+    }
+
+    function validStatusChange(orderId, oldOrder, newOrder) {
       return newOrder.diff(oldOrder).affectedKeys()
-          .hasOnly(['status', 'statusUpdatedAt', 'cancellationReason'])
+          .hasOnly(['status', 'statusUpdatedAt', 'cancellationReason', 'stockReserved'])
         && newOrder.statusUpdatedAt == request.time
+        && validInventoryChange(orderId, oldOrder, newOrder)
         && (
-          (newOrder.status == 'cancelled' && oldOrder.status in ['pending', 'preparing']
+          (newOrder.status == 'cancelled' && oldOrder.status in ['pending', 'preparing', 'ready']
             && nonBlank(newOrder.cancellationReason, 250))
           || (!newOrder.diff(oldOrder).affectedKeys().hasAny(['cancellationReason'])
             && ((oldOrder.status == 'pending' && newOrder.status == 'preparing')
@@ -124,11 +195,16 @@ service cloud.firestore {
       allow read: if signedIn()
         && (resource.data.isAvailable == true || ownsBusiness(resource.data.businessId));
       allow create: if ownsBusiness(request.resource.data.businessId)
+        && !('stockOperation' in request.resource.data)
+        && request.resource.data.get('reservedStock', 0) == 0
         && validProduct(request.resource.data);
       allow update: if ownsBusiness(resource.data.businessId)
         && request.resource.data.businessId == resource.data.businessId
-        && validProduct(request.resource.data);
-      allow delete: if ownsBusiness(resource.data.businessId);
+        && validProduct(request.resource.data)
+        && ((!request.resource.data.diff(resource.data).affectedKeys().hasAny(['stockOperation', 'reservedStock']))
+          || validStockOperation(id, resource.data, request.resource.data));
+      allow delete: if ownsBusiness(resource.data.businessId)
+        && resource.data.get('reservedStock', 0) == 0;
     }
 
     match /productImages/{productId} {
@@ -174,13 +250,15 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.paymentMethod in ['Efectivo', 'Tarjeta', 'Vale']
         && (request.resource.data.scheduledPickupTime == null
-          || request.resource.data.scheduledPickupTime is timestamp)
+          || (request.resource.data.scheduledPickupTime is timestamp
+            && request.resource.data.scheduledPickupTime > request.time))
         && get(/databases/$(database)/documents/businesses/$(request.resource.data.businessId)).data.isOpen == true
         && validCheckout(request.resource.data);
       allow update: if ownsBusiness(resource.data.businessId)
-        && validStatusChange(resource.data, request.resource.data);
+        && validStatusChange(id, resource.data, request.resource.data);
       allow update: if isSelf(resource.data.userId)
-        && resource.data.status in ['pending', 'preparing']
+        && resource.data.status == 'pending'
+        && !resource.data.get('stockReserved', false)
         && request.resource.data.status == 'cancelled'
         && request.resource.data.statusUpdatedAt == request.time
         && request.resource.data.cancelledBy == 'customer'

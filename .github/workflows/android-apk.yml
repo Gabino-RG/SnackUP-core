@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - '*.md'
+      - 'tools/generate_sprint10_docs.py'
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  firestore-rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@v7
+      - name: Set up Node 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Set up Java 21 for the Firestore emulator
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install the pinned Firebase CLI
+        run: npm install --global firebase-tools@15.37.0
+      - name: Verify authentication, photos and atomic inventory rules
+        env:
+          JAVA_TOOL_OPTIONS: '-Duser.language=en -Duser.country=US'
+        run: firebase emulators:exec --only firestore --project demo-snackup-sprint9 "node tools/run_firestore_tests.mjs"
+
   android-apk:
     # Keep the host stable while ubuntu-latest moves to newer releases.
     runs-on: ubuntu-24.04
@@ -68,7 +91,7 @@ jobs:
       - name: Build the academic Android APK
         # The project signs this academic build with the Android debug key.
         # This workflow does not deploy Firebase or publish a store release.
-        run: flutter build apk --release --build-name=1.0.2 --build-number=12
+        run: flutter build apk --release --build-name=1.0.3 --build-number=13
 
       - name: Verify the APK signature and prepare its checksum
         run: |
@@ -76,20 +99,20 @@ jobs:
           test -s "$snackup_apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$snackup_apk"
           mkdir -p build/entrega
-          cp "$snackup_apk" 'build/entrega/SnackUP-1.0.2+12.apk'
+          cp "$snackup_apk" 'build/entrega/SnackUP-1.0.3+13.apk'
           (
             cd build/entrega
-            sha256sum 'SnackUP-1.0.2+12.apk' > SHA256SUMS.txt
+            sha256sum 'SnackUP-1.0.3+13.apk' > SHA256SUMS.txt
           )
-          printf 'Commit: %s\nVersion: 1.0.2+12\nFlutter: 3.32.4\nSignature: academic debug key\n' \
+          printf 'Commit: %s\nVersion: 1.0.3+13\nFlutter: 3.32.4\nSignature: academic debug key\n' \
             "$GITHUB_SHA" > build/entrega/BUILD-INFO.txt
 
       - name: Upload the APK and SHA256
         uses: actions/upload-artifact@v7
         with:
-          name: SnackUP-Android-1.0.2-build12-${{ github.run_number }}
+          name: SnackUP-Android-1.0.3-build13-${{ github.run_number }}
           path: |
-            build/entrega/SnackUP-1.0.2+12.apk
+            build/entrega/SnackUP-1.0.3+13.apk
             build/entrega/SHA256SUMS.txt
             build/entrega/BUILD-INFO.txt
           if-no-files-found: error
