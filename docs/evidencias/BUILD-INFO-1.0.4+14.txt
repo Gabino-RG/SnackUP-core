@@ -1,0 +1,4 @@
+Commit: d5d537403d6bb3d027da48f8b6763a03dc372d7b
+Version: 1.0.4+14
+Flutter: 3.32.4
+Signature: academic debug key

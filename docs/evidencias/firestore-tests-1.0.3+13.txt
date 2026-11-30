@@ -1,0 +1,137 @@
+OK preparar datos
+OK registro institucional
+OK estudiante no cambia rol
+OK alta de producto por dueño
+OK rechazar producto inválido
+OK estudiante no crea productos
+OK estudiante no edita productos
+OK compra de producto agotado rechazada
+OK total alterado rechazado
+OK checkout válido
+OK estudiante lee su pedido
+OK estudiante no lee pedido ajeno
+OK estudiante no cambia estado
+OK otro negocio no cancela
+OK impedir salto de estado
+OK negocio cambia a preparación y reserva inventario
+OK motivo vacío rechazado
+OK negocio no cambia total
+OK negocio cancela con motivo y repone inventario
+OK pedido cancelado no se reabre
+OK crear pedido para cancelación
+OK otro estudiante no cancela
+OK cliente no modifica el importe al cancelar
+OK cliente cancela su pedido
+OK la cafetería puede leer el pedido cancelado
+OK cliente no vuelve a cancelar el mismo pedido
+OK crear pedido listo para verificar transición
+OK cliente no cancela un pedido listo
+OK crear producto para eliminación
+OK crear pedido antes de eliminar producto
+OK estudiante no elimina producto
+OK otro negocio no elimina producto
+OK negocio propietario elimina producto
+OK producto eliminado no existe
+OK pedido previo permanece después de eliminar producto
+OK preparar productos para límites de checkout
+OK ocho productos distintos permitidos
+OK nueve productos distintos rechazados
+OK productos repetidos con notas distintas rechazados
+OK cantidad cero rechazada
+OK preparar cuentas y negocios para fotos
+OK crear producto y foto en lote por su dueño
+OK estudiante lee foto de producto disponible
+OK dueño lee su foto
+OK otro negocio lee foto del producto disponible
+OK sin sesión no se leen fotos
+OK estudiante no reemplaza fotos
+OK otro negocio no reemplaza fotos ajenas
+OK sin sesión no se suben fotos
+OK no se permite enumerar toda la colección de fotos
+OK dueño reemplaza una foto y conserva el mismo documento
+OK se admite foto de exactamente 150 KiB
+OK se rechaza foto mayor de 150 KiB
+OK se rechaza imagen vacía
+OK se rechaza texto en lugar de bytes
+OK se rechaza tipo de contenido distinto de JPEG
+OK se rechazan campos extra de foto
+OK se rechaza foto sin tipo de contenido
+OK se rechaza foto sin fecha del servidor
+OK se rechaza fecha escrita por cliente
+OK se rechaza cambio de negocio en una foto existente
+OK se rechaza foto sin producto asociado
+OK crear producto de otro negocio
+OK dueño no crea foto sobre un producto de otro negocio
+OK dueño del otro negocio crea su foto
+OK dueño oculta producto sin cambiar su foto
+OK dueño lee foto de su producto oculto
+OK estudiante no lee foto de producto oculto
+OK otro negocio no lee foto de producto oculto
+OK otro negocio no elimina foto ajena
+OK estudiante no elimina foto
+OK dueño elimina foto y marca producto sin foto en lote
+OK foto eliminada ya no existe
+OK dueño puede volver a crear la foto
+OK dueño elimina producto y foto en el mismo lote
+OK producto eliminado ya no existe
+OK foto de producto eliminado tampoco existe
+OK se conserva alta de producto anterior sin hasPhoto
+OK se conserva edición de producto anterior sin foto
+OK se rechaza indicador hasPhoto de tipo incorrecto
+OK se permite quitar foto inexistente de producto anterior
+OK otro negocio no elimina foto inexistente de producto ajeno
+OK se permite borrar producto anterior con foto inexistente
+OK preparar foto huérfana para limpieza
+OK foto huérfana no es visible a estudiante
+OK no se puede actualizar foto sin su producto
+OK otro negocio no limpia foto huérfana ajena
+OK su dueño puede limpiar foto huérfana
+OK preparar inventario aislado
+OK cliente no acepta ni descuenta productos
+OK otro negocio no reserva inventario ajeno
+OK aceptar sin descuento atómico se rechaza
+OK descontar sin aceptar pedido se rechaza
+OK aceptar reserva la última unidad
+OK pedido aceptado no puede volver a descontar
+OK producto comprometido no puede eliminarse
+OK cliente no cancela un pedido ya reservado
+OK negocio no puede liberar contador por edición manual
+OK negocio puede ocultar producto sin alterar reserva
+OK preparación a listo no vuelve a descontar
+OK cancelar reservado sin reponer se rechaza
+OK cancelar listo devuelve exactamente una unidad
+OK cancelación repetida no crea unidades
+OK preparar legado legacy-preparing-undefined-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK cancelar legado no repone legacy-preparing-undefined-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK preparar legado legacy-preparing-false-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK cancelar legado no repone legacy-preparing-false-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK preparar legado legacy-ready-undefined-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK cancelar legado no repone legacy-ready-undefined-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK preparar legado legacy-ready-false-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK cancelar legado no repone legacy-ready-false-1b5564dc-3aa9-4d4a-a57d-bf51fee353d7
+OK preparar listo legado
+OK completar legado no repone ni descuenta
+OK preparar otro pedido
+OK aceptar segundo pedido
+OK marcar segundo listo
+OK completar sin liberar reserva se rechaza
+OK completar consume reserva sin devolver stock
+OK completado no se cancela ni repone
+OK producto ya entregado puede eliminarse
+OK preparar ocho productos
+OK ocho productos se reservan atómicamente
+OK ocho productos se reponen atómicamente
+OK preparar última unidad para dos aceptaciones
+OK dos aceptaciones rivales conservan una sola reserva
+OK servidor rechaza hora programada pasada
+OK servidor acepta hora programada futura
+OK preparar dos pedidos que comparten inventario
+OK primer pedido compromete una unidad
+OK segundo pedido compromete las otras dos unidades
+OK cancelar primero conserva la reserva del segundo
+OK segundo pedido compartido pasa a listo
+OK entregar segundo no devuelve unidades vendidas
+OK preparar carrera aceptación y cancelación de cliente
+OK carrera aceptación y cancelación deja inventario consistente
+47 comprobaciones de inventario aprobadas
+All three isolated Firestore suites passed.

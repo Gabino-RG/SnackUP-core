@@ -1,68 +1,36 @@
 SNACKUP SPRINT 10 - PRUEBAS Y CIERRE
-Fecha de ejecución local: 27 de noviembre de 2026
-Versión preparada: 1.0.0+10
-Base: 04865e07e4cd7a2068c183b44741c915894a5623, rama sprint9
-Rama de mejoras: codex/sprint10-entrega
+29 de noviembre de 2026
 
-RESULTADOS REALES
-Flutter 3.32.4 / Dart 3.8.1: 23 pruebas aprobadas.
-  5 referencias QR, 7 clima, 4 bootstrap, 7 recuperación de contraseña.
-Firestore Emulator 1.19.8 / Java21 / Node24.22.3: 40 comprobaciones aprobadas.
-  Incluye preparación de datos, roles, lectura de pedidos, stock, totales,
-  estados, cancelación, eliminación autorizada, histórico, 8/9 productos y duplicados.
-flutter analyze --no-pub --no-fatal-infos: código 0, 0 errores y 0 advertencias;
-  195 avisos informativos pendientes de mantenimiento.
-Datos ficticios: demo-snackup-sprint9, 127.0.0.1:8080. Sin escrituras en Firebase real.
-Las pruebas de clima y recuperación usan respuestas simuladas.
-Evidencia en docs/evidencias/.
+CORTE ACTUAL: 1.0.4+14
+CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.
+CI: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+Android: Samsung SM-S908E, Android 16/API 36, usuario 0: instalación Success y versionCode 14 comprobado; arranque frío 335 ms. Login/logout, catálogo, clima, promoción a detalle, favorito y carrito verificados; selector en español rechaza pasado y acepta futuro. Sin pedidos enviados.
+Despliegue: Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA.
 
-FALLOS DETECTADOS Y CORREGIDOS
-1. list + list no admitido en Rules bloqueaba checkout válido.
-2. Ocho productos excedían el límite de expresiones: reglas optimizadas.
-3. Eliminar producto y recuperar contraseña tenían botones vacíos.
-4. Registro incompleto causaba cierre de sesión o reintento de cuenta duplicada.
-5. QR estático de alumno servía para diferentes pedidos del mismo alumno.
-6. Inicio no mostraba recuperación si fallaba Firebase.
-7. Configuración Android ausente y versión fija en Gradle.
+EVIDENCIA HISTÓRICA SEPARADA: 1.0.2+12
+40 pruebas Flutter aprobadas en Flutter 3.32.0 / Dart 3.8.0. Análisis: 0 errores, 0 advertencias y 188 avisos informativos.
+Samsung SM-S908E, Android 16 / API 36
+Instalación: 29 de noviembre de 2026, 19:31:53, Ciudad de México
+La revisión previa cubrió registro/login, catálogo, búsqueda, favoritos y carrito.
+No cubrió pedido completo entre roles, entrega QR ni CRUD de negocio.
 
-VALIDACIÓN MANUAL PENDIENTE - NO REGISTRAR COMO APROBADA SIN EJECUTAR
-M01 Instalar APK: anotar fecha, nombre, SHA256, modelo, Android, versión y captura.
-M02 Abrir la app y comprobar inicio sin error con Firebase configurado.
-M03 Entrar con estudiante y negocio; probar credenciales inválidas y cerrar sesión.
-M04 Registrar cuenta institucional y recuperar perfil tras interrupción de red.
-M05 Recuperar contraseña y abrir el enlace recibido con una cuenta de demostración.
-M06 Crear, consultar, editar y eliminar producto temporal como dueño.
-M07 Probar permiso cámara permitido/denegado y reintento desde Ajustes.
-M08 Cliente envía pedido; negocio prepara, marca listo y completa con su QR.
-M09 Rechazar QR de otro pedido; comprobar alternativa de código manual.
-M10 Cancelar pedido permitido y rechazar modificación del importe/estado ajeno.
-M11 Mostrar clima real y fallo API sin bloquear menú.
-M12 Verificar reglas e índices publicados y acceso autorizado a base durante evaluación.
-M13 Recorrer Inicio, Buscar, Carrito, Pedidos, menú negocio y estadísticas.
-Para cada caso: fecha, ejecutor, pasos, esperado, observado, aprobado/fallido, evidencia.
+CASOS A REGISTRAR SOBRE EL APK Y REGLAS FINALES
+M01 Instalar el APK identificado por SHA256 y comprobar versión y arranque.
+M02 Registro/login, error de credenciales y cierre de sesión.
+M03 Catálogo, búsqueda, detalle, favorito, cantidades y carrito.
+M04 Crear, consultar, editar y eliminar producto temporal como dueño.
+M05 Pedido entre estudiante y negocio con preparación, listo y entrega QR.
+M06 Rechazar QR ajeno; comprobar alternativa manual y permisos de cámara.
+M07 Rechazar recogida pasada y reordenar con datos actuales.
+M08 Comprobar reserva, cancelación y consumo de stock sin doble operación.
+M09 Clima y fallos de red/API sin bloquear menú.
+M10 Reglas/índices publicados y rechazo de acceso no autorizado.
+M11 Recuperación de contraseña y recepción del correo, si se demuestra.
+Registrar fecha, ejecutor, pasos, esperado, observado, resultado y evidencia.
 
-REGISTRO DEL APK Y DISPOSITIVO
-Archivo APK: SnackUP-1.0.0+10.apk
-Commit de compilación: ff8b54d2a826171e0098669b5a9f2da04d97124c
-URL de ejecución GitHub Actions: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46070359806
-SHA256: 50e7b8945b1f13d28b8be92a0ecefd0b2b004e3a403ffe02627a739c680a0358
-Tipo de firma: académica Android Debug; apksigner v1 y v2 verificadas
-Paquete: com.example.snackup | versionName 1.0.0 | versionCode 10
-minSdk 23 | targetSdk 36
-Instalación en teléfono y flujo de dos roles: PENDIENTES
-Modelo Android:
-Versión Android:
-Fecha y resultado de instalación:
-Fecha y resultado del flujo completo:
-Capturas o video:
-
-ENTREGA
-[ ] APK descargable e instalado; usar el mismo archivo probado.
-[ ] Documentación Sprint10 y resultados reales.
-[ ] Integrar Sprints anteriores que conserva el equipo.
-[ ] Completar nombres, grupo, Scrum Master y fecha asignada.
-[ ] Confirmar arquitectura y patrones que se seleccionaron durante el curso.
-[ ] GitHub actualizado mediante PR y revisión según política del equipo.
-[ ] Acceso a Firebase y cuentas de demostración sin publicar contraseñas.
-[ ] Todos presentes y puntuales el 1 o 3 de diciembre según fecha asignada.
-[ ] Scrum Master sube APK y documentación; resto marca entregada.
+LÍMITES
+Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.
+Avisos foreground no acreditan push con app cerrada.
+Tarjeta/Vale no acreditan pasarela de cobro.
+La cuenta beta ficticia no acredita identidad institucional.
+No sobrescribir ni atribuir a este APK los logs antiguos de docs/evidencias/.

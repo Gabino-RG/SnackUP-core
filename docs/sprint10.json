@@ -1,330 +1,811 @@
 {
-  "title": "SnackUP Integración y entrega del Sprint 10",
-  "subtitle": "Aplicación móvil Android y documentación de pruebas",
-  "date": "27 de noviembre de 2026",
-  "repository": "https://github.com/Gabino-RG/SnackUP-core/tree/sprint9",
-  "base_commit": "04865e07e4cd7a2068c183b44741c915894a5623",
+  "schema_version": 2,
+  "title": "SnackUP",
+  "subtitle": "Integración y entrega final - Sprint 10",
+  "date": "29 de noviembre de 2026",
+  "institution": "Universidad Tecnológica de San Juan del Río",
+  "course": "Desarrollo de Aplicaciones Móviles",
+  "course_identifier": "Identificador de curso DSM2SV-25 (según portada original)",
+  "team_name": "Equipo SPC / SnackUP",
+  "team": [
+    [
+      "Francisco Arturo Munguía López",
+      "Scrum Master / coordinación"
+    ],
+    [
+      "Juan Carlos Jaimes Meneses",
+      "Product Owner / QA"
+    ],
+    [
+      "Sabina Pérez Olvera",
+      "Frontend Flutter / UX-UI"
+    ],
+    [
+      "Miriam Edith García Miguel",
+      "Backend / Firebase"
+    ]
+  ],
+  "team_source": "Planeación original, p. 4, y presentación del Sprint 6, p. 8. Scrum Master confirmado por el equipo.",
+  "evaluation": "Fecha asignada por confirmar: martes 1 o jueves 3 de diciembre de 2026. Asistencia presencial y puntual de todos los integrantes.",
+  "release": {
+    "version": "1.0.4+14",
+    "status": "APK 14, CI e instalación Android verificados; nube parcial y negocio/QR pendientes",
+    "commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b",
+    "apk_filename": "SnackUP-1.0.4+14.apk",
+    "apk_sha256": "876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd",
+    "apk_bytes": 82738380,
+    "ci_url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399",
+    "ci_status": "Aprobada: ambos jobs android-apk y firestore-rules. Flutter 3.32.4 en CI Android.",
+    "artifact_id": 15343621177,
+    "artifact_name": "SnackUP-Android-1.0.4-build14-7",
+    "artifact_zip_sha256": "6111774b6aba72567137f17043c88125cd358ab3cee1357ffe38b0e3eef72d19",
+    "signature": "Académica Android Debug; firma v1 y v2 verificadas en CI",
+    "device_validation": "Samsung SM-S908E, Android 16/API 36, usuario 0: instalación Success y versionCode 14 comprobado; arranque frío 335 ms. Login/logout, catálogo, clima, promoción a detalle, favorito y carrito verificados; selector en español rechaza pasado y acepta futuro. Sin pedidos enviados.",
+    "automated_tests": "CI 14 aprobada: 66 pruebas Flutter y 135 comprobaciones Firestore; análisis con 0 errores, 0 advertencias y 182 avisos informativos. Los logs locales conservados con sufijo 13 corresponden a ese corte anterior.",
+    "test_counts": {
+      "flutter_passed": 66,
+      "firestore_passed": 135,
+      "analyzer_errors": 0,
+      "analyzer_warnings": 0,
+      "analyzer_infos": 182
+    },
+    "deployment_status": "Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA.",
+    "compatibility": "Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.",
+    "live_validation": {
+      "file": "docs/evidencias/live-student-access-1.0.3+13.json",
+      "passed": 8,
+      "total": 9,
+      "overall_passed": false,
+      "firestore_document_writes": 0,
+      "administrative_api_calls": 0,
+      "started_at_utc": "2026-11-30T02:40:08.623Z",
+      "scope": "Sonda autorizada de los servicios vigentes; no prueba el APK Android ni acredita publicación de las reglas propuestas.",
+      "deviation": "Catálogo de productos sin autenticación: HTTP 200 observado frente a HTTP 403 esperado localmente. Perfiles y pedidos ajenos recibieron HTTP 403 en los casos probados."
+    },
+    "evidence": [
+      {
+        "file": "docs/evidencias/BUILD-INFO-1.0.4+14.txt",
+        "sha256": "c529869077e1b4020c086e8ae27feda4d6792bbe9ffe5c4372c1e501953b46e4",
+        "bytes": 113,
+        "scope": "Metadato original del artefacto CI14 descargado; no es prueba física."
+      },
+      {
+        "file": "docs/evidencias/SHA256SUMS-1.0.4+14.txt",
+        "sha256": "f953e1b080551fd7bc380b6e2bf1faa7dcf42539abce8eb7a7402fff393c23db",
+        "bytes": 87,
+        "scope": "Metadato original del artefacto CI14 descargado; no es prueba física."
+      },
+      {
+        "file": "docs/evidencias/android-ci-1.0.4+14.txt",
+        "sha256": "6c19b8e4727848a9913d2bf361d6dcf40aba7512d5fd36fe4404d1d88927037f",
+        "bytes": 663,
+        "scope": "Extracto auténtico y sanitizado del job CI14; conserva resultados de pruebas y compilación."
+      },
+      {
+        "file": "docs/evidencias/firestore-ci-1.0.4+14.txt",
+        "sha256": "5126c4f1037f597733138f3c5383b18f82a54dd5bc3cd181315892ad4fe2efa8",
+        "bytes": 484,
+        "scope": "Extracto auténtico y sanitizado del job CI14; conserva resultados de pruebas y compilación."
+      }
+    ],
+    "physical_validation": {
+      "version": "1.0.4+14",
+      "code_commit": "d5d537403d6bb3d027da48f8b6763a03dc372d7b",
+      "apk_sha256": "876c38883dbbcb9cbf1985f85036d2709c38aa2a2d8e514c1786ffaecd7683fd",
+      "date_local": "2026-11-29",
+      "device": "Samsung SM-S908E",
+      "android": "16 / API 36",
+      "android_user": 0,
+      "package_version_code": 14,
+      "install_result": "Success",
+      "install_note": "Reinstalación sólo de la aplicación beta por incompatibilidad de firma debug con la prueba anterior.",
+      "cold_start_ms": 335,
+      "notification_permission": "Denegado; la aplicación continuó al login y funcionó.",
+      "verified": [
+        "Login beta y catálogo con clima 11 °C",
+        "Promoción a detalle mediante la flecha; favorito persistido visible",
+        "Un producto flautas a $20 añadido al carrito",
+        "Selector horario en español",
+        "Hora 9:28 AM rechazada a las 20:59; 9:29 PM aceptada sin enviar pedido",
+        "Eliminación del artículo y carrito vacío",
+        "Cierre de sesión correcto",
+        "Acceso Negocio abre el formulario vacío, sin autenticar negocio"
+      ],
+      "not_executed": [
+        "Autenticación del negocio",
+        "CRUD del negocio",
+        "Envío y seguimiento completo de pedido entre roles",
+        "Entrega QR y cámara",
+        "Publicación de nuevas reglas e índices"
+      ],
+      "final_cart": "Vacío; cero pedidos enviados y cero pagos.",
+      "screenshots": [
+        {
+          "path": "evidencias/android-1.0.4+14/02_catalogo.png",
+          "sha256": "8d65a49e07678cacf70b7894a94cded165a8608e8ade514d6cdb298ecdebf41e",
+          "bytes": 1208552
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/03_promocion_detalle.png",
+          "sha256": "42d3fd6f21cfd1c8f428efdf01996b35058ce1a45ab60687ba1acdede991f1fc",
+          "bytes": 1658422
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/04_carrito.png",
+          "sha256": "4581d645ef15fe242829dad7ac3022d1257a34bba71bc2aa664bb92b37207df4",
+          "bytes": 257803
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/05_selector_hora_es.png",
+          "sha256": "4d2ef9860d5064b7eb755cf22339a93e6e1c9ea0aecf06377d3f255909219ebf",
+          "bytes": 119784
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/06_hora_pasada_rechazada.png",
+          "sha256": "7a6751c07ab8c4d8766956593dcf394670e1bd4ed35e8d650221c686ec376b1b",
+          "bytes": 263141
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/07_hora_futura_aceptada.png",
+          "sha256": "b05c803bbfcf78ae1c013609fc75ea8cdb50cb3494edc7167219bffbba43ab97",
+          "bytes": 253777
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/08_carrito_vacio.png",
+          "sha256": "9c51af322adfedfbcd433923c5972fbfb89fb28b2d5504cc743720363307be97",
+          "bytes": 103276
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/10_sesion_cerrada.png",
+          "sha256": "002cfe4c606145b8215cdc6b7d9c9fe5cc7d15ef23acbba16c2811fdb71947dc",
+          "bytes": 372302
+        }
+      ],
+      "scope": "Pruebas de estudiante en el APK 14 exacto; no demuestran el recorrido completo de negocio ni el despliegue propuesto."
+    }
+  },
+  "baseline": {
+    "version": "1.0.2+12",
+    "commit": "70a55c3754973817233566191863465364c7ef16",
+    "apk_sha256": "77d7436e0bf3842d4fe360fcf04932dd9bab1de26464579b136c3feb62accea4",
+    "apk_bytes": 82705612,
+    "device": "Samsung SM-S908E, Android 16 / API 36",
+    "install_date": "29 de noviembre de 2026, 19:31:53, Ciudad de México",
+    "tests": "40 pruebas Flutter aprobadas en Flutter 3.32.0 / Dart 3.8.0. Análisis: 0 errores, 0 advertencias y 188 avisos informativos."
+  },
   "sections": [
     {
-      "title": "1 Identificación y estado del documento",
+      "title": "1. Alcance integrado y control del corte",
       "paragraphs": [
-        "SnackUP permite consultar alimentos del campus y gestionar pedidos entre estudiantes y negocios desde una aplicación móvil Flutter. El Sprint 10 integra la base sprint9, corrige fallos de acceso, pedidos y Android, y añade pruebas reproducibles. La versión preparada es 1.0.0+10.",
-        "La validación local aprobó 23 pruebas Flutter y 40 comprobaciones de Firestore. GitHub Actions generó el APK 1.0.0+10 y su firma se verificó también tras descargarlo. La instalación y el recorrido de ambos roles en un teléfono Android con los servicios publicados permanecen pendientes."
+        "SnackUP es una aplicación móvil Flutter que conecta a estudiantes con negocios de alimentos del campus. Integra registro, autenticación, catálogo, búsqueda, favoritos, carrito, pedidos y entrega, además del panel de negocio para gestionar productos y pedidos.",
+        "El corte 1.0.4+14 aprobó ambos jobs CI y su APK descargado fue instalado y comprobado en Samsung Android 16. Se verificaron login/logout, catálogo y clima, navegación desde promoción, favorito, carrito y rechazo de hora pasada. No se enviaron pedidos. El recorrido completo de negocio/QR y la publicación de reglas siguen pendientes; la sonda de nube coincide en 8 de 9 controles y mantiene una diferencia de catálogo sin sesión. No se declara cumplimiento total sin cerrar esos puntos."
+      ]
+    },
+    {
+      "title": "2. Arquitectura seleccionada y aplicación actual",
+      "paragraphs": [
+        "La selección original del curso es Arquitectura modular en capas sobre Firebase BaaS. La planeación la formula como Cliente modular + Firebase BaaS (p. 36) y la desarrolla por capas y features (p. 39). La fuente compara las alternativas y prioriza identidad, datos compartidos y actualización en tiempo real.",
+        "La aplicación actual organiza las pantallas por funcionalidades en lib/features, comparte estilos en lib/theme y separa servicios reutilizables en lib/services. La separación mediante repositorios es progresiva: varias pantallas conservan accesos directos a Firebase. No se declara una implementación completa de MVVM ni un uso de Provider que no existe."
       ],
-      "bullets": [],
+      "figure": {
+        "caption": "Figura 1. Componentes del corte Sprint 10. Los accesos directos a Firebase siguen presentes; los servicios aíslan operaciones reutilizables.",
+        "width": 520,
+        "height": 185,
+        "nodes": [
+          {
+            "id": "ui",
+            "x": 5,
+            "y": 5,
+            "w": 235,
+            "h": 52,
+            "lines": [
+              "Flutter / funcionalidades",
+              "Estudiante y negocio"
+            ]
+          },
+          {
+            "id": "services",
+            "x": 280,
+            "y": 5,
+            "w": 235,
+            "h": 52,
+            "lines": [
+              "Servicios y validaciones",
+              "Clima, fotos y entrega"
+            ]
+          },
+          {
+            "id": "firebase",
+            "x": 5,
+            "y": 112,
+            "w": 235,
+            "h": 62,
+            "lines": [
+              "Firebase BaaS",
+              "Authentication + Firestore",
+              "Reglas, datos y fotografías"
+            ]
+          },
+          {
+            "id": "weather",
+            "x": 280,
+            "y": 112,
+            "w": 235,
+            "h": 62,
+            "lines": [
+              "API de terceros",
+              "Open-Meteo por HTTPS",
+              "Coordenadas fijas del campus"
+            ]
+          }
+        ],
+        "edges": [
+          [
+            "ui",
+            "services"
+          ],
+          [
+            "ui",
+            "firebase"
+          ],
+          [
+            "services",
+            "firebase"
+          ],
+          [
+            "services",
+            "weather"
+          ]
+        ]
+      },
       "table": {
         "headers": [
-          "Dato de la entrega",
-          "Registro"
+          "Elemento o patrón",
+          "Uso comprobable en el código"
         ],
         "rows": [
           [
-            "Proyecto",
-            "SnackUP"
+            "Composición por funcionalidades",
+            "lib/features/auth, home, user y business; widgets compartidos y navegación por rol."
           ],
           [
-            "Fecha de preparación",
-            "27 de noviembre de 2026"
+            "Observadores y estado de UI",
+            "StreamBuilder, FutureBuilder y setState para representar datos y estados asíncronos."
           ],
           [
-            "Versión",
-            "1.0.0+10 | código ff8b54d"
+            "Servicios e inyección de dependencias",
+            "WeatherService permite cliente HTTP, reloj y tiempo límite de prueba; ProductPhotoService separa el tratamiento de fotografías."
           ],
           [
-            "Equipo y grupo",
-            "Por completar por el equipo"
+            "Servicio de entrega",
+            "OrderFulfillmentService concentra transiciones y reserva de inventario en transacciones Firestore: reserva al iniciar preparación, liberación al cancelar y consumo al completar."
           ],
           [
-            "Integrantes",
-            "Por completar por el equipo"
+            "Autorización centralizada",
+            "Firebase Auth identifica la sesión y Firestore Rules valida roles, propiedad y operaciones."
           ],
           [
-            "Scrum Master",
-            "Por completar por el equipo"
-          ],
-          [
-            "Evaluación asignada",
-            "Confirmar 1 o 3 de diciembre de 2026"
+            "Repositorio progresivo",
+            "La fuente histórica propone desacoplar gradualmente datos y reglas. Se documenta el alcance real, sin afirmar que todas las pantallas ya usan repositorios."
           ]
         ]
       }
     },
     {
-      "title": "2 Objetivos y alcance funcional",
+      "title": "3. Requisitos de la asignación y evidencia",
       "paragraphs": [
-        "El objetivo del Sprint 10 es integrar una versión móvil demostrable, corregir fallos detectados, hacer verificable la seguridad y preparar la liberación Android con documentación de pruebas. La aceptación exige completar un pedido con dos roles, probar errores y permisos, instalar el APK y relacionar cada requisito con evidencia."
-      ],
-      "bullets": [
-        "Estudiante: registro institucional, acceso y recuperación de contraseña; inicio con negocios y sugerencia climática; búsqueda, detalle, favoritos, carrito, envío y seguimiento de pedidos, cancelación permitida, código de entrega y valoración.",
-        "Negocio: acceso de una cuenta previamente autorizada; apertura o cierre, consulta y edición del menú, alta y eliminación confirmada de productos, gestión de pedidos y estados, lectura de QR o confirmación manual, y estadísticas.",
-        "Las cuentas de negocio se vinculan mediante role=business y businesses.ownerId. Elegir una pantalla de negocio no concede ese permiso. La interfaz web complementaria no sustituye la aplicación Android."
-      ]
-    },
-    {
-      "title": "3 Arquitectura y organización reales",
-      "paragraphs": [
-        "El código se organiza por funcionalidades en lib/features/auth, home, user y business, con estilos compartidos en lib/theme. Los Widgets manejan estado local con setState y reciben datos asíncronos mediante StreamBuilder y FutureBuilder. Muchas pantallas consultan directamente Firebase; no se presenta esta implementación como MVVM ni como arquitectura completa de repositorios. Provider figura como dependencia, pero no se utiliza para el estado de la aplicación.",
-        "WeatherService, en lib/services/weather_service.dart, separa HTTP, validación y caché del Widget climático. Su cliente, reloj y tiempo límite son inyectables para pruebas. La instancia compartida conserva el dato durante la sesión. SnackUpBootstrap controla inicialización, carga y reintento; AuthWrapper y RoleGate seleccionan el acceso según sesión y perfil. La composición de Widgets y los observadores de streams son mecanismos efectivamente utilizados."
-      ],
-      "bullets": []
-    },
-    {
-      "title": "4 Matriz de los nueve requisitos",
-      "paragraphs": [
-        "Cada fila distingue la implementación local de la evidencia necesaria para cerrar la evaluación. No se declara un porcentaje global de cumplimiento sin completar la validación."
+        "La matriz identifica implementación, prueba y cierre. Contar con código y pruebas aisladas no sustituye la demostración con los servicios y el APK exactos."
       ],
       "table": {
         "headers": [
           "Requisito",
-          "Estado",
-          "Evidencia y cierre"
+          "Archivos o prueba",
+          "Estado y comprobación"
         ],
         "rows": [
           [
-            "1. Integración y documentación",
-            "Parcial",
-            "Base sprint9 y documentación Sprint 10 con resultados en docs/. Integrar los documentos anteriores que conserva el equipo."
+            "Integración de sprints y documentación",
+            "docs/sprint10.json; docs/ANEXOS_SPRINTS_1_9.json; antecedentes/",
+            "Documentación unificada y 30 anexos originales. La planeación se distingue de los resultados históricos."
           ],
           [
-            "2. Nube, CRUD y autenticación",
-            "Código local",
-            "lib/features/auth/register_screen.dart; lib/features/user/cart_screen.dart; lib/features/business/add_edit_product_screen.dart. CRUD de productos y carrito/favoritos; demostrar persistencia real."
+            "Nube, CRUD y autenticación",
+            "features/auth/*; business/add_edit_product_screen.dart; Firestore y Firebase Auth",
+            "Login, perfil propio y lecturas remotas verificados; 3 negocios, 3 productos y 0 pedidos propios. CRUD de negocio y pedido completo pendientes."
           ],
           [
-            "3. Protección de datos",
-            "Código local",
-            "firestore.rules, storage.rules y lib/features/auth/auth_gate.dart. Roles, propiedad y validaciones; comprobar reglas publicadas y accesos rechazados."
+            "Protección de datos",
+            "firestore.rules; storage.rules; auth/auth_gate.dart; test/firestore_*.mjs",
+            "Sonda remota 8/9: perfil sin sesión y perfil/pedidos ajenos rechazados con 403. Catálogo sin sesión 200 frente al 403 local esperado; revisar reglas publicadas."
           ],
           [
-            "4. API de terceros",
-            "Código local",
-            "lib/services/weather_service.dart y lib/features/home/campus_weather_card.dart. Mostrar respuesta Open-Meteo y comportamiento ante fallo."
+            "API de terceros",
+            "services/weather_service.dart; home/campus_weather_card.dart; weather_service_test.dart",
+            "Open-Meteo y pruebas aisladas. En APK 12 se observó tarjeta de 12 °C; no se inspeccionó su tráfico por separado."
           ],
           [
-            "5. Permisos",
-            "Código local",
-            "android/app/src/main/AndroidManifest.xml; lib/main.dart; lib/features/business/order_detail_screen.dart. Probar cámara permitida, denegada y reintento."
+            "Permisos necesarios",
+            "android/app/src/main/AndroidManifest.xml; main.dart; business/order_detail_screen.dart",
+            "Avisos denegados y app funcional en APK 14. Cámara y entrega QR pendientes de prueba con negocio."
           ],
           [
-            "6. Interfaces y navegación",
-            "Código local",
-            "lib/features/home/user_dashboard_screen.dart; lib/features/home/business_home_screen.dart; lib/features/user/show_qr_screen.dart. Recorrer ambos roles y volver sin bloqueos."
+            "Interfaces y navegación",
+            "home/user_dashboard_screen.dart; home/business_home_screen.dart; features/user/*",
+            "APK 14: login/logout, catálogo, promoción a detalle, favorito y carrito verificados. Búsqueda documentada en 13. Negocio completo pendiente de credenciales."
           ],
           [
-            "7. Arquitectura y patrones",
-            "Implementación documentada",
-            "lib/features/, lib/theme/, lib/services/weather_service.dart y lib/app_bootstrap.dart. Contrastar con la selección original del curso."
+            "Arquitectura y patrones",
+            "lib/features; lib/theme; lib/services; planeación original pp. 36 y 39",
+            "Cliente modular en capas sobre Firebase BaaS; separación progresiva y alcance documentado."
           ],
           [
-            "8. Errores y validaciones",
-            "Pruebas aisladas aprobadas",
-            "lib/app_bootstrap.dart; auth/complete_profile_screen.dart; firestore.rules y test/. 23 pruebas Flutter y 40 comprobaciones de reglas; falta demostración real."
+            "Errores y validaciones",
+            "pickup_schedule.dart; reorder_plan.dart; app_bootstrap.dart; test/*",
+            "CI 14: 66 Flutter y 135 Firestore aprobados. Android14 rechaza hora pasada, acepta futura y presenta selector en español. No se envió pedido."
           ],
           [
-            "9. Versionamiento y liberación",
-            "APK generado",
-            "Código ff8b54d; GitHub Actions aprobado, firma verificada y SHA256 registrado. Falta instalación y flujo completo en un teléfono Android."
-          ]
-        ]
-      },
-      "bullets": []
-    },
-    {
-      "title": "5 Datos, autenticación y autorización",
-      "paragraphs": [
-        "Firebase Authentication gestiona correo y contraseña; el perfil Firestore conserva nombre, correo, número de control y rol. Pedidos contienen referencias de usuario y negocio, productos, cantidades, precios, método elegido, estados y fechas. Carrito y favoritos pertenecen al usuario. Las contraseñas no se guardan como campos de esos documentos.",
-        "Firestore Rules restringe perfiles, pedidos y productos según identidad, rol y propiedad. Valida cantidades, precios, total, disponibilidad, hasta ocho productos distintos y transiciones de estado. El cliente no puede autoconcederse el rol business. Las reglas locales deben probarse y comprobarse en el proyecto antes de afirmar que protegen la versión publicada.",
-        "El transporte de los servicios de Google utiliza HTTPS/TLS y Firestore dispone de cifrado administrado en reposo. Esto corresponde a la plataforma: SnackUP no implementa cifrado de extremo a extremo ni demuestra aquí cifrado propio de campos o del caché local. El QR identifica un pedido; no es una credencial secreta. La autorización de entrega permanece en las reglas."
-      ],
-      "bullets": []
-    },
-    {
-      "title": "6 Integración Open-Meteo",
-      "paragraphs": [
-        "WeatherService consulta por HTTPS api.open-meteo.com/v1/forecast con coordenadas fijas del campus y las variables temperature_2m y weather_code. No envía nombre, correo ni ubicación personal. Convierte la respuesta en WeatherReading y verifica tipos y temperatura finita.",
-        "La petición tiene un límite de cinco segundos. Se reutiliza el dato de sesión durante quince minutos; si una nueva consulta falla, puede usarse el último dato válido menor de una hora. Sin dato útil se muestra una sugerencia general. La recomendación considera productos disponibles con stock de negocios abiertos; un fallo del clima no debe bloquear el menú."
-      ],
-      "bullets": []
-    },
-    {
-      "title": "7 Permisos y avisos",
-      "table": {
-        "headers": [
-          "Permiso",
-          "Uso y comprobación"
-        ],
-        "rows": [
-          [
-            "INTERNET",
-            "Firebase y API climática. Comprobar acceso y comportamiento sin conexión."
-          ],
-          [
-            "CAMERA",
-            "Escaneo QR de entrega. Activación explícita, error comprensible, reintento y alternativa manual."
-          ],
-          [
-            "POST_NOTIFICATIONS",
-            "Solicitud de autorización en Android compatible. Registrar aceptación o rechazo; la declaración no acredita envíos push."
-          ]
-        ]
-      },
-      "paragraphs": [
-        "Se retiraron permisos amplios de fotos y almacenamiento sin flujo necesario. Los avisos actuales del negocio provienen de listeners Firestore y se muestran mediante interfaz y sonido mientras la aplicación está activa. No hay un backend de envío push acreditado para aplicación cerrada.",
-        "El manifest fusionado del APK también contiene permisos incorporados por los SDK: WAKE_LOCK, ACCESS_NETWORK_STATE y servicios de Google, entre otros. La evidencia android-apk.txt conserva la lista obtenida del archivo compilado; declarar permiso de notificaciones no prueba un emisor push."
-      ],
-      "bullets": []
-    },
-    {
-      "title": "8 Cambios preparados en Sprint 10",
-      "bullets": [
-        "Inicio con pantalla de carga, error y reintento, además de pruebas del arranque.",
-        "Recuperación de contraseña desde los accesos y recuperación de un perfil incompleto tras un registro interrumpido.",
-        "Extracción de WeatherService y pruebas con respuestas simuladas, caché, datos inválidos y fallos.",
-        "QR específico del pedido con prefijo snackup:order:, validación del pedido correcto y código manual alfanumérico; rechazo del antiguo número de control.",
-        "Eliminación de productos con confirmación desde su edición y autorización del propietario en reglas; validaciones de productos y pedidos reforzadas.",
-        "Corrección de distinctProducts con una lista de IDs y un rango de los elementos existentes; la operación anterior + entre listas bloqueaba pedidos válidos. Se redujeron evaluaciones de reglas para aceptar ocho productos sin superar el límite de expresiones. Las regresiones prueban ocho productos, nueve, duplicados con notas diferentes y cantidad cero.",
-        "Permisos Android reducidos a los usos declarados.",
-        "Configuración Android coherente con FirebaseOptions; Gradle sin bloque anidado y versión desde pubspec.yaml. El APK académico conserva firma debug, identificada expresamente como tal."
-      ],
-      "paragraphs": []
-    },
-    {
-      "title": "9 Resultados de pruebas",
-      "paragraphs": [
-        "Ejecución local el 27 de noviembre de 2026. Entorno: Windows, Flutter 3.32.4, Dart 3.8.1 y Node.js 24.22.3. Firestore Emulator 1.19.8 se inició con Java 21, idioma inglés, proyecto ficticio demo-snackup-sprint9 y host 127.0.0.1:8080. Las pruebas no escribieron en la base real.",
-        "Flutter aprobó 23 pruebas: cinco de referencias QR, siete del servicio climático, cuatro de arranque y siete de recuperación de contraseña. Se simularon respuestas y errores para comprobar la lógica sin depender de cuentas reales.",
-        "Firestore aprobó las 40 comprobaciones del script, incluyendo preparación de datos. Verificó permisos por rol, precios y totales, stock agotado, transiciones y cancelaciones, eliminación exclusiva del dueño, conservación de pedidos históricos y límites de ocho y nueve productos. El primer intento detectó la operación inválida list + list; el caso de ocho productos detectó además exceso de evaluaciones. Ambas regresiones quedaron corregidas.",
-        "flutter analyze --no-pub --no-fatal-infos terminó con código 0 y sin errores ni advertencias. Quedaron 195 avisos informativos de estilo, APIs obsoletas y otros lints. Este resultado no equivale a un análisis sin avisos.",
-        "GitHub Actions completó la compilación en Ubuntu con Java 17 y Flutter 3.32.4. Se descargó el APK y coincidió su SHA256 con el generado en CI. apksigner verificó firmas v1 y v2. aapt confirmó com.example.snackup, versionName 1.0.0, versionCode 10, minSdk 23 y targetSdk 36. La firma es Android Debug para evaluación académica.",
-        "APK: SnackUP-1.0.0+10.apk. Tamaño: 79297538 bytes.",
-        "SHA256: 50e7b8945b1f13d28b8be92a0ecefd0b2b004e3a403ffe02627a739c680a0358",
-        "Compilación y registros: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46070359806"
-      ],
-      "table": {
-        "headers": [
-          "Verificación",
-          "Resultado",
-          "Evidencia"
-        ],
-        "rows": [
-          [
-            "Dependencias Flutter",
-            "Resueltas",
-            "flutter pub get"
-          ],
-          [
-            "Pruebas Flutter",
-            "23 aprobadas",
-            "docs/evidencias/flutter-tests.txt"
-          ],
-          [
-            "Reglas Firestore",
-            "40 comprobaciones aprobadas",
-            "docs/evidencias/firestore-tests.txt"
-          ],
-          [
-            "Análisis Dart",
-            "0 errores y 0 advertencias",
-            "195 avisos informativos"
-          ],
-          [
-            "APK y firma",
-            "Generado y verificado",
-            "docs/evidencias/android-apk.txt"
-          ],
-          [
-            "Instalación en teléfono",
-            "Pendiente",
-            "Modelo, Android y captura por registrar"
-          ],
-          [
-            "Servicios publicados y ambos roles",
-            "Pendiente",
-            "Demostración con cuentas de prueba"
+            "GitHub, APK y Android",
+            "Workflow android-apk.yml; commit, firma y SHA256 del corte",
+            "Código d5d5374 y APK 14 exacto instalados; CI, firma y SHA256 registrados. Evidencia física parcial de estudiante y Git sanitizado incluidos."
           ]
         ]
       }
     },
     {
-      "title": "10 Guion de demostración de ocho minutos",
+      "title": "4. Datos personales, autenticación y autorización",
+      "paragraphs": [
+        "Firebase Authentication administra las credenciales. Firestore conserva perfiles, roles, negocios, productos, carrito, favoritos y pedidos. Las contraseñas no se incluyen en documentos públicos, código ni anexos de entrega. La cuenta ficticia beta usada en QA fue autorizada por el usuario; su identidad no acredita pertenencia institucional.",
+        "Las reglas deben exigir identidad y propiedad para cada operación, y proteger las transiciones de pedidos y los cambios de inventario. Las pruebas de emulador usan identidades y bases ficticias; no demuestran que las mismas reglas estén publicadas. El acceso administrativo para la evaluación se mantiene fuera del paquete.",
+        "Firebase proporciona transporte HTTPS/TLS y cifrado administrado de sus servicios. Esto no equivale a cifrado propio de campos, caché local ni extremo a extremo. La cuenta con dominio institucional y la verificación de propiedad del correo son hechos distintos; no se presenta el registro beta como validación académica.",
+        "La comprobación remota del 29 de noviembre de 2026, 20:40 de Ciudad de México, usó la cuenta beta autorizada y una sonda de acceso de usuario: cero escrituras de documentos Firestore y cero llamadas administrativas. Aprobó 8 de 9 controles. El catálogo disponible respondió 200 sin sesión, mientras las reglas locales exigen 403. Esto acredita una diferencia de política publicada respecto al código, no acceso a datos personales ajenos: los controles de perfil y pedidos ajenos fueron rechazados con 403. No se guardaron credenciales, correos, IDs ni cuerpos de documentos."
+      ],
       "table": {
         "headers": [
-          "Tiempo",
-          "Demostración"
+          "Control de acceso remoto",
+          "Esperado",
+          "Observado"
+        ],
+        "weights": [
+          0.48,
+          0.2,
+          0.32
         ],
         "rows": [
           [
-            "0:00–1:00",
-            "Presentar integrantes, problema y APK instalado; mostrar versión y acceso estudiantil."
+            "Login de cuenta beta",
+            "200",
+            "200 - correcto"
           ],
           [
-            "1:00–2:00",
-            "Consultar negocios y clima; abrir detalle, favorito y búsqueda."
+            "Perfil propio autenticado",
+            "200",
+            "200 - rol estudiante"
           ],
           [
-            "2:00–3:00",
-            "Editar carrito y enviar pedido; mostrar actualización persistida en nube."
+            "Perfil sin autenticación",
+            "403",
+            "403 - rechazado"
           ],
           [
-            "3:00–4:00",
-            "Entrar como negocio; consultar pedido y actualizar estado a preparación y listo."
+            "Catálogo sin autenticación",
+            "403",
+            "200 - DIFERENCIA"
           ],
           [
-            "4:00–5:00",
-            "Rechazar QR de otro pedido; escanear el correcto y mostrar entrega completada."
+            "Negocios autenticado",
+            "200",
+            "200 - 3 documentos"
           ],
           [
-            "5:00–6:00",
-            "Demostrar alta, edición y eliminación confirmada de un producto temporal del negocio."
+            "Productos disponibles autenticado",
+            "200",
+            "200 - 3 documentos"
           ],
           [
-            "6:00–7:00",
-            "Mostrar permiso de cámara denegado, alternativa manual y manejo de fallo del clima."
+            "Pedidos propios",
+            "200",
+            "200 - 0 documentos"
           ],
           [
-            "7:00–8:00",
-            "Mostrar pruebas, historial Git y documentación; explicar pendientes con precisión."
+            "Perfil de otra cuenta",
+            "403",
+            "403 - rechazado"
+          ],
+          [
+            "Pedidos de otra cuenta",
+            "403",
+            "403 - rechazado"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "5. API externa, permisos y comportamiento ante fallos",
+      "paragraphs": [
+        "WeatherService consulta Open-Meteo por HTTPS con coordenadas fijas del campus y sin enviar nombre, correo ni GPS del estudiante. Aplica validación de datos, tiempo límite de cinco segundos, caché de sesión de quince minutos y reutilización de último dato válido menor de una hora. Sin dato útil presenta una sugerencia general y conserva el menú.",
+        "La cámara se utiliza para QR de entrega. El flujo debe explicar una denegación y conservar la alternativa manual. La declaración de POST_NOTIFICATIONS y su autorización no acreditan recepción push. Los avisos del negocio usan listeners Firestore y sonido con la aplicación activa; no se certifican avisos con la app cerrada.",
+        "Las fotografías del catálogo se seleccionan y comprimen para almacenarse en documentos de productImages dentro de Firestore. La solución usa Firebase Spark para catálogos pequeños; sus cuotas siguen aplicando. Las referencias históricas a Cloud Storage corresponden a fuentes anteriores y no describen ese flujo actual."
+      ]
+    },
+    {
+      "title": "6. Pruebas Android acreditadas en el corte anterior",
+      "paragraphs": [
+        "La siguiente evidencia corresponde exclusivamente al APK 1.0.2+12 identificado en el registro histórico de este documento. Debe repetirse o ampliarse sobre el APK final cuando cambien las funciones afectadas."
+      ],
+      "table": {
+        "headers": [
+          "Recorrido ejecutado",
+          "Resultado observado"
+        ],
+        "rows": [
+          [
+            "Instalación y arranque",
+            "Samsung SM-S908E, Android 16. Instalación ADB Success y versión 1.0.2, código 12. Arranque en frío: 688 ms."
+          ],
+          [
+            "Permiso de avisos y validación local",
+            "No permitir continuó al login sin cierre inesperado; campos vacíos mostraron Por favor, llena ambos campos."
+          ],
+          [
+            "Registro y nube",
+            "Alta ficticia beta completada por UI; navegación automática al inicio con catálogo, fotos, promoción y tarjeta de clima."
+          ],
+          [
+            "Búsqueda y favorito",
+            "Flautas: un resultado con imagen y precio $20. Favorito conservado al volver a la pantalla."
+          ],
+          [
+            "Cantidad y carrito",
+            "Dos unidades a $20: subtotal y total $40; añadido confirmado y eliminación mediante diálogo dejó carrito vacío."
+          ],
+          [
+            "Pedidos y sesión",
+            "Pedidos activos e historial mostraron vacíos. Logout confirmado; login manual válido regresó al inicio con el perfil correcto."
+          ],
+          [
+            "Defecto confirmado",
+            "A las 19:43-19:44 la UI admitió recogida 8:13 AM. No se confirmó el pedido; no se ensayó aceptación por el backend."
+          ],
+          [
+            "Registro técnico",
+            "Log final con una advertencia PERMISSION_DENIED del listener de carrito durante transición de sesión, sin fallo visible comprobado; no se declara log sin errores."
+          ]
+        ]
+      }
+    },
+    {
+      "title": "7. Correcciones y pruebas del corte 1.0.3+13",
+      "paragraphs": [
+        "El corte 1.0.3+13 corrige recogida pasada y recompra con precio histórico, y añade reserva al iniciar preparación, liberación al cancelar y consumo al entregar. Pruebas locales y CI aprobadas. En el teléfono se comprobó la corrección del horario; no se creó pedido ni se probó negocio/QR. Una flecha de promoción sin acción detectada después motiva el corte 1.0.4+14, todavía en preparación."
+      ],
+      "table": {
+        "headers": [
+          "Cambio",
+          "Archivo y verificación"
+        ],
+        "rows": [
+          [
+            "Horario de recogida",
+            "lib/features/user/pickup_schedule.dart y test/pickup_schedule_test.dart: comparación de hora y rechazo de selección pasada."
+          ],
+          [
+            "Recompra",
+            "lib/features/user/reorder_plan.dart y test/reorder_plan_test.dart: reconstrucción desde precios y disponibilidad actuales."
+          ],
+          [
+            "Entrega e inventario",
+            "lib/services/order_fulfillment_service.dart; test/order_fulfillment_service_test.dart y test/firestore_order_fulfillment.mjs: operación de entrega y reglas de consistencia."
+          ],
+          [
+            "Reglas y regresiones",
+            "firestore.rules y test/firestore_sprint9.mjs: conservar autorización y comprobar los cambios del nuevo corte."
           ]
         ]
       },
-      "paragraphs": [],
-      "bullets": []
-    },
-    {
-      "title": "11 Preparación y checklist de entrega",
       "bullets": [
-        "Scrum Master: subir APK descargable y documentación integrada; los demás integrantes marcan la asignación como entregada.",
-        "Confirmar el día asignado: martes 1 o jueves 3 de diciembre de 2026. Todos los integrantes deben asistir presencialmente y puntuales.",
-        "Llevar Android con batería, conexión, APK probado, cuentas de demostración y acceso autorizado a Firebase y bases de datos. Presentar cualquier interfaz complementaria necesaria.",
-        "Actualizar GitHub mediante el flujo del equipo; conservar evidencia de commits y revisión. Registrar versión, nombre del APK, firma, hash y prueba de instalación.",
-        "Agregar documentos de Sprints anteriores, capturas y bitácora real. Revisar que el enlace permita descargar el APK y que los archivos correspondan a la misma revisión."
-      ],
-      "paragraphs": []
+        "66 pruebas Flutter aprobadas y 135 comprobaciones Firestore aprobadas en emulador local. Análisis: 0 errores, 0 advertencias y 182 avisos informativos.",
+        "El runner tools/run_firestore_tests.mjs ejecuta las tres suites contra un emulador local seleccionado explícitamente. No se usa contra Firebase real.",
+        "CI Android usa Flutter 3.32.4 / Java 17. El job de reglas usa Node 24, Java 21 y Firebase CLI 15.37.0. La ejecución 46339196138 aprobó ambos jobs; generó el APK y verificó firma v1 y v2.",
+        "Las evidencias históricas de docs/evidencias se conservan sin sobrescribir ni cambiar su versión de origen.",
+        "Registros locales del corte: docs/evidencias/flutter-tests-1.0.3+13.txt, flutter-analyze-1.0.3+13.txt y firestore-tests-1.0.3+13.txt. No certifican despliegue ni prueba física."
+      ]
     },
     {
-      "title": "12 Limitaciones y trabajo pendiente",
+      "title": "7A. Evidencia física provisional del APK 1.0.3+13",
       "paragraphs": [
-        "El inventario se valida al pedir, pero no se descuenta ni reserva automáticamente: pedidos simultáneos pueden superar existencias. La propiedad del correo institucional no se verifica mediante emailVerified. Los métodos Efectivo, Tarjeta y Vale son una selección del pedido; no acreditan una pasarela de cobro.",
-        "Falta integrar los documentos de Sprints anteriores del equipo, completar sus datos y confirmar que la arquitectura descrita corresponde a la seleccionada en el curso. El APK ya fue generado en GitHub Actions; falta instalarlo, recorrer ambos roles y comprobar los servicios y reglas publicados. No se realizaron cambios de despliegue en Firebase durante esta preparación."
+        "La instalación y versionCode 13 se comprobaron en Samsung SM-S908E con Android 16/API 36. Se observaron 652 ms en el arranque y 313 ms tras force-stop y reapertura; son mediciones puntuales. Sesión y carrito remoto se conservaron al reabrir. Avisos denegados sin bloquear la app. La evidencia corresponde a APK 13, no al nuevo 14 ni a reglas nuevas publicadas."
       ],
-      "bullets": []
+      "table": {
+        "headers": [
+          "Recorrido en APK 13",
+          "Resultado observado"
+        ],
+        "rows": [
+          [
+            "Identidad del corte 13",
+            "Código 8a557335d9d59951b96dcd91c683ea3e955b32fd. SHA256 APK f4e84ecc7fd5fb6ddc426fd8ad46b11fa701bb3309374b1c4270b9f6a648b0c3."
+          ],
+          [
+            "Acceso y catálogo",
+            "Login aprobado, catálogo y clima de 11 °C visibles."
+          ],
+          [
+            "Búsqueda y favorito",
+            "Búsqueda y detalle revisados; favorito persistido visible."
+          ],
+          [
+            "Carrito y navegación",
+            "Añadido y borrado del carrito; pedidos activos, historial y favoritos consultados. No se enviaron pedidos."
+          ],
+          [
+            "Horario de recogida",
+            "Selector en español. La hora pasada fue rechazada y una hora futura aceptada, sin confirmar pedido."
+          ],
+          [
+            "Corte 14 posterior",
+            "APK 14 verificado en CI y Android; evidencia principal en la sección siguiente. Esta sección conserva el histórico13."
+          ],
+          [
+            "Favoritos y persistencia",
+            "Desde favorito se añadió con precio actual. Tras force-stop se restauraron sesión y carrito; el carrito se eliminó al terminar, sin pedido ni pago."
+          ],
+          [
+            "Log de reapertura",
+            "Muestra de 1000 líneas del proceso sin las cinco firmas de error registradas en el manifiesto; no prueba ausencia general de fallos."
+          ]
+        ]
+      }
     },
     {
-      "title": "13 Fuentes y trazabilidad",
+      "title": "7B. Corrección y compilación del corte 1.0.4+14",
       "paragraphs": [
-        "Base revisada: Gabino-RG/SnackUP-core, sprint9, commit 04865e07e4cd7a2068c183b44741c915894a5623. Código del APK: ff8b54d2a826171e0098669b5a9f2da04d97124c. Las mejoras se revisan en el pull request 27, rama codex/sprint10-entrega. Las actualizaciones posteriores de documentación no modifican el binario.",
-        "Pull request de revisión: https://github.com/Gabino-RG/SnackUP-core/pull/27",
-        "Repositorio base: https://github.com/Gabino-RG/SnackUP-core/tree/sprint9",
-        "Firebase y protección de datos: https://firebase.google.com/support/privacy",
-        "Reglas Firebase y listas: https://firebase.google.com/docs/reference/rules/rules.List",
-        "Configuración Google Services: https://firebase.google.com/docs/android/google-services-plugin-and-file",
-        "Compilación e instalación Android: https://docs.flutter.dev/deployment/android",
-        "API Open-Meteo: https://open-meteo.com/en/docs"
+        "El commit d5d537403d6bb3d027da48f8b6763a03dc372d7b conecta la promoción de Inicio con el detalle y actualiza a 1.0.4+14. CI aprobó 66 pruebas Flutter y 135 comprobaciones Firestore. El APK descargado coincide con el hash registrado y fue reinstalado únicamente como beta por la diferencia de firma debug. Samsung SM-S908E, Android 16 / API 36, versionCode 14 y arranque frío de 335 ms comprobados. Son observaciones puntuales, no una medición estadística de rendimiento.",
+        "No se acreditó una sesión de negocio en la nube; sólo se accedió a su formulario vacío. Las cuentas históricas de emulador pertenecen a un entorno aislado. Los recorridos de esta sección corresponden a estudiante y no se presentan como prueba de CRUD de negocio, pedido entre roles ni QR."
+      ],
+      "bullets": [
+        "CI14: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399",
+        "Extractos CI14 auténticos: docs/evidencias/android-ci-1.0.4+14.txt y firestore-ci-1.0.4+14.txt. Los logs locales con13 conservan esa versión; no se renombran.",
+        "La sonda remota y su diferencia de catálogo sin sesión son independientes del APK instalado. Las reglas nuevas continúan pendientes de publicación y comprobación."
+      ],
+      "screenshots": [
+        {
+          "path": "evidencias/android-1.0.4+14/03_promocion_detalle.png",
+          "sha256": "42d3fd6f21cfd1c8f428efdf01996b35058ce1a45ab60687ba1acdede991f1fc",
+          "bytes": 1658422,
+          "caption": "APK 14: la promoción abre el detalle del producto."
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/06_hora_pasada_rechazada.png",
+          "sha256": "7a6751c07ab8c4d8766956593dcf394670e1bd4ed35e8d650221c686ec376b1b",
+          "bytes": 263141,
+          "caption": "APK 14: hora pasada rechazada."
+        },
+        {
+          "path": "evidencias/android-1.0.4+14/07_hora_futura_aceptada.png",
+          "sha256": "b05c803bbfcf78ae1c013609fc75ea8cdb50cb3494edc7167219bffbba43ab97",
+          "bytes": 253777,
+          "caption": "APK 14: hora futura aceptada; pedido no enviado."
+        }
+      ],
+      "table": {
+        "headers": [
+          "Prueba física APK 14",
+          "Resultado observado"
+        ],
+        "rows": [
+          [
+            "Permiso y sesión",
+            "Notificaciones denegadas; login beta funcional y cierre de sesión correcto."
+          ],
+          [
+            "Inicio y navegación",
+            "Catálogo y clima de 11 °C; flecha de promoción abrió detalle y favorito persistido."
+          ],
+          [
+            "Carrito",
+            "1 unidad de flautas a $20 añadido; eliminado al terminar. Carrito vacío, sin pedido ni pago."
+          ],
+          [
+            "Horario",
+            "Selector en español.9:28 AM rechazada como pasada a las 20:59;9:29 PM aceptada sin enviar pedido."
+          ],
+          [
+            "Acceso negocio",
+            "Formulario vacío accesible. Autenticación y operaciones del negocio pendientes."
+          ]
+        ]
+      }
+    },
+    {
+      "title": "8. Validación final, demostración y límites",
+      "paragraphs": [
+        "La demostración debe usar el mismo APK cuyo hash figure en el registro de liberación, junto con servicios accesibles y cuentas de los dos roles. Las operaciones de pruebas se limitan a datos autorizados y deben conservar resultado observado, fecha, ejecutor y evidencia."
+      ],
+      "table": {
+        "headers": [
+          "Cierre requerido",
+          "Estado",
+          "Evidencia o pendiente"
+        ],
+        "weights": [
+          0.28,
+          0.18,
+          0.54
+        ],
+        "rows": [
+          [
+            "Instalar APK 14",
+            "Acreditado",
+            "APK exacto por SHA256; Samsung Android16; versión14 y arranque335ms."
+          ],
+          [
+            "Estudiante",
+            "Parcial",
+            "Login/logout, catálogo/clima, promoción, favorito, carrito y horario probados en14; búsqueda en13. No se envió pedido."
+          ],
+          [
+            "Negocio y entrega",
+            "Pendiente",
+            "Cuenta de negocio todavía sin autenticación; preparar, listo, QR y alternativa manual sin prueba completa."
+          ],
+          [
+            "CRUD y acceso",
+            "Parcial",
+            "Reglas/emulador y lecturas reales verificadas. CRUD de producto desde negocio pendiente de prueba autorizada."
+          ],
+          [
+            "Validaciones",
+            "Parcial",
+            "Horario pasado rechazado y futuro aceptado. Cámara/QR, errores reales de red y recompra histórica pendientes."
+          ],
+          [
+            "Servicios publicados",
+            "Parcial (8/9)",
+            "Acceso a perfil/pedidos ajenos rechazado. Catálogo sin sesión 200frente403 local esperado; nuevas reglas/índices pendientes por acceso administrativo/MFA."
+          ]
+        ]
+      },
+      "bullets": [
+        "Usar APK 1.0.3+13 o posterior en los dispositivos de negocio antes de operar con las reglas nuevas; 1.0.2+12 no envía la operación de reserva de inventario.",
+        "Los métodos Efectivo, Tarjeta y Vale son una selección del pedido; no acreditan una pasarela de cobro.",
+        "Los avisos en primer plano no equivalen a push con la aplicación cerrada.",
+        "No se han ejecutado los escenarios completos de negocio, QR/cámara ni recepción de correo de recuperación. Deben actualizarse con evidencia real, sin afirmar 100%.",
+        "La firma debug es académica. Un APK instalable para evaluación no equivale a una distribución firmada para producción.",
+        "Prueba remota de solo lectura: 8/9 controles; catálogo sin sesión respondió 200 frente al 403 esperado por las reglas locales. Nuevas reglas e índices pendientes de publicación y comprobación; acceso administrativo bloqueado por MFA."
+      ]
+    },
+    {
+      "title": "9. Integración documental y organización de entrega",
+      "paragraphs": [
+        "El paquete mantiene el informe Sprint 10 separado de los documentos originales de Sprints 1 a 9. docs/ANEXOS_SPRINTS_1_9.json registra nombre, fuente, fecha de la fuente, estado documental, páginas, tamaño y SHA256 de cada anexo. La fecha de modificación de una fuente no se usa como fecha de ejecución de una prueba.",
+        "Los materiales de planeación o registro programado de Sprints 3, 7, 8 y 9 se rotulan como antecedentes. Las declaraciones históricas de cierre y las pruebas de emulador conservan su alcance; no certifican el APK nuevo ni justifican porcentajes globales de cumplimiento."
+      ],
+      "bullets": [
+        "Scrum Master: subir el APK descargable y documentación integrada a la asignación. Los demás integrantes marcan como entregada.",
+        "Todos los integrantes deben presentarse presencialmente y puntuales el día asignado.",
+        "Llevar el teléfono con batería y APK probado, conectividad, cuentas autorizadas y acceso a los servicios y bases de datos.",
+        "Confirmar la fecha del equipo. Las fechas de evaluación indicadas son 1 y 3 de diciembre de 2026.",
+        "Conservar código fuente actualizado en GitHub, evidencia de commits y revisión según la política del equipo; no fusionar automáticamente main o develop."
+      ]
+    },
+    {
+      "title": "10. Fuentes y trazabilidad",
+      "bullets": [
+        "Repositorio: https://github.com/Gabino-RG/SnackUP-core",
+        "Revisión del Sprint 10: https://github.com/Gabino-RG/SnackUP-core/pull/27",
+        "Arquitectura original: antecedentes/S01_Planeacion_y_arquitectura.pdf, páginas 4, 36, 39 y 41.",
+        "Identificador de curso: antecedentes/S02_Interfaces_originales.pdf, portada, etiqueta ASIGNATURA.",
+        "Integrantes y roles: antecedentes/S06_Presentacion_original.pdf, página 8.",
+        "Inventario íntegro y fuentes originales: docs/ANEXOS_SPRINTS_1_9.json y antecedentes/INDICE_ANTECEDENTES.json.",
+        "Fuentes de protección de datos y servicios: https://firebase.google.com/support/privacy y https://open-meteo.com/en/docs.",
+        "Evidencia Git sanitizada: docs/evidencias/versionamiento-sprint10.txt. Código 13: 8a557335; código 14: d5d5374 (APK objetivo actual).",
+        "PR 27 en borrador para revisión del equipo: https://github.com/Gabino-RG/SnackUP-core/pull/27",
+        "Diagnóstico remoto incluido en el código 14: tools/verify_live_student_access.mjs; reporte de usuario sin secretos ni escrituras de documentos."
       ]
     }
   ],
-  "branch": "codex/sprint10-entrega",
-  "code_commit": "ff8b54d2a826171e0098669b5a9f2da04d97124c",
-  "ci_url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/46070359806",
-  "apk_sha256": "50e7b8945b1f13d28b8be92a0ecefd0b2b004e3a403ffe02627a739c680a0358"
+  "verified_releases": [
+    {
+      "version": "1.0.3+13",
+      "commit": "8a557335d9d59951b96dcd91c683ea3e955b32fd",
+      "apk_sha256": "f4e84ecc7fd5fb6ddc426fd8ad46b11fa701bb3309374b1c4270b9f6a648b0c3",
+      "apk_bytes": 82738384,
+      "ci_url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/46339196138",
+      "signature": "Académica Android Debug; esquemas v1 y v2 verificados en CI",
+      "physical_validation": {
+        "version": "1.0.3+13",
+        "package_version_code": 13,
+        "device": "Samsung SM-S908E",
+        "android": "16 / API 36",
+        "cold_start_ms": 652,
+        "notification_permission": "Denegado; la aplicación continuó funcionando",
+        "verified": [
+          "Login y clima 11 °C",
+          "Búsqueda, detalle y favorito persistido",
+          "Añadido al carrito y eliminación",
+          "Selector horario en español",
+          "Hora pasada rechazada y futura aceptada",
+          "Pedidos activos, historial y favoritos consultados",
+          "Favorito a carrito con confirmación de precio actual",
+          "Sesión restaurada tras force-stop y reapertura",
+          "Carrito remoto conservado al reabrir; eliminado al terminar"
+        ],
+        "not_executed": [
+          "Envío de pedido",
+          "Pedido completo entre roles",
+          "Entrega QR",
+          "Publicación de nuevas reglas"
+        ],
+        "screenshots": [
+          {
+            "path": "evidencias/android-1.0.3+13/06_acceso_verificado.png",
+            "caption": "APK 13: inicio autenticado y clima cargado.",
+            "sha256": "118f85fb1172c0d76b0bc583436be0ea4a9c18304dd8f8b358bfa723028b9f97",
+            "bytes": 1209121
+          },
+          {
+            "path": "evidencias/android-1.0.3+13/16_hora_pasada_rechazada.png",
+            "caption": "APK 13: hora pasada rechazada.",
+            "sha256": "b4c52e4c1c823a661e0c3bbe191191c4bb0e05893e5a65151818b9f01e40741b",
+            "bytes": 264342
+          },
+          {
+            "path": "evidencias/android-1.0.3+13/17_hora_futura_aceptada.png",
+            "caption": "APK 13: hora futura aceptada; pedido no enviado.",
+            "sha256": "d411b4e53864ef4fb40956ff90223420ddfce719528b72cfe3cd0056c92c8dfd",
+            "bytes": 254437
+          }
+        ],
+        "scope": "Recorridos parciales del APK 13; no acreditan el APK 14 ni el despliegue propuesto.",
+        "force_stop_relaunch_ms": 313,
+        "logcat_sample": {
+          "lines_reviewed": 1000,
+          "source": "build13-validation/android/logcat-beta13.txt",
+          "absent_signatures": [
+            "FATAL EXCEPTION",
+            "Unhandled Exception",
+            "E/flutter",
+            "PERMISSION_DENIED",
+            "ANR"
+          ],
+          "scope": "Muestra acotada al proceso tras la reapertura; no acredita ausencia general de fallos.",
+          "raw_log_in_public_package": false
+        },
+        "final_cart": "Vacío; no se enviaron pedidos ni pagos.",
+        "additional_screenshots": [
+          {
+            "path": "evidencias/android-1.0.3+13/22_favorito_carrito.png",
+            "caption": "APK 13: favorito añadido al carrito con precio actual.",
+            "sha256": "209291542a9e7edd1c66c0fb0e6c0cd514d488cfd28f956b398c9a707fa5c40f",
+            "bytes": 186454
+          },
+          {
+            "path": "evidencias/android-1.0.3+13/23_sesion_restaurada.png",
+            "caption": "APK 13: sesión restaurada al reabrir.",
+            "sha256": "116d4e26a58bf705699b62b0ed185bb72ad1c02542b17c9f5d415b1f19a918cd",
+            "bytes": 1209067
+          },
+          {
+            "path": "evidencias/android-1.0.3+13/24_carrito_restaurado.png",
+            "caption": "APK 13: carrito remoto persistido tras reapertura.",
+            "sha256": "900414eaf1d9042a16f1bb3f711fa3d9080ed679ff881f860596cd692bfdb0ac",
+            "bytes": 257197
+          },
+          {
+            "path": "evidencias/android-1.0.3+13/25_carrito_vacio.png",
+            "caption": "APK 13: carrito vacío al terminar, sin enviar pedido.",
+            "sha256": "818d8fa97602e192ad0e9847f64a48d8525bd222b9da73249b834ca671574306",
+            "bytes": 104369
+          }
+        ]
+      },
+      "test_counts": {
+        "flutter_passed": 66,
+        "firestore_passed": 135,
+        "analyzer_errors": 0,
+        "analyzer_warnings": 0,
+        "analyzer_infos": 182
+      }
+    }
+  ]
 }

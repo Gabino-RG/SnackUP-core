@@ -1,0 +1,9 @@
+SNACKUP 1.0.4+14 — Extracto verificable de CI
+Run: https://github.com/Gabino-RG/SnackUP-core/actions/runs/46343037399
+Commit: d5d537403d6bb3d027da48f8b6763a03dc372d7b
+No es una ejecución local. Se conservaron sólo líneas de resultados y firma.
+
+2026-11-30T02:48:01.9256965Z 47 comprobaciones de inventario aprobadas
+2026-11-30T02:48:01.9317123Z All three isolated Firestore suites passed.
+2026-11-30T02:48:01.9347420Z [32m[1m✔ [22m[39m Script exited successfully (code 0)
+
