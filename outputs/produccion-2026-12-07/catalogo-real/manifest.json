@@ -21,6 +21,11 @@
       "sha256": "725ab24de3fb08f2884ca5a566d176be5bf9bcdf1b43ab03e1280a5f99787caa"
     },
     {
+      "file": "cierre-proceso.json",
+      "size": 875,
+      "sha256": "4f9cbc845fb7d8f07424c362a5fc908df02e60ed897d1f13c597dbd7371cf239"
+    },
+    {
       "file": "cocina-actualizada-movil.png",
       "size": 57128,
       "sha256": "8bccdb3678c84754d919fa8b884f995fc8250534f997e639a767a65a2e2668a4"
@@ -69,6 +74,11 @@
       "file": "despues-ui-student-pc.png",
       "size": 69488,
       "sha256": "acc69ccceac8e164d9e4748f3fc5111a72cd31a9207284a90e6cabd4ecf23f0e"
+    },
+    {
+      "file": "limpieza.json",
+      "size": 2307,
+      "sha256": "215991110a8c33c5702ee709547d52cbb76b6dda8751caf4104d4d5803572693"
     },
     {
       "file": "preservacion.json",

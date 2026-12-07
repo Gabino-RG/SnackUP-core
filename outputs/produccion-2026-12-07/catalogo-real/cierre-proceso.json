@@ -1,0 +1,46 @@
+{
+  "ownershipVerified": true,
+  "parentPid": 9856,
+  "childPid": 36484,
+  "qaPort": 18180,
+  "qaPortClosed": true,
+  "stoppedOnlyOwnedProcesses": true,
+  "protectedServicesBefore": [
+    {
+      "LocalPort": 1025,
+      "OwningProcess": 3884
+    },
+    {
+      "LocalPort": 8025,
+      "OwningProcess": 3884
+    },
+    {
+      "LocalPort": 18080,
+      "OwningProcess": 2640
+    },
+    {
+      "LocalPort": 55432,
+      "OwningProcess": 24728
+    }
+  ],
+  "protectedServicesAfter": [
+    {
+      "LocalPort": 1025,
+      "OwningProcess": 3884
+    },
+    {
+      "LocalPort": 8025,
+      "OwningProcess": 3884
+    },
+    {
+      "LocalPort": 18080,
+      "OwningProcess": 2640
+    },
+    {
+      "LocalPort": 55432,
+      "OwningProcess": 24728
+    }
+  ],
+  "protectedProcessIdsUnchanged": true,
+  "privateFilesRemoved": false
+}

@@ -1,0 +1,7 @@
+Selected exact validation log lines; environment, credentials and installation details omitted.
+2026-12-07T21:43:30.4025322Z #37 55.88 {"build": "build/web", "base": "/", "transport": "REST", "status": "passed"}
+2026-12-07T21:43:34.3067025Z #35 59.76 {"build": "build/web", "base": "/", "transport": "REST", "status": "passed"}
+2026-12-07T21:43:34.6452053Z #36 60.11 {"build": "build/web", "base": "/", "transport": "REST", "status": "passed"}
+2026-12-07T21:43:48.2752044Z 2 passed in 0.08s
+2026-12-07T21:44:09.7959154Z Common proxy smoke passed: 42 HTTP/WebSocket checks; no account used.
+2026-12-07T21:45:27.5350592Z Common proxy smoke passed: 42 HTTP/WebSocket checks; no account used.

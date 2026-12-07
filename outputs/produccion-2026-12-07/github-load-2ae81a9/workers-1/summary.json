@@ -1,0 +1,174 @@
+{
+  "profile": "2cpu-2gib-total",
+  "scenarioOrder": [
+    "smoke",
+    "finite",
+    "idempotency",
+    "logins",
+    "reads",
+    "writes",
+    "burst",
+    "realtime",
+    "mixed"
+  ],
+  "results": [
+    {
+      "scenario": "smoke",
+      "success": true,
+      "elapsedSeconds": 65.43964879399982,
+      "failures": {},
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "finite",
+      "success": true,
+      "elapsedSeconds": 6.0729814920000535,
+      "failures": {},
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "idempotency",
+      "success": true,
+      "elapsedSeconds": 8.958816252999895,
+      "failures": {},
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "logins",
+      "success": false,
+      "elapsedSeconds": 72.5238593160002,
+      "failures": {
+        "P7b p95 >=3s": 1
+      },
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "reads",
+      "success": false,
+      "elapsedSeconds": 556.0477333170002,
+      "failures": {
+        "read_1000 steady p95 >=750ms": 1,
+        "read_1000 steady p99 >=2000ms": 1,
+        "Read 500 steady CPU >=75% or unavailable": 1,
+        "Read 1000 steady CPU >=75% or unavailable": 1
+      },
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "writes",
+      "success": true,
+      "elapsedSeconds": 432.98088803400015,
+      "failures": {},
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "burst",
+      "success": false,
+      "elapsedSeconds": 124.71802574399999,
+      "failures": {
+        "Burst first-attempt error rate >=1%": 1,
+        "Burst first-attempt p95 >=1500ms": 1,
+        "Burst capacity: unconfirmed intents after the single automatic retry": 1
+      },
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "realtime",
+      "success": true,
+      "elapsedSeconds": 317.0049641610003,
+      "failures": {},
+      "executionState": "executed",
+      "measurementValid": true
+    },
+    {
+      "scenario": "mixed",
+      "success": false,
+      "elapsedSeconds": 753.8595388990002,
+      "failures": {
+        "mixed_read HTTP failure": 10472,
+        "P9 student read": 12387,
+        "P9 kitchen read": 16,
+        "Collaboration probe: student reads exact kitchen reply": 2,
+        "admin_businesses HTTP failure": 3,
+        "Collaboration probe: administrator sees same detailed rating": 1,
+        "kitchen_stats HTTP failure": 7,
+        "Collaboration probe: kitchen reads exact student message": 3,
+        "admin_users HTTP failure": 3,
+        "admin_reviews HTTP failure": 2,
+        "Collaboration probe: rating reflected in student order": 1,
+        "P9 acceptance p95": 1,
+        "Collaboration probe: chatRoundTrips matches selected orders": 1,
+        "Collaboration probe: ratingsVisibleToAdmin matches selected orders": 1,
+        "Mixed order event delivery mismatch": 1,
+        "Mixed stock event delivery mismatch": 1,
+        "Mixed unexpected WebSocket disconnect": 1,
+        "mixed_order_event p95 >=2000ms": 1,
+        "mixed_product_event p95 >=2000ms": 1,
+        "Mixed read p95 >=750ms": 1
+      },
+      "executionState": "executed",
+      "measurementValid": true
+    }
+  ],
+  "expectedApiWorkers": 1,
+  "resourceLimits": {
+    "success": true,
+    "checks": {
+      "samplesPresent": true,
+      "allSamplesReadable": true,
+      "exactThreeServices": true,
+      "generatorOnSeparateCpuSet": true,
+      "configuredBudgetIsExactlyTwoGiB": true,
+      "effectiveCgroupLimitsApplied": true,
+      "sharedTwoCpuSet": true,
+      "noAdditionalSwap": true,
+      "noOomOrRestart": true,
+      "allServicesRunning": true,
+      "containerIdentityStable": true,
+      "selectedWorkerRuntimeSettings": true,
+      "tlsRuntimeSettings": true
+    },
+    "samples": 475,
+    "expectedApiWorkers": 1,
+    "sampledCombinedPeakBytes": 1230548992,
+    "cgroupPeakBytesByService": {
+      "app": 852692992,
+      "db": 200740864,
+      "tls": 272068608
+    },
+    "configuredBudgetBytesByService": {
+      "app": 1207959552,
+      "db": 536870912,
+      "tls": 402653184
+    },
+    "configuredTotalBytes": 2147483648,
+    "host": {
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+      "logicalProcessors": 4,
+      "model": "AMD EPYC 9V74 80-Core Processor",
+      "totalRamKiB": 16366628,
+      "totalSwapKiB": 3145724
+    },
+    "limits": [
+      "The 2 GiB budget covers app, PostgreSQL and TLS containers together; it excludes the host OS, Docker daemon, build and generator.",
+      "All service processes share logical CPUs 0-1. The generator is restricted to CPUs 2-3.",
+      "This is not proof that a complete 2 GiB virtual machine has enough RAM for its operating system and services."
+    ]
+  },
+  "success": false,
+  "scope": "Only recorded endpoints and roles; not a claim of exhaustive UI coverage",
+  "temporaryData": true,
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "generatorFileLimits": {
+    "soft": 65536,
+    "hard": 65536,
+    "minimumRequired": 4096
+  }
+}

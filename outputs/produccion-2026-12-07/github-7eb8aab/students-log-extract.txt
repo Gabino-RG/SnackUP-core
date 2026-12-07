@@ -1,0 +1,7 @@
+Selected exact validation log lines from job 147000408282; environment, credentials and installation details omitted.
+2026-12-07T21:42:24.8101115Z No issues found! (ran in 12.6s)
+2026-12-07T21:42:51.8696719Z 🎉 103 tests passed.
+2026-12-07T21:42:53.9071532Z Google Chrome 158.0.8127.88 
+2026-12-07T21:43:14.0771977Z 🎉 4 tests passed.
+2026-12-07T21:43:40.4370313Z ✓ Built build/web
+2026-12-07T21:43:40.4497962Z ##[group]Run python3 deploy/check_web_build.py build/web --base / --mode rest

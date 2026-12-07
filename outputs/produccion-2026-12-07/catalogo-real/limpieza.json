@@ -1,0 +1,84 @@
+{
+  "scope": "Authorized cleanup of owned QA18180 only; no UI scenario rerun",
+  "qaDatabaseRemoved": true,
+  "privateCopyRetained": true,
+  "privateBackupRetainedAndChecksumsValid": true,
+  "sourceUnchanged": true,
+  "sourceFingerprintBefore": "51864f36c26e46737f2220421af78e347eeb03dc031e8d64c65a8d6c6bcd769a",
+  "sourceFingerprintAfter": "51864f36c26e46737f2220421af78e347eeb03dc031e8d64c65a8d6c6bcd769a",
+  "sourceTables": 30,
+  "sourceRows": 586,
+  "sourceConfigUnchanged": true,
+  "portals": [
+    {
+      "portal": "alumnos",
+      "origin": "http://localhost:18080",
+      "checks": {
+        "/": {
+          "httpStatus": 200,
+          "flutterBootstrapPresent": true
+        },
+        "/health/ready": {
+          "httpStatus": 200,
+          "ready": true
+        },
+        "/health/integration": {
+          "httpStatus": 200,
+          "ready": true
+        },
+        "/api/v1/auth/options": {
+          "httpStatus": 200,
+          "passwordLogin": true
+        }
+      }
+    },
+    {
+      "portal": "cocina",
+      "origin": "http://cocina.localhost:18080",
+      "checks": {
+        "/": {
+          "httpStatus": 200,
+          "flutterBootstrapPresent": true
+        },
+        "/health/ready": {
+          "httpStatus": 200,
+          "ready": true
+        },
+        "/health/integration": {
+          "httpStatus": 200,
+          "ready": true
+        },
+        "/api/legacy/v1/auth/options": {
+          "httpStatus": 200,
+          "passwordLogin": true
+        }
+      }
+    },
+    {
+      "portal": "administracion",
+      "origin": "http://administracion.localhost:18080",
+      "checks": {
+        "/": {
+          "httpStatus": 200,
+          "flutterBootstrapPresent": true
+        },
+        "/health/ready": {
+          "httpStatus": 200,
+          "ready": true
+        },
+        "/health/integration": {
+          "httpStatus": 200,
+          "ready": true
+        },
+        "/api/legacy/v1/auth/options": {
+          "httpStatus": 200,
+          "passwordLogin": true
+        }
+      }
+    }
+  ],
+  "processEvidence": "cierre-proceso.json",
+  "databaseCleanupHelper": "outputs/unificacion-local-2026-12-07/identity_qa_clone.py",
+  "passed": true,
+  "qaStateMarkedRemoved": true
+}

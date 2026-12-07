@@ -1,0 +1,118 @@
+{
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "runId": 47914014773,
+  "jobId": 146958856385,
+  "expectedApiWorkers": 1,
+  "artifactId": 16106998474,
+  "artifactName": "pessimistic-2cpu-2gib-workers-1-47914014773-1",
+  "archiveSha256": "d4e9ff9cb61c1a67adb2064299538862b9a33dac245290e778a1888c365780dd",
+  "archiveHashVerifiedAgainstGitHubDigest": true,
+  "rawArchiveRetainedInPrivateTemporaryCache": true,
+  "files": [
+    {
+      "name": "browsers-after.json",
+      "bytes": 4681,
+      "sha256": "638a5161c67def63e49d69e390eadb28e1ef4fc872b3648090a3762631277547"
+    },
+    {
+      "name": "browsers-before.json",
+      "bytes": 4681,
+      "sha256": "638a5161c67def63e49d69e390eadb28e1ef4fc872b3648090a3762631277547"
+    },
+    {
+      "name": "burst.json",
+      "bytes": 28710,
+      "sha256": "65949105e6829c93f095cc8cac0442f568ff3ee6b05fad22e6634da477be494f"
+    },
+    {
+      "name": "ci-validation.json",
+      "bytes": 654,
+      "sha256": "835d4ffef7e45f450c374fff5b51eb4b89777a161a549fe24665996c9206f3f2"
+    },
+    {
+      "name": "cleanup.json",
+      "bytes": 142,
+      "sha256": "ef321bbe482ba4e49253902fe8dd92143836cd34e474e51bec1bddb2fd0b82ce"
+    },
+    {
+      "name": "finite.json",
+      "bytes": 6194,
+      "sha256": "eaddf25283a7fc096d2a3f4157e7eb89cefe0f6fc0b85e50b9dd4246be0e01bb"
+    },
+    {
+      "name": "frontend-after.json",
+      "bytes": 10082,
+      "sha256": "32d4efbbe0bf4d53ef22e71d32a6ad53c9630a6a76a35f171e5da9793ea9a3b3"
+    },
+    {
+      "name": "frontend-before.json",
+      "bytes": 10082,
+      "sha256": "32d4efbbe0bf4d53ef22e71d32a6ad53c9630a6a76a35f171e5da9793ea9a3b3"
+    },
+    {
+      "name": "idempotency.json",
+      "bytes": 15531,
+      "sha256": "c777883acccf3ec6098148f4ffceb4e3827d43e7f2b79788a80c326e97bdfff0"
+    },
+    {
+      "name": "logins.json",
+      "bytes": 16599,
+      "sha256": "e2d3b7e2449b69588cd957bc6a3c13fa181815e3ac8d2e7d1e7df5a0f3fb9251"
+    },
+    {
+      "name": "mixed.json",
+      "bytes": 146771,
+      "sha256": "17dbdaa5e206dc1bce568f75a6eef85bf67681876c71f9075e404b4619c32feb"
+    },
+    {
+      "name": "reads.json",
+      "bytes": 104950,
+      "sha256": "57ffbfeb47de42d3bd26d6445d7335de78c331ca41d13152ea7ada79b1c26ba7"
+    },
+    {
+      "name": "realtime.json",
+      "bytes": 58242,
+      "sha256": "ab337777a6f25560f728550dfa635b01cf994844210c798352ea4c9806b6c893"
+    },
+    {
+      "name": "resources-after.json",
+      "bytes": 6451,
+      "sha256": "2206acc0eae20db3356f6964922c13344283cbbaf05cfa71d3120a6e2cf9e6a6"
+    },
+    {
+      "name": "resources-before.json",
+      "bytes": 6420,
+      "sha256": "c38ee919ccf3fe0f07dc18df4d4677b5482acc2440f0510892dd5290ee29f38e"
+    },
+    {
+      "name": "resources-samples.jsonl",
+      "bytes": 1497548,
+      "sha256": "895838fad72c864adffb8713d91f31ac010932b53a618f2cf4cde968cce7fa18"
+    },
+    {
+      "name": "resources-validation.json",
+      "bytes": 1403,
+      "sha256": "edf3bfb1abc32c7410e18833aab41eba252acc1cce49f1ac0c67c2ad2047858f"
+    },
+    {
+      "name": "services.json",
+      "bytes": 2006,
+      "sha256": "b9759d4ed9029f3202cd30b7c19144f48ce46d8888c5a70346170571e84eea8b"
+    },
+    {
+      "name": "smoke.json",
+      "bytes": 12273,
+      "sha256": "c8ba6ffb6ac91d10e6414c7c97e5781a1ba31867ac133e3c7bc3427db82fc397"
+    },
+    {
+      "name": "summary.json",
+      "bytes": 5257,
+      "sha256": "c57b7015afa7fc90fa89e0b93ba0098cd0894697d1c45cdccc3ea6f0016dfda6"
+    },
+    {
+      "name": "writes.json",
+      "bytes": 81537,
+      "sha256": "a6ca26e522893bbb1cdc7975e9b9acb0a2a4241af54bcd9748d55ca82feedc7c"
+    }
+  ]
+}

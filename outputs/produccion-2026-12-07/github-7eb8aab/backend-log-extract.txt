@@ -1,0 +1,3 @@
+Selected exact validation log lines; environment, credentials and installation details omitted.
+2026-12-07T21:42:07.1451134Z {"complete": true, "packages": 209, "findings": 0, "errorType": null}
+2026-12-07T21:45:00.7577831Z 629 passed, 33 skipped, 1 warning in 167.75s (0:02:47)

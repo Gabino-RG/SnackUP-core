@@ -1,0 +1,98 @@
+[
+  {
+    "checkedAt": "2026-12-07 21:43:27 UTC",
+    "jobs": [
+      {
+        "runId": 47925717510,
+        "id": 147000408282,
+        "name": "students",
+        "status": "in_progress",
+        "conclusion": null,
+        "currentStep": "Run flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none",
+        "failedSteps": []
+      },
+      {
+        "runId": 47925717492,
+        "id": 147000408868,
+        "name": "backend-postgres",
+        "status": "in_progress",
+        "conclusion": null,
+        "currentStep": "Run the complete suite against disposable services",
+        "failedSteps": []
+      },
+      {
+        "runId": 47925717492,
+        "id": 147000409653,
+        "name": "unified",
+        "status": "in_progress",
+        "conclusion": null,
+        "currentStep": "Build the server and all three REST access points from this checkout",
+        "failedSteps": []
+      }
+    ]
+  },
+  {
+    "checkedAt": "2026-12-07 21:44:51 UTC",
+    "jobs": [
+      {
+        "runId": 47925717510,
+        "id": 147000408282,
+        "name": "students",
+        "status": "completed",
+        "conclusion": "success",
+        "currentStep": null,
+        "failedSteps": []
+      },
+      {
+        "runId": 47925717492,
+        "id": 147000408868,
+        "name": "backend-postgres",
+        "status": "in_progress",
+        "conclusion": null,
+        "currentStep": "Run the complete suite against disposable services",
+        "failedSteps": []
+      },
+      {
+        "runId": 47925717492,
+        "id": 147000409653,
+        "name": "unified",
+        "status": "in_progress",
+        "conclusion": null,
+        "currentStep": "Check all three sign-in screens in Chromium and WebKit",
+        "failedSteps": []
+      }
+    ]
+  },
+  {
+    "checkedAt": "2026-12-07 21:46:54 UTC",
+    "jobs": [
+      {
+        "runId": 47925717510,
+        "id": 147000408282,
+        "name": "students",
+        "status": "completed",
+        "conclusion": "success",
+        "currentStep": null,
+        "failedSteps": []
+      },
+      {
+        "runId": 47925717492,
+        "id": 147000408868,
+        "name": "backend-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "currentStep": null,
+        "failedSteps": []
+      },
+      {
+        "runId": 47925717492,
+        "id": 147000409653,
+        "name": "unified",
+        "status": "completed",
+        "conclusion": "success",
+        "currentStep": null,
+        "failedSteps": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,693 @@
+{
+  "scenario": "idempotency",
+  "profile": "2cpu-2gib-total",
+  "quick": false,
+  "expectedApiWorkers": 1,
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "elapsedSeconds": 8.958816252999895,
+  "success": true,
+  "failures": {},
+  "details": {
+    "preparation": {
+      "accounts": 1005,
+      "authenticationConcurrency": 8,
+      "excludedFromMeasuredScenarios": true
+    },
+    "idempotency": {
+      "groups": [
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 10
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 8,
+            "503": 2
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 1,
+            "201": 9
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 2,
+            "201": 8
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 8,
+            "503": 2
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 2,
+            "201": 8
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 2,
+            "201": 8
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 6,
+            "503": 4
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 8,
+            "503": 2
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 8,
+            "503": 2
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 5,
+            "503": 5
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 2,
+            "503": 8
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 8,
+            "503": 2
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 6,
+            "503": 4
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 9,
+            "503": 1
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 3,
+            "201": 7
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 7,
+            "201": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 6,
+            "503": 4
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 3,
+            "201": 7
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 7,
+            "503": 3
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "201": 6,
+            "503": 4
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 3,
+            "201": 7
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        },
+        {
+          "attempts": 10,
+          "status": {
+            "503": 1,
+            "201": 9
+          },
+          "successfulBodies": 1,
+          "successfulOrderIds": 1
+        }
+      ],
+      "initialSubmissions": 500,
+      "confirmedIntentsAfterVerification": 50
+    },
+    "cleanup": [
+      {
+        "intended": 50,
+        "confirmed": 50,
+        "maximumAttempts": 3,
+        "concurrency": 4
+      }
+    ],
+    "integrity": {
+      "negativeStock": 0,
+      "duplicateNumbers": 0,
+      "duplicateCodes": 0,
+      "duplicateKeys": 0,
+      "inventoryMismatch": 0,
+      "pendingOutbox": 0,
+      "deadlocks": 0,
+      "orders": 50
+    },
+    "resources": {
+      "budgetMiB": 2048,
+      "sharedCpuCount": 2,
+      "workers": [
+        {
+          "pid": 14,
+          "peakRssMiB": 182.953125,
+          "meanCpuPercent": 49.67595220656387
+        }
+      ],
+      "peakContainersMiB": 459.86,
+      "expectedApiWorkers": 1,
+      "readingStages": [],
+      "workerBalanceCriterion": "not applicable: one worker"
+    }
+  },
+  "metrics": {
+    "create": {
+      "count": 500,
+      "p50Ms": 4408.143344000109,
+      "p95Ms": 5942.785446000016,
+      "p99Ms": 5959.1015490000245,
+      "status": {
+        "201": 397,
+        "503": 103
+      },
+      "errorCodes": {
+        "SERVICE_BUSY": 103
+      }
+    },
+    "idempotency_verify": {
+      "count": 50,
+      "p50Ms": 578.2075739998618,
+      "p95Ms": 772.9991939995671,
+      "p99Ms": 1257.8902300001573,
+      "status": {
+        "201": 50
+      },
+      "errorCodes": {}
+    },
+    "cleanup_cancel": {
+      "count": 50,
+      "p50Ms": 72.97096000002057,
+      "p95Ms": 149.39123499971174,
+      "p99Ms": 161.9792160004181,
+      "status": {
+        "200": 50
+      },
+      "errorCodes": {}
+    }
+  },
+  "resources": [
+    {
+      "elapsed": 2.7179407660000834,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "33.89%",
+          "Container": "69b885bcdfcc",
+          "ID": "69b885bcdfcc",
+          "MemPerc": "14.78%",
+          "MemUsage": "56.77MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-1-tls-1",
+          "NetIO": "71.4MB / 72.6MB",
+          "PIDs": "8"
+        },
+        {
+          "BlockIO": "0B / 942kB",
+          "CPUPerc": "81.31%",
+          "Container": "bb8b85a23cfd",
+          "ID": "bb8b85a23cfd",
+          "MemPerc": "28.69%",
+          "MemUsage": "330.5MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-1-app-1",
+          "NetIO": "13.3MB / 75.5MB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "0B / 93.8MB",
+          "CPUPerc": "6.05%",
+          "Container": "2b03fc2ab982",
+          "ID": "2b03fc2ab982",
+          "MemPerc": "14.18%",
+          "MemUsage": "72.59MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-1-db-1",
+          "NetIO": "8.18MB / 10.2MB",
+          "PIDs": "18"
+        }
+      ],
+      "sql": {
+        "active": 2,
+        "idleTransaction": 0,
+        "waits": [
+          {
+            "type": "Client",
+            "event": "ClientRead",
+            "count": 1
+          }
+        ],
+        "outboxLag": 0.0
+      }
+    }
+  ],
+  "transport": {
+    "origin": "https://localhost:18443",
+    "tlsCertificateValidation": true,
+    "trust": "explicit test CA, client only"
+  },
+  "coverage": [
+    {
+      "role": "student",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 201,
+      "count": 447
+    },
+    {
+      "role": "student",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 503,
+      "count": 103
+    },
+    {
+      "role": "student",
+      "method": "POST",
+      "path": "/api/v1/orders/{id}/cancel",
+      "status": 200,
+      "count": 50
+    }
+  ],
+  "infrastructureBefore": {
+    "success": true,
+    "checks": {
+      "samplesPresent": true,
+      "allSamplesReadable": true,
+      "exactThreeServices": true,
+      "generatorOnSeparateCpuSet": true,
+      "configuredBudgetIsExactlyTwoGiB": true,
+      "effectiveCgroupLimitsApplied": true,
+      "sharedTwoCpuSet": true,
+      "noAdditionalSwap": true,
+      "noOomOrRestart": true,
+      "allServicesRunning": true,
+      "containerIdentityStable": true,
+      "selectedWorkerRuntimeSettings": true,
+      "tlsRuntimeSettings": true,
+      "allServicesHealthy": true
+    },
+    "expectedApiWorkers": 1,
+    "services": {
+      "app": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "db": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "tls": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      }
+    },
+    "errors": []
+  },
+  "infrastructureAfter": {
+    "success": true,
+    "checks": {
+      "samplesPresent": true,
+      "allSamplesReadable": true,
+      "exactThreeServices": true,
+      "generatorOnSeparateCpuSet": true,
+      "configuredBudgetIsExactlyTwoGiB": true,
+      "effectiveCgroupLimitsApplied": true,
+      "sharedTwoCpuSet": true,
+      "noAdditionalSwap": true,
+      "noOomOrRestart": true,
+      "allServicesRunning": true,
+      "containerIdentityStable": true,
+      "selectedWorkerRuntimeSettings": true,
+      "tlsRuntimeSettings": true,
+      "allServicesHealthy": true
+    },
+    "expectedApiWorkers": 1,
+    "services": {
+      "app": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "db": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "tls": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      }
+    },
+    "errors": []
+  },
+  "executionState": "executed",
+  "measurementValid": true
+}

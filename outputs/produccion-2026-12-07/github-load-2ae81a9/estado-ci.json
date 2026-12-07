@@ -1,0 +1,46 @@
+{
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "runId": 47914014773,
+  "checkedAt": "2026-12-07T21:58:22.296987+00:00",
+  "jobs": [
+    {
+      "id": 146958856385,
+      "name": "complete-app (1)",
+      "status": "completed",
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run every pessimistic scenario sequentially without suppressing failures",
+        "Require all reports and preserve failed scenarios as failures"
+      ],
+      "loadStartObservedAt": "2026-12-07T21:15:32.450Z",
+      "artifactId": 16106998474,
+      "analysis": "workers-1/analysis.json",
+      "loadEndObservedAt": "2026-12-07T21:53:42.675Z",
+      "completionObservedAt": "2026-12-07T21:54:24.531Z",
+      "measurementClassification": "valid_failed_capacity_profile",
+      "allNineScenariosExecuted": true,
+      "allNineMeasurementsValid": true
+    },
+    {
+      "id": 146958856929,
+      "name": "complete-app (2)",
+      "status": "completed",
+      "conclusion": "failure",
+      "failedSteps": [
+        "Run every pessimistic scenario sequentially without suppressing failures",
+        "Require all reports and preserve failed scenarios as failures"
+      ],
+      "artifactId": 16104823305,
+      "analysis": "workers-2/analysis.json",
+      "measurementClassification": "valid_failed_capacity_profile",
+      "allNineScenariosExecuted": true,
+      "allNineMeasurementsValid": true
+    }
+  ],
+  "limits": [
+    "Both completed jobs failed capacity criteria; neither accredits 1000 simultaneous students.",
+    "Both profiles preserved the configured CPU/RAM limits without OOM or restart.",
+    "Hardware differs between profiles and baseline; comparisons are observations, not causal attribution.",
+    "Artifacts remain separated by worker profile; workers-2 analysis is an unchanged earlier snapshot."
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "scope": "Exact archived evidence bytes, not an application test",
+  "checkedFiles": 66,
+  "passed": true,
+  "lineEndingCorrection": "Local .gitattributes disables newline conversion for these evidence folders. Three Windows JSON records previously normalized in Git are now stored with their original bytes; original artifact/manifests were not rewritten.",
+  "checks": [
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/antes-kitchen-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/antes-kitchen-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/antes-student-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/antes-student-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/cierre-proceso.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/cocina-actualizada-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/cocina-actualizada-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-rafaga-kitchen-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-rafaga-kitchen-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-rafaga-student-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-rafaga-student-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-ui-kitchen-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-ui-kitchen-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-ui-student-movil.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/despues-ui-student-pc.png",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/limpieza.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/preservacion.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/catalogo-real/resultado.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/browsers-after.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/browsers-before.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/burst.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/ci-validation.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/cleanup.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/finite.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/frontend-after.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/frontend-before.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/idempotency.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/logins.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/mixed.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/reads.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/realtime.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/resources-after.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/resources-before.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/resources-samples.jsonl",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/resources-validation.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/services.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/smoke.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/summary.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-1/writes.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/browsers-after.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/browsers-before.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/burst.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/ci-validation.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/cleanup.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/finite.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/frontend-after.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/frontend-before.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/idempotency.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/logins.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/mixed.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/reads.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/realtime.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/resources-after.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/resources-before.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/resources-samples.jsonl",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/resources-validation.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/services.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/smoke.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/summary.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-load-2ae81a9/workers-2/writes.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-7eb8aab/student-version.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-7eb8aab/backend.xml",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-7eb8aab/dependency-audit.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-7eb8aab/browsers.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-7eb8aab/smoke.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    },
+    {
+      "path": "outputs/produccion-2026-12-07/github-7eb8aab/smoke-after-restart.json",
+      "worktreeMatchesManifest": true,
+      "gitBlobMatchesManifest": true
+    }
+  ]
+}

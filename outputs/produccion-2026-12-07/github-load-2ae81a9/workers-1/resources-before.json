@@ -1,0 +1,199 @@
+{
+  "validation": {
+    "success": true,
+    "checks": {
+      "samplesPresent": true,
+      "allSamplesReadable": true,
+      "exactThreeServices": true,
+      "generatorOnSeparateCpuSet": true,
+      "configuredBudgetIsExactlyTwoGiB": true,
+      "effectiveCgroupLimitsApplied": true,
+      "sharedTwoCpuSet": true,
+      "noAdditionalSwap": true,
+      "noOomOrRestart": true,
+      "allServicesRunning": true,
+      "containerIdentityStable": true,
+      "selectedWorkerRuntimeSettings": true,
+      "tlsRuntimeSettings": true
+    },
+    "samples": 1,
+    "expectedApiWorkers": 1,
+    "sampledCombinedPeakBytes": 318623744,
+    "cgroupPeakBytesByService": {
+      "app": 233250816,
+      "db": 90832896,
+      "tls": 28045312
+    },
+    "configuredBudgetBytesByService": {
+      "app": 1207959552,
+      "db": 536870912,
+      "tls": 402653184
+    },
+    "configuredTotalBytes": 2147483648,
+    "host": {
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+      "logicalProcessors": 4,
+      "model": "AMD EPYC 9V74 80-Core Processor",
+      "totalRamKiB": 16366628,
+      "totalSwapKiB": 3145724
+    },
+    "limits": [
+      "The 2 GiB budget covers app, PostgreSQL and TLS containers together; it excludes the host OS, Docker daemon, build and generator.",
+      "All service processes share logical CPUs 0-1. The generator is restricted to CPUs 2-3.",
+      "This is not proof that a complete 2 GiB virtual machine has enough RAM for its operating system and services."
+    ]
+  },
+  "samples": [
+    {
+      "utc": "2026-12-07T21:13:39.124629+00:00",
+      "monotonicSeconds": 2031.192526298,
+      "generatorAffinity": [
+        2,
+        3
+      ],
+      "services": {
+        "app": {
+          "id": "bb8b85a23cfd0e9e7a98fdbf5b124f8755754c2873ca6952009e0f770d10de3a",
+          "imageId": "sha256:ada2ca537c8ced26e16c4683fd6737689f0723a0996525e33b052fa6a36643da",
+          "pid": 8242,
+          "state": "running",
+          "health": "healthy",
+          "oomKilled": false,
+          "restarts": 0,
+          "configuredMemoryBytes": 1207959552,
+          "configuredMemorySwapBytes": 1207959552,
+          "configuredCpuSet": "0-1",
+          "configuredCpuQuota": 0,
+          "configuredCpuPeriod": 0,
+          "runtimeSettings": {
+            "SNACKUP_MAX_OVERFLOW": "5",
+            "SNACKUP_WRITE_CONCURRENCY": "1",
+            "SNACKUP_PASSWORD_CONCURRENCY": "2",
+            "SNACKUP_WORKERS": "1",
+            "SNACKUP_POOL_SIZE": "10"
+          },
+          "cgroup": {
+            "memoryMax": "1207959552",
+            "memorySwapMax": "0",
+            "memoryCurrentBytes": 218181632,
+            "memoryPeakBytes": 233250816,
+            "memoryEvents": {
+              "low": 0,
+              "high": 0,
+              "max": 0,
+              "oom": 0,
+              "oom_kill": 0,
+              "oom_group_kill": 0,
+              "sock_throttled": 0
+            },
+            "cpuSetEffective": "0-1",
+            "cpuMax": "max 100000",
+            "cpuStat": {
+              "usage_usec": 6209765,
+              "user_usec": 5672391,
+              "system_usec": 537373,
+              "nice_usec": 0,
+              "core_sched.force_idle_usec": 0,
+              "nr_periods": 0,
+              "nr_throttled": 0,
+              "throttled_usec": 0,
+              "nr_bursts": 0,
+              "burst_usec": 0
+            }
+          }
+        },
+        "db": {
+          "id": "2b03fc2ab982515efc01ccdad7e5159a174f15ee7201867e19d67ebdb7450b2f",
+          "imageId": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+          "pid": 8074,
+          "state": "running",
+          "health": "healthy",
+          "oomKilled": false,
+          "restarts": 0,
+          "configuredMemoryBytes": 536870912,
+          "configuredMemorySwapBytes": 536870912,
+          "configuredCpuSet": "0-1",
+          "configuredCpuQuota": 0,
+          "configuredCpuPeriod": 0,
+          "cgroup": {
+            "memoryMax": "536870912",
+            "memorySwapMax": "0",
+            "memoryCurrentBytes": 86441984,
+            "memoryPeakBytes": 90832896,
+            "memoryEvents": {
+              "low": 0,
+              "high": 0,
+              "max": 0,
+              "oom": 0,
+              "oom_kill": 0,
+              "oom_group_kill": 0,
+              "sock_throttled": 0
+            },
+            "cpuSetEffective": "0-1",
+            "cpuMax": "max 100000",
+            "cpuStat": {
+              "usage_usec": 1535613,
+              "user_usec": 630099,
+              "system_usec": 905513,
+              "nice_usec": 0,
+              "core_sched.force_idle_usec": 0,
+              "nr_periods": 0,
+              "nr_throttled": 0,
+              "throttled_usec": 0,
+              "nr_bursts": 0,
+              "burst_usec": 0
+            }
+          }
+        },
+        "tls": {
+          "id": "69b885bcdfcc19b0d9566581efc051b74c5c8383aaf1039f91bfe538832a0840",
+          "imageId": "sha256:ada2ca537c8ced26e16c4683fd6737689f0723a0996525e33b052fa6a36643da",
+          "pid": 8412,
+          "state": "running",
+          "health": "healthy",
+          "oomKilled": false,
+          "restarts": 0,
+          "configuredMemoryBytes": 402653184,
+          "configuredMemorySwapBytes": 402653184,
+          "configuredCpuSet": "0-1",
+          "configuredCpuQuota": 0,
+          "configuredCpuPeriod": 0,
+          "runtimeSettings": {
+            "GOMAXPROCS": "2",
+            "GOMEMLIMIT": "256MiB"
+          },
+          "cgroup": {
+            "memoryMax": "402653184",
+            "memorySwapMax": "0",
+            "memoryCurrentBytes": 14000128,
+            "memoryPeakBytes": 28045312,
+            "memoryEvents": {
+              "low": 0,
+              "high": 0,
+              "max": 0,
+              "oom": 0,
+              "oom_kill": 0,
+              "oom_group_kill": 0,
+              "sock_throttled": 0
+            },
+            "cpuSetEffective": "0-1",
+            "cpuMax": "max 100000",
+            "cpuStat": {
+              "usage_usec": 300475,
+              "user_usec": 251884,
+              "system_usec": 48591,
+              "nice_usec": 0,
+              "core_sched.force_idle_usec": 0,
+              "nr_periods": 0,
+              "nr_throttled": 0,
+              "throttled_usec": 0,
+              "nr_bursts": 0,
+              "burst_usec": 0
+            }
+          }
+        }
+      },
+      "errors": []
+    }
+  ]
+}

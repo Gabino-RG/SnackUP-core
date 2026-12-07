@@ -1,0 +1,144 @@
+{
+  "commit": "7eb8aab696af5a8740c0953dcbcf1c9bcfd099a4",
+  "branch": "codex/integracion-local-completa",
+  "event": "push",
+  "checkedAt": "2026-12-07 21:49:09 UTC",
+  "conclusion": "all-triggered-functional-workflows-passed",
+  "rerunsRequested": false,
+  "runs": [
+    {
+      "id": 47925717510,
+      "name": "Frontend alumnos REST",
+      "url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47925717510",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "7eb8aab696af5a8740c0953dcbcf1c9bcfd099a4"
+    },
+    {
+      "id": 47925717492,
+      "name": "Contenedor unico SnackUP",
+      "url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47925717492",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "7eb8aab696af5a8740c0953dcbcf1c9bcfd099a4"
+    }
+  ],
+  "jobs": [
+    {
+      "name": "students",
+      "jobId": 147000408282,
+      "url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47925717510/job/147000408282",
+      "conclusion": "success",
+      "flutterVmPassed": 103,
+      "browserWebLocksPassed": 4,
+      "browserVersion": "Google Chrome 158.0.8127.88",
+      "staticAnalysisIssues": 0,
+      "releaseBuild": true,
+      "restBuildValidator": true,
+      "evidence": "students-log-extract.txt"
+    },
+    {
+      "name": "backend-postgres",
+      "jobId": 147000408868,
+      "url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47925717492/job/147000408868",
+      "conclusion": "success",
+      "passedTests": 629,
+      "skippedTests": 33,
+      "failedTests": 0,
+      "skipReason": "Windows-only tests.test_local_mailbox_control; no Linux cases skipped for missing Redis/PostgreSQL/Caddy",
+      "elapsedSeconds": 167.75,
+      "dependencyAudit": {
+        "exactPackageVersions": 209,
+        "findings": 0,
+        "scope": "Known OSV advisories for the locked PyPI/Pub versions only"
+      },
+      "evidence": [
+        "backend.xml",
+        "backend-log-extract.txt",
+        "dependency-audit.json"
+      ]
+    },
+    {
+      "name": "unified",
+      "jobId": 147000409653,
+      "url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47925717492/job/147000409653",
+      "conclusion": "success",
+      "portalsBuilt": 3,
+      "linuxSupervisorTests": 2,
+      "httpWebsocketChecksBefore": 42,
+      "httpWebsocketChecksAfterRestart": 42,
+      "browserPasses": 12,
+      "browserChecks": 12,
+      "browsers": [
+        "Chromium 151.0.7922.34",
+        "WebKit 26.5"
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "cleanup": "success",
+      "evidence": [
+        "browsers.json",
+        "smoke.json",
+        "smoke-after-restart.json",
+        "unified-log-extract.txt"
+      ]
+    }
+  ],
+  "coverageUnion": {
+    "linuxPassed": 629,
+    "windowsPreviouslyPassed": 33,
+    "overlap": 0,
+    "distinctBackendCases": 662,
+    "windowsEvidence": "../mailbox-ownership-after.xml",
+    "windowsTestsAndImplementationUnchangedByThisCommit": true,
+    "windowsSuiteRerunForThisCommit": false,
+    "note": "Union of case identifiers, not sum of repeated executions. Two supervisor tests repeated in container already belong to Linux backend suite."
+  },
+  "notTriggered": [
+    {
+      "workflow": ".github/workflows/staff-frontend.yml",
+      "reason": "No changed path matches app/**, deploy/check_web_build.py or this workflow; not a new passing staff test run."
+    },
+    {
+      "workflow": ".github/workflows/pessimistic-load.yml",
+      "reason": "This frontend/evidence commit does not match its code/workflow path filters; no new capacity result. Separate 2ae81a9 A/B run not modified."
+    },
+    {
+      "workflow": ".github/workflows/realtime-load.yml",
+      "reason": "No changed path matches its realtime load filters; no new load result."
+    }
+  ],
+  "limitations": [
+    "All triggered jobs completed on first attempt; no automatic reruns were requested.",
+    "33 backend cases were omitted only because they require Windows; their unchanged implementation has separate local evidence.",
+    "12 browser checks exercise anonymous sign-in forms, not authenticated order flows or a physical mobile device.",
+    "Self-signed CI certificates do not certify institutional HTTPS.",
+    "Functional CI does not prove production acceptance or capacity for 1000 Flutter users.",
+    "OSV results exclude operating systems, SDKs, container packages and unknown vulnerabilities.",
+    "ZIP artifacts retained only in local temporary cache; published evidence is selected XML/JSON and filtered validation log lines."
+  ],
+  "evidence": [
+    "artifact-manifest.json",
+    "artifact-metadata.json",
+    "history.json",
+    "students-log-extract.txt",
+    "backend.xml",
+    "backend-log-extract.txt",
+    "dependency-audit.json",
+    "browsers.json",
+    "smoke.json",
+    "smoke-after-restart.json",
+    "unified-log-extract.txt",
+    "student-version.json"
+  ]
+}

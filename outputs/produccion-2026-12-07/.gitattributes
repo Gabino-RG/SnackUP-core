@@ -1,0 +1,3 @@
+# Conservar bytes y SHA256 de las evidencias, también con core.autocrlf en Windows.
+github-*/** -text
+catalogo-real/** -text

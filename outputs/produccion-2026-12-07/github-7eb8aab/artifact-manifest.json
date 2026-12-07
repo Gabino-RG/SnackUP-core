@@ -1,0 +1,83 @@
+[
+  {
+    "id": 16108630374,
+    "name": "SnackUP-Alumnos-REST",
+    "runId": 47925717510,
+    "headSha": "7eb8aab696af5a8740c0953dcbcf1c9bcfd099a4",
+    "digest": "sha256:6e0412282ec13593514c6e95e610d6cb166c21a4c429041a950a1398f7269f02",
+    "sizeInBytes": 9978511,
+    "createdAt": "2026-12-07T21:43:43Z",
+    "expiresAt": "2026-12-21T21:43:40Z",
+    "archiveSha256": "6e0412282ec13593514c6e95e610d6cb166c21a4c429041a950a1398f7269f02",
+    "archiveHashVerified": true,
+    "extracted": [
+      {
+        "sourceFile": "version.json",
+        "file": "student-version.json",
+        "size": 84,
+        "sha256": "4998ee7d7832829c3b20db7215462d87daa48de837ee8b42fbe0e0923bed6d16"
+      }
+    ],
+    "rawArchiveRetainedInPrivateTemporaryCache": true
+  },
+  {
+    "id": 16108330302,
+    "name": "backend-postgres-47925717492-1",
+    "runId": 47925717492,
+    "headSha": "7eb8aab696af5a8740c0953dcbcf1c9bcfd099a4",
+    "digest": "sha256:7db86aee8e495466823e5d0b67ed3e954a786058adcf241fa1d0a9641cebef26",
+    "sizeInBytes": 17020,
+    "createdAt": "2026-12-07T21:45:12Z",
+    "expiresAt": "2026-12-21T21:45:11Z",
+    "archiveSha256": "7db86aee8e495466823e5d0b67ed3e954a786058adcf241fa1d0a9641cebef26",
+    "archiveHashVerified": true,
+    "extracted": [
+      {
+        "sourceFile": "backend.xml",
+        "file": "backend.xml",
+        "size": 100974,
+        "sha256": "1e281a05fd85af9dc7cc476d8b4ac1d119c3ac3056785620e1687848e5bfd16c"
+      },
+      {
+        "sourceFile": "dependency-audit.json",
+        "file": "dependency-audit.json",
+        "size": 36168,
+        "sha256": "bd10aa1d5769c5846ca067c9a9e984e5e603b8ce10472c8b98485d71884b181c"
+      }
+    ],
+    "rawArchiveRetainedInPrivateTemporaryCache": true
+  },
+  {
+    "id": 16107636443,
+    "name": "unified-container-47925717492-1",
+    "runId": 47925717492,
+    "headSha": "7eb8aab696af5a8740c0953dcbcf1c9bcfd099a4",
+    "digest": "sha256:3f3c55ba441deda6f30084f5b0e3fa8346672a2a3ffac53643f84ae94c93b207",
+    "sizeInBytes": 642760,
+    "createdAt": "2026-12-07T21:45:28Z",
+    "expiresAt": "2027-03-07T21:41:25Z",
+    "archiveSha256": "3f3c55ba441deda6f30084f5b0e3fa8346672a2a3ffac53643f84ae94c93b207",
+    "archiveHashVerified": true,
+    "extracted": [
+      {
+        "sourceFile": "browsers.json",
+        "file": "browsers.json",
+        "size": 4741,
+        "sha256": "3cb3f7e8bfd1ede5e5f85422b59a4dbde8e039dd7a2237fac25c9442db27603c"
+      },
+      {
+        "sourceFile": "smoke.json",
+        "file": "smoke.json",
+        "size": 12742,
+        "sha256": "a66452cc885795bc890a54936cfdfa6f50e64cda24749024879cb913370a6ec2"
+      },
+      {
+        "sourceFile": "smoke-after-restart.json",
+        "file": "smoke-after-restart.json",
+        "size": 12742,
+        "sha256": "56368c0cf9c9b17c5d1965c5d241a6dd9e0b0aed798e199db5a6aa2eb7ffd08a"
+      }
+    ],
+    "rawArchiveRetainedInPrivateTemporaryCache": true
+  }
+]
