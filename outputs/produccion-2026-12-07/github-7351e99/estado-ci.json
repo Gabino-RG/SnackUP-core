@@ -1,0 +1,70 @@
+{
+  "commit": "7351e991b4af5f9490c1633956074045328ed475",
+  "branch": "codex/integracion-local-completa",
+  "event": "push",
+  "runId": 47916734896,
+  "runUrl": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47916734896",
+  "attempt": 1,
+  "checkedAt": "2026-12-07 21:07:00 UTC",
+  "conclusion": "required-functional-jobs-passed",
+  "jobs": [
+    {
+      "name": "backend-postgres",
+      "jobId": 146968566392,
+      "conclusion": "success",
+      "passedTests": 629,
+      "skippedTests": 33,
+      "skipReason": "Windows-only local mailbox control, including 20 added regressions; separate local Windows evidence covers 33 cases",
+      "elapsedSeconds": 167.52,
+      "dependencyAudit": {
+        "exactPackageVersions": 209,
+        "findings": 0,
+        "scope": "Known OSV advisories for locked PyPI/Pub dependencies; excludes SDK/OS/container packages and unknown vulnerabilities"
+      }
+    },
+    {
+      "name": "unified",
+      "jobId": 146968566732,
+      "conclusion": "success",
+      "portalsBuilt": 3,
+      "linuxSupervisorTests": 2,
+      "httpWebsocketChecksBefore": 42,
+      "httpWebsocketChecksAfterRestart": 42,
+      "browserChecks": 12,
+      "browserPasses": 12,
+      "browsers": [
+        "Chromium 151.0.7922.34",
+        "WebKit 26.5"
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "cleanup": "success"
+    }
+  ],
+  "limitations": [
+    "Windows-only mailbox regressions were not executed on Linux; use their independent Windows evidence.",
+    "This report covers only functional CI for this commit; the 2ae81a9 load A/B experiment is separate.",
+    "Anonymous browser checks do not authenticate, create orders or represent a physical phone.",
+    "CI browser HTTPS accepts an ephemeral self-signed certificate; it does not certify institutional TLS."
+  ],
+  "evidence": [
+    "artifact-manifest.json",
+    "backend.xml",
+    "dependency-audit.json",
+    "browsers.json",
+    "smoke.json",
+    "smoke-after-restart.json",
+    "backend-log-extract.txt",
+    "unified-log-extract.txt",
+    "history.json"
+  ]
+}
+

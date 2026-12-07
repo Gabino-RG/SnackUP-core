@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "checks": {
+    "samplesPresent": true,
+    "allSamplesReadable": true,
+    "exactThreeServices": true,
+    "generatorOnSeparateCpuSet": true,
+    "configuredBudgetIsExactlyTwoGiB": true,
+    "effectiveCgroupLimitsApplied": true,
+    "sharedTwoCpuSet": true,
+    "noAdditionalSwap": true,
+    "noOomOrRestart": true,
+    "allServicesRunning": true,
+    "containerIdentityStable": true,
+    "selectedWorkerRuntimeSettings": true,
+    "tlsRuntimeSettings": true
+  },
+  "samples": 452,
+  "expectedApiWorkers": 2,
+  "sampledCombinedPeakBytes": 1485905920,
+  "cgroupPeakBytesByService": {
+    "app": 1003196416,
+    "db": 261341184,
+    "tls": 269979648
+  },
+  "configuredBudgetBytesByService": {
+    "app": 1207959552,
+    "db": 536870912,
+    "tls": 402653184
+  },
+  "configuredTotalBytes": 2147483648,
+  "host": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "logicalProcessors": 4,
+    "model": "AMD EPYC 9V45 96-Core Processor",
+    "totalRamKiB": 16366632,
+    "totalSwapKiB": 3145724
+  },
+  "limits": [
+    "The 2 GiB budget covers app, PostgreSQL and TLS containers together; it excludes the host OS, Docker daemon, build and generator.",
+    "All service processes share logical CPUs 0-1. The generator is restricted to CPUs 2-3.",
+    "This is not proof that a complete 2 GiB virtual machine has enough RAM for its operating system and services."
+  ]
+}

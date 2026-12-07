@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:snackup/student/checkout.dart';
@@ -36,7 +38,11 @@ class _CartScreenState extends State<CartScreen> {
   StudentApi? _api;
   String? _ownerId;
   int _revision = -1;
+  int _catalogRevision = -1, _sessionGeneration = -1;
   Future<_CartData>? _future;
+  Future<_CartData>? _reading;
+  bool _readAgain = false;
+  Timer? _readRetry;
   String? _busyBusiness;
   String? _notice;
   Object? _operationError;
@@ -57,14 +63,71 @@ class _CartScreenState extends State<CartScreen> {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
     _ownerId ??= api.user?['id'] as String?;
-    if (!identical(api, _api) || _revision != api.revision) {
+    if (!identical(api, _api) || _sessionGeneration != api.sessionGeneration) {
+      _future = null;
+      _reading = null;
+      _readAgain = false;
+      _readRetry?.cancel();
+      _revision = _catalogRevision = -1;
+      _sessionGeneration = api.sessionGeneration;
+      _api = api;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (_revision != api.revision || _catalogRevision != api.catalogRevision) {
       _api = api;
       _revision = api.revision;
+      _catalogRevision = api.catalogRevision;
       _future = _load();
     }
   }
 
-  Future<_CartData> _load() async {
+  Future<_CartData> _load() {
+    if (_reading != null) {
+      _readAgain = true;
+      return _reading!;
+    }
+    _readAgain = false;
+    final api = _api!;
+    final session = api.sessionGeneration;
+    final operation = _fetch();
+    _reading = operation;
+    void settled() {
+      if (!identical(_reading, operation)) return;
+      _reading = null;
+      if (!mounted ||
+          !identical(api, _api) ||
+          session != api.sessionGeneration ||
+          !_readAgain) {
+        return;
+      }
+      _catalogRevision = -1;
+      _readRetry = Timer(Duration.zero, () {
+        if (!mounted ||
+            !_readAgain ||
+            ModalRoute.of(context)?.isCurrent == false) {
+          return;
+        }
+        _catalogRevision = api.catalogRevision;
+        setState(() {
+          _future = _load();
+        });
+      });
+    }
+
+    operation.then<void>(
+      (_) => settled(),
+      onError: (Object _, StackTrace __) => settled(),
+    );
+    return operation;
+  }
+
+  @override
+  void dispose() {
+    _readRetry?.cancel();
+    super.dispose();
+  }
+
+  Future<_CartData> _fetch() async {
     _requireOwner();
     final results = await Future.wait([
       _api!.getAll('/users/me/cart/items'),
@@ -807,6 +870,9 @@ class _CartScreenState extends State<CartScreen> {
         }
       },
       child: FutureBuilder<_CartData>(
+        key: ValueKey(
+          Object.hash(_api, _api?.sessionGeneration, _api?.user?['id']),
+        ),
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError && !snapshot.hasData) {

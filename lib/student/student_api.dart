@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -28,6 +29,12 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+class _CatalogRead {
+  _CatalogRead(this.requestedRevision);
+  int requestedRevision;
+  late Future<dynamic> future;
+}
+
 /// The canonical student API. Tokens remain in memory; browser refresh tokens
 /// are exclusively managed by the server's HttpOnly cookie.
 class StudentApi extends ChangeNotifier {
@@ -35,15 +42,20 @@ class StudentApi extends ChangeNotifier {
     http.Client? client,
     String? baseUrl,
     bool realtimeEnabled = true,
+    @visibleForTesting
+    io.Socket Function(String, Map<String, dynamic>)? socketFactory,
   }) : _client = client ?? platform.createClient(),
        _ownsClient = client == null,
        _baseUrl = _resolveBaseUrl(baseUrl),
-       _realtimeEnabled = realtimeEnabled;
+       _realtimeEnabled = realtimeEnabled,
+       _socketFactory =
+           socketFactory ?? ((url, options) => io.io(url, options));
 
   final http.Client _client;
   final bool _ownsClient;
   final String _baseUrl;
   final bool _realtimeEnabled;
+  final io.Socket Function(String, Map<String, dynamic>) _socketFactory;
   Map<String, dynamic>? _user;
   String? _accessToken;
   String? _refreshToken;
@@ -51,6 +63,12 @@ class StudentApi extends ChangeNotifier {
   bool _restoring = true;
   Object? _restoreError;
   int _revision = 0;
+  int _catalogRevision = 0, _businessRevision = 0;
+  int _catalogEpoch = 0, _businessEpoch = 0;
+  final _catalogReads = <String, _CatalogRead>{};
+  final _catalogJitter = Random();
+  Timer? _catalogTimer;
+  bool _pendingCatalog = false, _pendingBusinesses = false;
   int _generation = 0;
   bool _disposed = false;
   Future<void> _authTail = Future<void>.value();
@@ -72,6 +90,8 @@ class StudentApi extends ChangeNotifier {
   Object? get restoreError => _restoreError;
   bool get signedIn => _user != null && _accessToken != null;
   int get revision => _revision;
+  int get catalogRevision => _catalogRevision;
+  int get businessRevision => _businessRevision;
   int get sessionGeneration => _generation;
   String get baseUrl => _baseUrl;
 
@@ -165,8 +185,57 @@ class StudentApi extends ChangeNotifier {
 
   void invalidate() {
     if (_disposed) return;
+    _cancelCatalogRefresh();
+    _revision++;
+    _catalogRevision++;
+    _businessRevision++;
+    _catalogEpoch++;
+    _businessEpoch++;
+    _notify();
+  }
+
+  /// Explicit refresh bypasses the event window without invalidating orders or chat.
+  void refreshCatalog() {
+    if (_disposed) return;
+    _cancelCatalogRefresh();
+    _catalogRevision++;
+    _businessRevision++;
+    _catalogEpoch++;
+    _businessEpoch++;
+    _notify();
+  }
+
+  void _invalidateUrgent() {
+    if (_disposed) return;
     _revision++;
     _notify();
+  }
+
+  void _cancelCatalogRefresh() {
+    _catalogTimer?.cancel();
+    _catalogTimer = null;
+    _pendingCatalog = _pendingBusinesses = false;
+  }
+
+  void _queueCatalogRefresh({bool businesses = false}) {
+    if (_disposed || !signedIn) return;
+    _pendingCatalog = true;
+    _pendingBusinesses = _pendingBusinesses || businesses;
+    if (_catalogTimer != null) return;
+    final generation = _generation;
+    // A fixed window, never restarted by later events. Per-client jitter stays
+    // inside the two-second bound and avoids synchronized catalog requests.
+    _catalogTimer = Timer(
+      Duration(milliseconds: 1750 + _catalogJitter.nextInt(251)),
+      () {
+        _catalogTimer = null;
+        if (_disposed || generation != _generation || !signedIn) return;
+        if (_pendingCatalog) _catalogRevision++;
+        if (_pendingBusinesses) _businessRevision++;
+        _pendingCatalog = _pendingBusinesses = false;
+        _notify();
+      },
+    );
   }
 
   Future<T> _authOperation<T>(Future<T> Function() action) {
@@ -416,6 +485,8 @@ class StudentApi extends ChangeNotifier {
 
   void _clearSession() {
     _expiryTimer?.cancel();
+    _cancelCatalogRefresh();
+    _catalogReads.clear();
     _accessToken = null;
     _refreshToken = null;
     _accessExpires = null;
@@ -428,6 +499,77 @@ class StudentApi extends ChangeNotifier {
   }
 
   Future<dynamic> request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? query,
+    Map<String, String>? headers,
+    bool authenticated = true,
+  }) async {
+    final verb = method.toUpperCase();
+    final route = Uri.tryParse(path)?.path ?? '';
+    final business = RegExp(r'^/businesses(?:/[^/]+)?$').hasMatch(route);
+    final catalog =
+        business ||
+        RegExp(r'^/businesses/[^/]+/products$').hasMatch(route) ||
+        RegExp(r'^/products/[^/]+(?:/reviews)?$').hasMatch(route);
+    if (verb != 'GET' ||
+        !catalog ||
+        !authenticated ||
+        body != null ||
+        headers != null) {
+      return _request(
+        method,
+        path,
+        body: body,
+        query: query,
+        headers: headers,
+        authenticated: authenticated,
+      );
+    }
+    final uri = _uri(path, query);
+    final canonical = uri.replace(
+      queryParameters: SplayTreeMap<String, String>.from(uri.queryParameters),
+    );
+    final generation = _generation;
+    final key = '$generation|$canonical';
+    final epoch = business ? _businessEpoch : _catalogEpoch;
+    final existing = _catalogReads[key];
+    if (existing != null) {
+      // A newer revision joins the same flight but requests one fresh snapshot
+      // after it. Requests never run concurrently for this session and URL.
+      existing.requestedRevision = epoch;
+      return existing.future;
+    }
+    final read = _CatalogRead(epoch);
+    _catalogReads[key] = read;
+    final parameters = query == null ? null : Map<String, String>.of(query);
+    read.future = () async {
+      var dispatchedRevision = read.requestedRevision;
+      try {
+        var result = await _request(method, path, query: parameters);
+        _checkGeneration(generation);
+        if (read.requestedRevision != dispatchedRevision) {
+          dispatchedRevision = read.requestedRevision;
+          result = await _request(method, path, query: parameters);
+          _checkGeneration(generation);
+        }
+        return result;
+      } finally {
+        if (identical(_catalogReads[key], read)) _catalogReads.remove(key);
+        if (!_disposed &&
+            generation == _generation &&
+            read.requestedRevision != dispatchedRevision) {
+          // Continuous updates cannot keep one Future pending forever. After
+          // at most one follow-up, schedule a bounded later reconciliation.
+          _queueCatalogRefresh(businesses: business);
+        }
+      }
+    }();
+    return read.future;
+  }
+
+  Future<dynamic> _request(
     String method,
     String path, {
     Map<String, dynamic>? body,
@@ -731,7 +873,7 @@ class StudentApi extends ChangeNotifier {
       return;
     }
     final base = _uri('/users/me', null);
-    final socket = io.io(
+    final socket = _socketFactory(
       base.origin,
       io.OptionBuilder()
           .setTransports(['websocket'])
@@ -791,7 +933,15 @@ class StudentApi extends ChangeNotifier {
         while (_seenEvents.length > 1000) {
           _seenEvents.remove(_seenEvents.first);
         }
-        invalidate();
+        if (event == 'product.updated' || event == 'business.updated') {
+          _catalogEpoch++;
+          if (event == 'business.updated') _businessEpoch++;
+          _queueCatalogRefresh(businesses: event == 'business.updated');
+        } else if (event == 'resync.required') {
+          invalidate();
+        } else {
+          _invalidateUrgent();
+        }
       });
     }
     socket.connect();

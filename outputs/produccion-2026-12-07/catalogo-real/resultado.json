@@ -1,0 +1,281 @@
+{
+  "scope": "Real Edge UI/HTTP/Socket.IO on isolated PostgreSQL clone only",
+  "productionAcceptance": false,
+  "batch": "1ec527bd035c4071bcdfbdb007f0de23",
+  "source": "73e086c3adc8f16f152b707092a34f3afb72b7a31fdb1c3c1656ff6744fc11bf",
+  "steps": [
+    {
+      "case": "UI kitchen price edit -> genuine Socket.IO -> student featured card",
+      "entry": "UI only",
+      "httpStatus": 200,
+      "expectedPrice": 36.75,
+      "persistedPrice": 36.75,
+      "persistedVersion": 19,
+      "studentObserved": true,
+      "uiElapsedMs": 2436,
+      "studentProductEvents": 1,
+      "studentFeaturedGets": 1,
+      "studentBusinessGets": 0,
+      "network": [
+        {
+          "role": "student",
+          "kind": "featured",
+          "status": 200,
+          "elapsedMs": 2055
+        }
+      ],
+      "events": [
+        {
+          "role": "student",
+          "type": "product.updated",
+          "elapsedMs": 85
+        }
+      ]
+    },
+    {
+      "case": "Five authorized real API edits coalesced on student mobile UI",
+      "entry": "API writes, real mobile-size browser observation",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "physicalDevice": false
+      },
+      "writes": [
+        {
+          "ordinal": 1,
+          "price": 37.01,
+          "version": 20,
+          "elapsedMs": 17
+        },
+        {
+          "ordinal": 2,
+          "price": 37.02,
+          "version": 21,
+          "elapsedMs": 15
+        },
+        {
+          "ordinal": 3,
+          "price": 37.03,
+          "version": 22,
+          "elapsedMs": 13
+        },
+        {
+          "ordinal": 4,
+          "price": 37.04,
+          "version": 23,
+          "elapsedMs": 12
+        },
+        {
+          "ordinal": 5,
+          "price": 37.05,
+          "version": 24,
+          "elapsedMs": 14
+        }
+      ],
+      "writeDurationMs": 71,
+      "uiElapsedMs": 2425,
+      "expectedPrice": 37.05,
+      "persistedPrice": 37.05,
+      "persistedVersion": 24,
+      "studentObserved": true,
+      "studentProductEvents": 5,
+      "studentFeaturedGets": 1,
+      "studentBusinessGets": 0,
+      "network": [
+        {
+          "role": "student",
+          "kind": "featured",
+          "status": 200,
+          "elapsedMs": 2024
+        }
+      ],
+      "events": [
+        {
+          "role": "student",
+          "type": "product.updated",
+          "elapsedMs": 37
+        },
+        {
+          "role": "student",
+          "type": "product.updated",
+          "elapsedMs": 41
+        },
+        {
+          "role": "student",
+          "type": "product.updated",
+          "elapsedMs": 305
+        },
+        {
+          "role": "student",
+          "type": "product.updated",
+          "elapsedMs": 307
+        },
+        {
+          "role": "student",
+          "type": "product.updated",
+          "elapsedMs": 310
+        }
+      ]
+    },
+    {
+      "case": "Kitchen manual refresh after external API edits",
+      "entry": "UI refresh",
+      "automaticExternalRefresh": false,
+      "observedBeforeManualRefresh": 36.75,
+      "expectedPrice": 37.05,
+      "observedAfterManualRefresh": 37.05,
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "antes-student-pc.png",
+      "role": "student",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "antes-kitchen-pc.png",
+      "role": "kitchen",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "antes-student-movil.png",
+      "role": "student",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "antes-kitchen-movil.png",
+      "role": "kitchen",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-ui-student-pc.png",
+      "role": "student",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-ui-kitchen-pc.png",
+      "role": "kitchen",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-ui-student-movil.png",
+      "role": "student",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-ui-kitchen-movil.png",
+      "role": "kitchen",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-rafaga-student-pc.png",
+      "role": "student",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-rafaga-kitchen-pc.png",
+      "role": "kitchen",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-rafaga-student-movil.png",
+      "role": "student",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "despues-rafaga-kitchen-movil.png",
+      "role": "kitchen",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "horizontalDocumentOverflow": false
+    },
+    {
+      "file": "cocina-actualizada-movil.png",
+      "role": "kitchen",
+      "viewport": "movil",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "cocina-actualizada-pc.png",
+      "role": "kitchen",
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "errors": [],
+  "product": {
+    "name": "Torta de pollo",
+    "initialPrice": 35.5,
+    "initialVersion": 18,
+    "finalPrice": 37.05,
+    "finalVersion": 24,
+    "stockUnchanged": true,
+    "nameUnchanged": true,
+    "expectedVersionIncrements": 6,
+    "observedVersionIncrements": 6
+  },
+  "browser": "158.0.4370.61",
+  "harnessIncidents": [
+    "First kitchen password fill preceded form update; keyboard entry then authenticated successfully.",
+    "Two navigation selectors failed because Flutter merges tab labels; locator corrected without app changes.",
+    "Node DNS does not resolve cocina.localhost; API-only requests use 127.0.0.1:18180 with explicit QA Host/Origin. Browser keeps real portal origins."
+  ],
+  "limitations": [
+    "Mobile evidence uses responsive Edge viewports, not a physical phone.",
+    "This covers catalog propagation and targeted reads, not overall production acceptance or capacity.",
+    "Kitchen catalog does not automatically refresh after external API edits; its visible Refresh catalog button obtains the persisted changes.",
+    "No SMTP, Push or institutional production services are contacted."
+  ],
+  "sourcePreserved": {
+    "healthReady": true,
+    "healthIntegrationReady": true,
+    "databaseFingerprintUnchanged": true,
+    "tables": 30,
+    "rows": 586,
+    "configurationUnchanged": true
+  },
+  "status": "passed-with-documented-limitation",
+  "noMocks": true,
+  "sessionCredentialsPersistedInEvidence": false,
+  "serverLeftRunningForReview": {
+    "port": 18180,
+    "productionRuntimeModified": false
+  }
+}

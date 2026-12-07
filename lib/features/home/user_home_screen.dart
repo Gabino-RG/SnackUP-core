@@ -18,7 +18,8 @@ class UserHomeScreen extends StatefulWidget {
 
 class _UserHomeScreenState extends State<UserHomeScreen> {
   StudentApi? _api;
-  int _revision = -1;
+  int _catalogRevision = -1, _businessRevision = -1;
+  int _sessionGeneration = -1;
   Future<List<Map<String, dynamic>>>? _featured;
   Future<List<Map<String, dynamic>>>? _businesses;
 
@@ -26,10 +27,22 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
-    if (_api != api || _revision != api.revision) {
+    final changedSession =
+        _api != api || _sessionGeneration != api.sessionGeneration;
+    if (changedSession) {
       _api = api;
-      _revision = api.revision;
-      _load();
+      _sessionGeneration = api.sessionGeneration;
+      _catalogRevision = _businessRevision = -1;
+      _featured = _businesses = null;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (_catalogRevision != api.catalogRevision) {
+      _catalogRevision = api.catalogRevision;
+      _featured = api.getAll('/products/featured');
+    }
+    if (_businessRevision != api.businessRevision) {
+      _businessRevision = api.businessRevision;
+      _businesses = api.getAll('/businesses');
     }
   }
 
@@ -39,6 +52,9 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   }
 
   Future<void> _reload() async {
+    _api!.refreshCatalog();
+    _catalogRevision = _api!.catalogRevision;
+    _businessRevision = _api!.businessRevision;
     setState(_load);
     await Future.wait([
       _featured!,
@@ -168,10 +184,19 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       ),
                       const SizedBox(height: 14),
                       FutureBuilder<List<Map<String, dynamic>>>(
+                        key: ValueKey(
+                          Object.hash(
+                            'featured',
+                            _api,
+                            _api?.sessionGeneration,
+                            _api?.user?['id'],
+                          ),
+                        ),
                         future: _featured,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState !=
-                              ConnectionState.done) {
+                          if (!snapshot.hasData &&
+                              snapshot.connectionState !=
+                                  ConnectionState.done) {
                             return const SizedBox(
                               height: 200,
                               child: Center(child: CircularProgressIndicator()),
@@ -220,10 +245,19 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       ),
                       const SizedBox(height: 14),
                       FutureBuilder<List<Map<String, dynamic>>>(
+                        key: ValueKey(
+                          Object.hash(
+                            'businesses',
+                            _api,
+                            _api?.sessionGeneration,
+                            _api?.user?['id'],
+                          ),
+                        ),
                         future: _businesses,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState !=
-                              ConnectionState.done) {
+                          if (!snapshot.hasData &&
+                              snapshot.connectionState !=
+                                  ConnectionState.done) {
                             return const SizedBox(
                               height: 150,
                               child: Center(child: CircularProgressIndicator()),

@@ -1,0 +1,24 @@
+{
+  "scope": "Read-only ownership and preservation check after real catalog QA",
+  "sourceUnchanged": true,
+  "sourceFingerprintBefore": "51864f36c26e46737f2220421af78e347eeb03dc031e8d64c65a8d6c6bcd769a",
+  "sourceFingerprintAfter": "51864f36c26e46737f2220421af78e347eeb03dc031e8d64c65a8d6c6bcd769a",
+  "sourceTables": 30,
+  "sourceRows": 586,
+  "cloneFingerprintBeforeBrowser": "0c2f8d20fb2ca2ea0474e2ffb8707d1608eb3adf9beecc26895a20274c423b67",
+  "cloneFingerprintAfterBrowser": "ef26f7fda7c1c68a5ee65b5e69a2a4cf27469ee9327457c49e3dd5f944161f91",
+  "cloneTables": 30,
+  "cloneRows": 599,
+  "sourceConfigUnchanged": true,
+  "principalHealth": {
+    "/health/ready": true,
+    "/health/integration": true
+  },
+  "cloneChangesExpected": [
+    "UI and API authentication sessions",
+    "One product price edited once by UI and five times by API",
+    "Associated transactional audit and realtime rows"
+  ],
+  "qaPort": 18180,
+  "serverLeftRunning": true
+}

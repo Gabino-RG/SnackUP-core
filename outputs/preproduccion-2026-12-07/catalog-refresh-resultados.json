@@ -1,0 +1,59 @@
+{
+  "status": "passed-unit-widget-analysis",
+  "date": "2026-12-07",
+  "base_commit": "7351e991b4af5f9490c1633956074045328ed475",
+  "scope": "Uncommitted student catalog refresh candidate; not a load result or network integration proof",
+  "validation": {
+    "flutter_vm": {
+      "passed": 103,
+      "failed": 0,
+      "new_catalog_tests": 14,
+      "new_product_detail_tests": 10,
+      "previous_tests": 79,
+      "command": "flutter test --no-pub --reporter expanded",
+      "evidence": "catalog-refresh-full-suite.log"
+    },
+    "flutter_analyze_rest": {
+      "issues": 0,
+      "command": "flutter analyze --no-pub lib/student lib/features/home/user_home_screen.dart lib/features/user test",
+      "evidence": "catalog-refresh-analyze-rest.log"
+    },
+    "browser_web_locks": {
+      "status": "not_run_in_this_vm_suite",
+      "cases": 4,
+      "note": "Separate browser-only CI step"
+    }
+  },
+  "demonstrated": [
+    "Five product events in one fixed <=2-second window cause one Home featured refresh and zero businesses refreshes.",
+    "Business events update both Home lists; manual refresh bypasses the catalog window.",
+    "Order/chat event handlers increment the urgent API revision immediately; resync invalidates all relevant snapshots immediately.",
+    "Overlapping catalog GETs share only within the same session and canonical query; settled responses are never cached.",
+    "An event during a pending catalog read requests one final snapshot; continuous events do not keep the Future pending indefinitely.",
+    "Error, account switch and disposal release flights or reject stale results; hidden Home reconciles after navigation returns.",
+    "Five catalog batches during slow Favorites/Cart snapshots create one active request and one follow-up, with no FIFO Future chain.",
+    "Same-session content remains visible during refresh; old-session content is detached.",
+    "Public product reviews refresh after product events without waiting for an order revision.",
+    "Product detail retains snapshots, coalesces read flights and clears notes/quantity across identities; mutation continuations are session-checked."
+  ],
+  "limitations": [
+    "MockClient intercepts HTTP and a socket fixture invokes the application registered Socket.IO callbacks; these 24 new regressions do not exercise a live network or PostgreSQL.",
+    "The existing student chat screen polls every 10 seconds; immediate API invalidation does not demonstrate instantaneous chat rendering.",
+    "The <=2-second bound is the catalog event notification scheduling window, excluding server response time, network delay and background browser timer throttling.",
+    "No claim of 1000 Flutter/mobile/browser sessions follows from unit tests or Python HTTP+Socket.IO load generators.",
+    "The wider analysis directory includes 9 pre-existing informational warnings in legacy business_home_screen.dart; the actual REST route scope above is clean.",
+    "Principal services, production configuration, original data and backup branch were not modified by these checks."
+  ],
+  "sha256": {
+    "lib/student/student_api.dart": "c6c0398cedb001947c893ae89a981fda930e2e09718b834bdeae9069cbfa4516",
+    "lib/features/home/user_home_screen.dart": "c18bdc1f80625050450835c2a0e6e3ac17ead31de852efa095dd501ca7aa038e",
+    "lib/features/user/menu_screen.dart": "4ef14dda38510454aeeb75d9178ed5e37607e68c6cb576a88f782973cebc07de",
+    "lib/features/user/search_screen.dart": "526bc2f544278af89f50c8d13d7281e0bbe9d9b0d1e9729a8a3da6007e4aa1e9",
+    "lib/features/user/cart_screen.dart": "33ff0a159ffe99a4c2844c5f869c157bc6cc390cfaddbd40a7e726aefe1cfd14",
+    "lib/features/user/profile_orders_screen.dart": "6b6d0e9beba57e9c3433d446470bad25800b5e8936819ffcfa86d5761d36acd8",
+    "lib/student/product_reviews.dart": "b4cf740cbbe8eab8a6113fa62c3515010200fe7de09f92f14e51e47ad4a45354",
+    "lib/features/user/product_detail_screen.dart": "a1c670d7358c2ec8d26012dbe2f1d58abd6920ad08e91d6aa3863005f4b42066",
+    "test/student_catalog_refresh_test.dart": "5691e9b486af13bb4b8dbd122a4fa9f4bcb74fde99128d789dec9c6f305ee44d",
+    "test/student_product_refresh_test.dart": "92f34179adbc75f531975fabb5b794ef2d3955224f9908db28b268f4cd3a6414"
+  }
+}

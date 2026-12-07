@@ -1,0 +1,628 @@
+{
+  "scenario": "burst",
+  "profile": "2cpu-2gib-total",
+  "quick": false,
+  "expectedApiWorkers": 2,
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "elapsedSeconds": 58.861749146999955,
+  "success": false,
+  "failures": {
+    "Burst first-attempt error rate >=1%": 1,
+    "Burst first-attempt p95 >=1500ms": 1,
+    "Burst capacity: unconfirmed intents after the single automatic retry": 1
+  },
+  "details": {
+    "preparation": {
+      "accounts": 1005,
+      "authenticationConcurrency": 8,
+      "excludedFromMeasuredScenarios": true
+    },
+    "arrivals": [
+      {
+        "rate": 5,
+        "seconds": 32.8,
+        "launched": 164,
+        "elapsed": 32.622503423000126
+      }
+    ],
+    "burst": {
+      "intents": 1000,
+      "firstAttempt": {
+        "attempts": 1000,
+        "status": {
+          "503": 655,
+          "201": 345
+        },
+        "successfulBodies": 345,
+        "successfulOrderIds": 345
+      },
+      "automaticRetry": {
+        "attempts": 655,
+        "status": {
+          "201": 491,
+          "503": 164
+        },
+        "successfulBodies": 491,
+        "successfulOrderIds": 491
+      },
+      "confirmedAfterAutomaticPolicy": 836,
+      "unconfirmedBeforeManualRecovery": 164,
+      "automaticRetryLimit": 1,
+      "retryAfterMaximumSeconds": 5,
+      "jitterMaximumSeconds": 1.499,
+      "manualRecoveryRounds": [
+        {
+          "round": 1,
+          "rate": 5,
+          "attempts": 164,
+          "remainingUnconfirmed": 0
+        }
+      ],
+      "unresolvedAfterManualRecovery": 0,
+      "manualRecoveryBudgetSeconds": 300,
+      "confirmedIncludingManual": 1000,
+      "uniqueConfirmedOrderIds": 1000,
+      "sqlOrdersBeforeCancellation": 1000
+    },
+    "cleanup": [
+      {
+        "intended": 1000,
+        "confirmed": 1000,
+        "maximumAttempts": 3,
+        "concurrency": 4
+      }
+    ],
+    "integrity": {
+      "negativeStock": 0,
+      "duplicateNumbers": 0,
+      "duplicateCodes": 0,
+      "duplicateKeys": 0,
+      "inventoryMismatch": 0,
+      "pendingOutbox": 0,
+      "deadlocks": 0,
+      "orders": 1000
+    },
+    "resources": {
+      "budgetMiB": 2048,
+      "sharedCpuCount": 2,
+      "workers": [
+        {
+          "pid": 14,
+          "peakRssMiB": 186.66015625,
+          "meanCpuPercent": 30.846042203914752
+        },
+        {
+          "pid": 15,
+          "peakRssMiB": 186.640625,
+          "meanCpuPercent": 30.794460193540313
+        }
+      ],
+      "peakContainersMiB": 849.6,
+      "expectedApiWorkers": 2,
+      "readingStages": [],
+      "workerBalanceCriterion": "observed only: this profile has no CPU balance SLO"
+    }
+  },
+  "metrics": {
+    "burst_first": {
+      "count": 1000,
+      "p50Ms": 6430.170340000132,
+      "p95Ms": 6596.211774000039,
+      "p99Ms": 6635.025698000163,
+      "status": {
+        "201": 345,
+        "503": 655
+      },
+      "errorCodes": {
+        "SERVICE_BUSY": 655
+      }
+    },
+    "burst_automatic_intent": {
+      "count": 1000,
+      "p50Ms": 9854.577180999968,
+      "p95Ms": 13910.875353999927,
+      "p99Ms": 14017.536092,
+      "status": {},
+      "errorCodes": {}
+    },
+    "burst_automatic_retry": {
+      "count": 655,
+      "p50Ms": 3713.983001000088,
+      "p95Ms": 5041.171003000045,
+      "p99Ms": 5053.358003000085,
+      "status": {
+        "201": 491,
+        "503": 164
+      },
+      "errorCodes": {
+        "SERVICE_BUSY": 164
+      }
+    },
+    "burst_manual_recovery": {
+      "count": 164,
+      "p50Ms": 16.04597699997612,
+      "p95Ms": 23.761991000128546,
+      "p99Ms": 123.46704300011879,
+      "status": {
+        "201": 164
+      },
+      "errorCodes": {}
+    },
+    "burst_cleanup": {
+      "count": 1000,
+      "p50Ms": 37.28921800006901,
+      "p95Ms": 78.48438599990004,
+      "p99Ms": 124.29237399987869,
+      "status": {
+        "200": 1000
+      },
+      "errorCodes": {}
+    }
+  },
+  "resources": [
+    {
+      "elapsed": 2.740316691000089,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "59.17%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "26.24%",
+          "MemUsage": "100.8MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "183MB / 194MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 3.73MB",
+          "CPUPerc": "146.05%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "49.18%",
+          "MemUsage": "566.5MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "470MB / 290MB",
+          "PIDs": "39"
+        },
+        {
+          "BlockIO": "81.9kB / 196MB",
+          "CPUPerc": "42.18%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "24.71%",
+          "MemUsage": "126.5MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "167MB / 413MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 4,
+        "waits": [],
+        "outboxLag": 0.602776
+      }
+    },
+    {
+      "elapsed": 10.336664679000023,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "31.33%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "33.64%",
+          "MemUsage": "129.2MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "185MB / 196MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 3.86MB",
+          "CPUPerc": "134.86%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "50.77%",
+          "MemUsage": "584.9MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "480MB / 295MB",
+          "PIDs": "41"
+        },
+        {
+          "BlockIO": "81.9kB / 220MB",
+          "CPUPerc": "29.90%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "25.73%",
+          "MemUsage": "131.7MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "171MB / 421MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 3,
+        "waits": [],
+        "outboxLag": 0.448804
+      }
+    },
+    {
+      "elapsed": 17.907175115999962,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.29%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "34.35%",
+          "MemUsage": "131.9MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "185MB / 197MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 4.01MB",
+          "CPUPerc": "11.13%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "50.36%",
+          "MemUsage": "580.1MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "488MB / 299MB",
+          "PIDs": "40"
+        },
+        {
+          "BlockIO": "81.9kB / 229MB",
+          "CPUPerc": "5.25%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "25.92%",
+          "MemUsage": "132.7MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "174MB / 429MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 0,
+        "waits": [],
+        "outboxLag": 0.083844
+      }
+    },
+    {
+      "elapsed": 25.481556146999992,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.67%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "34.03%",
+          "MemUsage": "130.7MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "185MB / 197MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 4.06MB",
+          "CPUPerc": "11.63%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "50.37%",
+          "MemUsage": "580.3MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "488MB / 299MB",
+          "PIDs": "39"
+        },
+        {
+          "BlockIO": "81.9kB / 232MB",
+          "CPUPerc": "2.88%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "25.86%",
+          "MemUsage": "132.4MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "175MB / 430MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 0,
+        "waits": [],
+        "outboxLag": 0.0
+      }
+    },
+    {
+      "elapsed": 33.051136613999915,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "20.19%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "33.62%",
+          "MemUsage": "129.1MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "185MB / 197MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 4.1MB",
+          "CPUPerc": "13.39%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "50.37%",
+          "MemUsage": "580.3MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "489MB / 300MB",
+          "PIDs": "39"
+        },
+        {
+          "BlockIO": "81.9kB / 234MB",
+          "CPUPerc": "5.35%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "25.65%",
+          "MemUsage": "131.3MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "175MB / 431MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 0,
+        "waits": [],
+        "outboxLag": 0.025063
+      }
+    },
+    {
+      "elapsed": 40.635536398999875,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.29%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "33.58%",
+          "MemUsage": "129MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "185MB / 198MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 4.15MB",
+          "CPUPerc": "13.33%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "50.34%",
+          "MemUsage": "579.9MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "490MB / 300MB",
+          "PIDs": "39"
+        },
+        {
+          "BlockIO": "81.9kB / 243MB",
+          "CPUPerc": "3.36%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "25.57%",
+          "MemUsage": "130.9MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "176MB / 431MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 0,
+        "waits": [],
+        "outboxLag": 0.01039
+      }
+    },
+    {
+      "elapsed": 48.21339776900004,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "2.88%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "33.54%",
+          "MemUsage": "128.8MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "186MB / 198MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 4.19MB",
+          "CPUPerc": "126.72%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "51.17%",
+          "MemUsage": "589.5MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "492MB / 301MB",
+          "PIDs": "40"
+        },
+        {
+          "BlockIO": "81.9kB / 246MB",
+          "CPUPerc": "11.10%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "25.64%",
+          "MemUsage": "131.3MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "176MB / 432MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 3,
+        "waits": [],
+        "outboxLag": 0.485345
+      }
+    },
+    {
+      "elapsed": 55.80119796400004,
+      "containers": [
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "30.30%",
+          "Container": "8aeac211a1e6",
+          "ID": "8aeac211a1e6",
+          "MemPerc": "20.40%",
+          "MemUsage": "78.34MiB / 384MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-tls-1",
+          "NetIO": "187MB / 199MB",
+          "PIDs": "11"
+        },
+        {
+          "BlockIO": "0B / 4.19MB",
+          "CPUPerc": "134.64%",
+          "Container": "c81002d7838f",
+          "ID": "c81002d7838f",
+          "MemPerc": "50.09%",
+          "MemUsage": "577.1MiB / 1.125GiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-app-1",
+          "NetIO": "507MB / 307MB",
+          "PIDs": "41"
+        },
+        {
+          "BlockIO": "81.9kB / 257MB",
+          "CPUPerc": "36.73%",
+          "Container": "482df2b2cdb6",
+          "ID": "482df2b2cdb6",
+          "MemPerc": "26.34%",
+          "MemUsage": "134.9MiB / 512MiB",
+          "Name": "snackup-pessimistic-47914014773-1-workers-2-db-1",
+          "NetIO": "181MB / 446MB",
+          "PIDs": "29"
+        }
+      ],
+      "sql": {
+        "active": 1,
+        "idleTransaction": 2,
+        "waits": [],
+        "outboxLag": 0.31361
+      }
+    }
+  ],
+  "transport": {
+    "origin": "https://localhost:18443",
+    "tlsCertificateValidation": true,
+    "trust": "explicit test CA, client only"
+  },
+  "coverage": [
+    {
+      "role": "student",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 201,
+      "count": 1000
+    },
+    {
+      "role": "student",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 503,
+      "count": 819
+    },
+    {
+      "role": "student",
+      "method": "POST",
+      "path": "/api/v1/orders/{id}/cancel",
+      "status": 200,
+      "count": 1000
+    }
+  ],
+  "infrastructureBefore": {
+    "success": true,
+    "checks": {
+      "samplesPresent": true,
+      "allSamplesReadable": true,
+      "exactThreeServices": true,
+      "generatorOnSeparateCpuSet": true,
+      "configuredBudgetIsExactlyTwoGiB": true,
+      "effectiveCgroupLimitsApplied": true,
+      "sharedTwoCpuSet": true,
+      "noAdditionalSwap": true,
+      "noOomOrRestart": true,
+      "allServicesRunning": true,
+      "containerIdentityStable": true,
+      "selectedWorkerRuntimeSettings": true,
+      "tlsRuntimeSettings": true,
+      "allServicesHealthy": true
+    },
+    "expectedApiWorkers": 2,
+    "services": {
+      "app": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "db": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "tls": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      }
+    },
+    "errors": []
+  },
+  "infrastructureAfter": {
+    "success": true,
+    "checks": {
+      "samplesPresent": true,
+      "allSamplesReadable": true,
+      "exactThreeServices": true,
+      "generatorOnSeparateCpuSet": true,
+      "configuredBudgetIsExactlyTwoGiB": true,
+      "effectiveCgroupLimitsApplied": true,
+      "sharedTwoCpuSet": true,
+      "noAdditionalSwap": true,
+      "noOomOrRestart": true,
+      "allServicesRunning": true,
+      "containerIdentityStable": true,
+      "selectedWorkerRuntimeSettings": true,
+      "tlsRuntimeSettings": true,
+      "allServicesHealthy": true
+    },
+    "expectedApiWorkers": 2,
+    "services": {
+      "app": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "db": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      },
+      "tls": {
+        "state": "running",
+        "health": "healthy",
+        "oomKilled": false,
+        "restarts": 0
+      }
+    },
+    "errors": []
+  },
+  "executionState": "executed",
+  "measurementValid": true
+}

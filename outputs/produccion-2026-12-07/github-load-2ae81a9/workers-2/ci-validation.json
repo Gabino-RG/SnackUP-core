@@ -1,0 +1,21 @@
+{
+  "success": false,
+  "checks": {
+    "summary": false,
+    "selectedWorkersRecorded": true,
+    "allScenariosRecorded": true,
+    "allScenariosExecuted": true,
+    "allMeasurementsValid": true,
+    "frontend-before": true,
+    "frontend-after": true,
+    "resources-before": true,
+    "resources-after": true,
+    "resources-validation": true,
+    "browsers-before": true,
+    "browsers-after": true,
+    "beforeAndAfterSameConstrainedContainers": true
+  },
+  "errors": {},
+  "expectedApiWorkers": 2,
+  "browserTlsLimitation": "Playwright accepts the ephemeral self-signed certificate; HTTP smoke and load generators validate this CA and hostname."
+}

@@ -1,0 +1,86 @@
+{
+  "files": [
+    {
+      "file": "antes-kitchen-movil.png",
+      "size": 55698,
+      "sha256": "cc83faca78fcfe28023c4885d437725e430a419eee7586ad25d9736072e9bef0"
+    },
+    {
+      "file": "antes-kitchen-pc.png",
+      "size": 87469,
+      "sha256": "01211577f9964518b3bbbe56049e38ffe66d803539c79639f23d0beb13c8d9b2"
+    },
+    {
+      "file": "antes-student-movil.png",
+      "size": 47830,
+      "sha256": "0cfb3484cf320d0c402b4b302309a2f2337e5fdfb8dc483eebc0916c88e7b49b"
+    },
+    {
+      "file": "antes-student-pc.png",
+      "size": 70031,
+      "sha256": "725ab24de3fb08f2884ca5a566d176be5bf9bcdf1b43ab03e1280a5f99787caa"
+    },
+    {
+      "file": "cocina-actualizada-movil.png",
+      "size": 57128,
+      "sha256": "8bccdb3678c84754d919fa8b884f995fc8250534f997e639a767a65a2e2668a4"
+    },
+    {
+      "file": "cocina-actualizada-pc.png",
+      "size": 87303,
+      "sha256": "cc0646cbf0cd5489b24a7ea1d85fa32e07e8c71126f08c0bf6c79e0260899c6c"
+    },
+    {
+      "file": "despues-rafaga-kitchen-movil.png",
+      "size": 55583,
+      "sha256": "ff13389be54b3f88f415e652ee4794267d88504408597984d890b410138039a1"
+    },
+    {
+      "file": "despues-rafaga-kitchen-pc.png",
+      "size": 87805,
+      "sha256": "d2899910cd7f466a8c382a967bad5f6c621f9b414cd6fbd47587130ba13f8551"
+    },
+    {
+      "file": "despues-rafaga-student-movil.png",
+      "size": 47966,
+      "sha256": "e662852b1ce9a9091202b065892ca14deb3f5b2fa061584ea746b85e64d88e28"
+    },
+    {
+      "file": "despues-rafaga-student-pc.png",
+      "size": 69993,
+      "sha256": "c2c76452e1978fe472d997495553a7a810f2e57fd5f2ba3be2e11e84a132b7c5"
+    },
+    {
+      "file": "despues-ui-kitchen-movil.png",
+      "size": 55583,
+      "sha256": "ff13389be54b3f88f415e652ee4794267d88504408597984d890b410138039a1"
+    },
+    {
+      "file": "despues-ui-kitchen-pc.png",
+      "size": 87805,
+      "sha256": "d2899910cd7f466a8c382a967bad5f6c621f9b414cd6fbd47587130ba13f8551"
+    },
+    {
+      "file": "despues-ui-student-movil.png",
+      "size": 47925,
+      "sha256": "269602b5ce97cdb7d42674372d1ec54a5d2b0c3c04b7bbf8a7a262e51a59ed25"
+    },
+    {
+      "file": "despues-ui-student-pc.png",
+      "size": 69488,
+      "sha256": "acc69ccceac8e164d9e4748f3fc5111a72cd31a9207284a90e6cabd4ecf23f0e"
+    },
+    {
+      "file": "preservacion.json",
+      "size": 976,
+      "sha256": "0a1d2fbf38b77c8986d2d8a3cb6ba603555dc61f5adef5b531b561fdb5d7a7eb"
+    },
+    {
+      "file": "resultado.json",
+      "size": 7348,
+      "sha256": "a15dfb3d61e940225ab2a0c492f69b27cc241363a9abf8cacd66c1fa7e862612"
+    }
+  ],
+  "privateCredentialMatches": 0,
+  "rawUrlsWithTokensLogged": false
+}

@@ -1,0 +1,242 @@
+{
+  "startedAt": "2026-12-07T21:39:14.050009+00:00",
+  "candidate": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "1ec527bd035c4071bcdfbdb007f0de23",
+    "sourceSha256": "73e086c3adc8f16f152b707092a34f3afb72b7a31fdb1c3c1656ff6744fc11bf"
+  },
+  "previousBuilds": {
+    "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a",
+    "sourceSha256": "20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf"
+  },
+  "healthBefore": {
+    "health": {
+      "/health/ready": {
+        "httpStatus": 200,
+        "status": "ready"
+      },
+      "/health/integration": {
+        "httpStatus": 200,
+        "status": "ready"
+      }
+    },
+    "assets": [
+      {
+        "portal": "users",
+        "asset": "index.html",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "users",
+        "asset": "flutter_bootstrap.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "users",
+        "asset": "main.dart.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "kitchen",
+        "asset": "index.html",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "kitchen",
+        "asset": "flutter_bootstrap.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "kitchen",
+        "asset": "main.dart.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "administration",
+        "asset": "index.html",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "administration",
+        "asset": "flutter_bootstrap.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "administration",
+        "asset": "main.dart.js",
+        "status": 200,
+        "matchesBuild": true
+      }
+    ]
+  },
+  "scope": "Local publication and preservation; not a capacity or functional-order test.",
+  "canonicalShell": "Windows PowerShell 5.1",
+  "seedRequested": false,
+  "buildRequested": false,
+  "stopPostgresRequested": false,
+  "sourcesReplaced": false,
+  "recoveryStrategy": "verified-candidate-roll-forward",
+  "recoveryCheck": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "1ec527bd035c4071bcdfbdb007f0de23",
+    "sourceSha256": "73e086c3adc8f16f152b707092a34f3afb72b7a31fdb1c3c1656ff6744fc11bf"
+  },
+  "incomingCheck": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "1ec527bd035c4071bcdfbdb007f0de23",
+    "sourceSha256": "73e086c3adc8f16f152b707092a34f3afb72b7a31fdb1c3c1656ff6744fc11bf"
+  },
+  "copiesEqual": true,
+  "stopExitCode": 0,
+  "archived": [
+    "users",
+    "kitchen",
+    "administration"
+  ],
+  "published": [
+    "users",
+    "kitchen",
+    "administration"
+  ],
+  "buildCheck": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "1ec527bd035c4071bcdfbdb007f0de23",
+    "sourceSha256": "73e086c3adc8f16f152b707092a34f3afb72b7a31fdb1c3c1656ff6744fc11bf"
+  },
+  "startExitCode": 0,
+  "healthAfter": {
+    "health": {
+      "/health/ready": {
+        "httpStatus": 200,
+        "status": "ready"
+      },
+      "/health/integration": {
+        "httpStatus": 200,
+        "status": "ready"
+      }
+    },
+    "assets": [
+      {
+        "portal": "users",
+        "asset": "index.html",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "users",
+        "asset": "flutter_bootstrap.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "users",
+        "asset": "main.dart.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "kitchen",
+        "asset": "index.html",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "kitchen",
+        "asset": "flutter_bootstrap.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "kitchen",
+        "asset": "main.dart.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "administration",
+        "asset": "index.html",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "administration",
+        "asset": "flutter_bootstrap.js",
+        "status": 200,
+        "matchesBuild": true
+      },
+      {
+        "portal": "administration",
+        "asset": "main.dart.js",
+        "status": 200,
+        "matchesBuild": true
+      }
+    ]
+  },
+  "publishedNormally": true,
+  "preserved": {
+    "tables": true,
+    "postgresStartedAt": true,
+    "migration": true,
+    "configFiles": true,
+    "media": true,
+    "mailbox": true,
+    "backendSources": true
+  },
+  "databaseTables": 30,
+  "databaseRows": 586,
+  "mediaFiles": 1,
+  "mailboxTableRows": {
+    "mailbox": 16,
+    "mailbox_data": 16,
+    "message_tags": 0,
+    "schemas": 11,
+    "settings": 2,
+    "sqlite_sequence": 1,
+    "tags": 0
+  },
+  "currentBuildCheck": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "1ec527bd035c4071bcdfbdb007f0de23",
+    "sourceSha256": "73e086c3adc8f16f152b707092a34f3afb72b7a31fdb1c3c1656ff6744fc11bf"
+  },
+  "passed": true,
+  "finishedAt": "2026-12-07T21:39:37.964731+00:00"
+}

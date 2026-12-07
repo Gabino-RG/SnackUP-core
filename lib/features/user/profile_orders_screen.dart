@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:snackup/student/student_api.dart';
@@ -59,6 +61,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   StudentApi? _api;
   String? _ownerId;
   int _revision = -1;
+  int _catalogRevision = -1, _businessRevision = -1, _sessionGeneration = -1;
   int _generation = 0;
   Future<_ProfileData>? _future;
   final List<Map<String, dynamic>> _extraHistory = [];
@@ -67,48 +70,173 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   Object? _moreError;
   String? _busy;
   Object? _actionError;
+  _ProfileData? _profileData;
+  bool _profileLoading = false;
+  Future<_ProfileData>? _favoritesLoading;
+  bool _favoritesAgain = false;
+  Timer? _favoritesRetry;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs.addListener(_catalogTabChanged);
+  }
+
+  void _catalogTabChanged() {
+    final api = _api;
+    if (!mounted ||
+        api == null ||
+        _tabs.index != 2 ||
+        ModalRoute.of(context)?.isCurrent == false ||
+        (_catalogRevision == api.catalogRevision && !_favoritesAgain)) {
+      return;
+    }
+    setState(_reloadFavorites);
+  }
+
+  void _reloadFavorites() {
+    final api = _api!;
+    _catalogRevision = api.catalogRevision;
+    if (_favoritesLoading != null || _profileData == null || _profileLoading) {
+      _favoritesAgain = true;
+      return;
+    }
+    _favoritesRetry?.cancel();
+    _favoritesAgain = false;
+    final data = _profileData!;
+    final generation = _generation;
+    final session = api.sessionGeneration;
+    late Future<_ProfileData> operation;
+    operation = () async {
+      _requireOwner();
+      final favorites = await api.getAll('/users/me/favorites');
+      _requireOwner();
+      if (generation != _generation || session != api.sessionGeneration) {
+        throw const ApiException(
+          401,
+          'SESSION_CHANGED',
+          'La sesión cambió. Vuelve a abrir tus favoritos.',
+        );
+      }
+      return _profileData = _ProfileData(
+        data.active,
+        data.history,
+        favorites,
+        data.user,
+        data.businessNames,
+        data.historyPages,
+      );
+    }();
+    _future = _favoritesLoading = operation;
+    void settled() {
+      if (!identical(_favoritesLoading, operation)) return;
+      _favoritesLoading = null;
+      if (!mounted ||
+          generation != _generation ||
+          session != api.sessionGeneration) {
+        return;
+      }
+      _scheduleFavorites();
+    }
+
+    operation.then<void>(
+      (_) => settled(),
+      onError: (Object _, StackTrace __) => settled(),
+    );
+  }
+
+  void _scheduleFavorites() {
+    if (!_favoritesAgain || _profileLoading || _favoritesLoading != null) {
+      return;
+    }
+    _favoritesRetry?.cancel();
+    _favoritesRetry = Timer(Duration.zero, () {
+      if (!mounted ||
+          !_favoritesAgain ||
+          _tabs.index != 2 ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      setState(_reloadFavorites);
+    });
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
     _ownerId ??= api.user?['id'] as String?;
-    if (!identical(_api, api) || _revision != api.revision) {
+    if (!identical(_api, api) || _sessionGeneration != api.sessionGeneration) {
+      _future = null;
+      _profileData = null;
+      _profileLoading = false;
+      _favoritesLoading = null;
+      _favoritesAgain = false;
+      _favoritesRetry?.cancel();
+      _generation++;
+      _extraHistory.clear();
+      _revision = _catalogRevision = _businessRevision = -1;
+      _sessionGeneration = api.sessionGeneration;
+      _api = api;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (_revision != api.revision ||
+        _businessRevision != api.businessRevision) {
       _api = api;
       _revision = api.revision;
+      _catalogRevision = api.catalogRevision;
+      _businessRevision = api.businessRevision;
       _future = _load();
+    } else if (_tabs.index == 2 &&
+        (_catalogRevision != api.catalogRevision || _favoritesAgain)) {
+      _reloadFavorites();
     }
   }
 
   Future<_ProfileData> _load() async {
     _requireOwner();
-    _generation++;
+    _favoritesRetry?.cancel();
+    _favoritesAgain = false;
+    _favoritesLoading = null;
+    final generation = ++_generation;
+    _profileLoading = true;
     _historyPage = 1;
     _extraHistory.clear();
     _loadingMore = false;
     _moreError = null;
-    final results = await Future.wait<dynamic>([
-      _api!.getAll('/users/me/orders/active'),
-      _api!.getObject(
-        '/users/me/orders/history',
-        query: {'page': '1', 'limit': '20'},
-      ),
-      _api!.getAll('/users/me/favorites'),
-      _api!.getObject('/users/me'),
-      _api!.getAll('/businesses'),
-    ]);
-    final history = results[1] as Map<String, dynamic>;
-    return _ProfileData(
-      results[0] as List<Map<String, dynamic>>,
-      _pageRows(history),
-      results[2] as List<Map<String, dynamic>>,
-      results[3] as Map<String, dynamic>,
-      {
-        for (final row in results[4] as List<Map<String, dynamic>>)
-          row['id'] as String: row['name'] as String,
-      },
-      ((history['pagination'] as Map)['totalPages'] as num).toInt(),
-    );
+    try {
+      final results = await Future.wait<dynamic>([
+        _api!.getAll('/users/me/orders/active'),
+        _api!.getObject(
+          '/users/me/orders/history',
+          query: {'page': '1', 'limit': '20'},
+        ),
+        _api!.getAll('/users/me/favorites'),
+        _api!.getObject('/users/me'),
+        _api!.getAll('/businesses'),
+      ]);
+      final history = results[1] as Map<String, dynamic>;
+      _requireOwner();
+      if (generation != _generation) {
+        throw const ApiException(401, 'SESSION_CHANGED', 'La sesión cambió.');
+      }
+      return _profileData = _ProfileData(
+        results[0] as List<Map<String, dynamic>>,
+        _pageRows(history),
+        results[2] as List<Map<String, dynamic>>,
+        results[3] as Map<String, dynamic>,
+        {
+          for (final row in results[4] as List<Map<String, dynamic>>)
+            row['id'] as String: row['name'] as String,
+        },
+        ((history['pagination'] as Map)['totalPages'] as num).toInt(),
+      );
+    } finally {
+      if (mounted && generation == _generation) {
+        _profileLoading = false;
+        _scheduleFavorites();
+      }
+    }
   }
 
   void _reload() {
@@ -1104,6 +1232,9 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
               }
             },
             child: FutureBuilder<_ProfileData>(
+              key: ValueKey(
+                Object.hash(_api, _api?.sessionGeneration, _api?.user?['id']),
+              ),
               future: _future,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
@@ -1190,6 +1321,8 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
 
   @override
   void dispose() {
+    _favoritesRetry?.cancel();
+    _tabs.removeListener(_catalogTabChanged);
     _tabs.dispose();
     super.dispose();
   }

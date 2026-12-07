@@ -21,6 +21,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Timer? _debounce;
   StudentApi? _api;
   int _revision = -1;
+  int _catalogRevision = -1, _sessionGeneration = -1;
   String _query = '';
   Future<List<Map<String, dynamic>>>? _results;
 
@@ -28,9 +29,20 @@ class _SearchScreenState extends State<SearchScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
-    if (_api != api || _revision != api.revision) {
+    if (_api != api || _sessionGeneration != api.sessionGeneration) {
+      _results = null;
+      _debounce?.cancel();
+      _query = '';
+      _controller.clear();
+      _revision = _catalogRevision = -1;
+      _sessionGeneration = api.sessionGeneration;
+      _api = api;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (_revision != api.revision || _catalogRevision != api.catalogRevision) {
       _api = api;
       _revision = api.revision;
+      _catalogRevision = api.catalogRevision;
       if (_query.isNotEmpty) _results = _fetch(_query);
     }
   }
@@ -48,7 +60,11 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     if (query.isNotEmpty) {
       _debounce = Timer(const Duration(milliseconds: 350), () {
-        if (!mounted || _query != query) return;
+        if (!mounted ||
+            _query != query ||
+            ModalRoute.of(context)?.isCurrent == false) {
+          return;
+        }
         setState(() {
           _results = _fetch(query);
         });
@@ -58,6 +74,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _searchNow() {
     _debounce?.cancel();
+    _api!.refreshCatalog();
+    _catalogRevision = _api!.catalogRevision;
     final query = _controller.text.trim();
     setState(() {
       _query = query;
@@ -142,9 +160,19 @@ class _SearchScreenState extends State<SearchScreen> {
                     : _results == null
                     ? const Center(child: CircularProgressIndicator())
                     : FutureBuilder<List<Map<String, dynamic>>>(
+                        key: ValueKey(
+                          Object.hash(
+                            _api,
+                            _api?.sessionGeneration,
+                            _api?.user?['id'],
+                            _query,
+                          ),
+                        ),
                         future: _results,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState != ConnectionState.done) {
+                          if (!snapshot.hasData &&
+                              snapshot.connectionState !=
+                                  ConnectionState.done) {
                             return const Center(
                               child: CircularProgressIndicator(),
                             );

@@ -13,6 +13,7 @@ class PublicProductReviews extends StatefulWidget {
 class _PublicProductReviewsState extends State<PublicProductReviews> {
   StudentApi? _api;
   int _revision = -1;
+  int _catalogRevision = -1, _sessionGeneration = -1;
   int _page = 1;
   Future<Map<String, dynamic>>? _future;
 
@@ -25,9 +26,17 @@ class _PublicProductReviewsState extends State<PublicProductReviews> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
-    if (api != _api || api.revision != _revision) {
+    if (api != _api || _sessionGeneration != api.sessionGeneration) {
+      _future = null;
+      _revision = _catalogRevision = -1;
+      _sessionGeneration = api.sessionGeneration;
+      _api = api;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (api.revision != _revision || api.catalogRevision != _catalogRevision) {
       _api = api;
       _revision = api.revision;
+      _catalogRevision = api.catalogRevision;
       _page = 1;
       _future = _load();
     }
@@ -40,9 +49,13 @@ class _PublicProductReviewsState extends State<PublicProductReviews> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    key: ValueKey(
+      Object.hash(_api, _api?.sessionGeneration, _api?.user?['id']),
+    ),
     future: _future,
     builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
+      if (!snapshot.hasData &&
+          snapshot.connectionState != ConnectionState.done) {
         return const Padding(
           padding: EdgeInsets.all(16),
           child: LinearProgressIndicator(),

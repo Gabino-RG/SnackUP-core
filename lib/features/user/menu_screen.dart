@@ -25,14 +25,22 @@ class _MenuScreenState extends State<MenuScreen> {
   StudentApi? _api;
   Future<List<dynamic>>? _data;
   int _revision = -1;
-
+  int _catalogRevision = -1, _sessionGeneration = -1;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
-    if (_api != api || _revision != api.revision) {
+    if (_api != api || _sessionGeneration != api.sessionGeneration) {
+      _data = null;
+      _revision = _catalogRevision = -1;
+      _sessionGeneration = api.sessionGeneration;
+      _api = api;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (_revision != api.revision || _catalogRevision != api.catalogRevision) {
       _api = api;
       _revision = api.revision;
+      _catalogRevision = api.catalogRevision;
       _data = _fetch();
     }
   }
@@ -46,6 +54,8 @@ class _MenuScreenState extends State<MenuScreen> {
   ]);
 
   Future<void> _reload() async {
+    _api!.refreshCatalog();
+    _catalogRevision = _api!.catalogRevision;
     final future = _fetch();
     setState(() {
       _data = future;
@@ -59,9 +69,13 @@ class _MenuScreenState extends State<MenuScreen> {
     backgroundColor: AppColors.background,
     appBar: AppBar(title: Text(widget.businessName, style: AppText.h3)),
     body: FutureBuilder<List<dynamic>>(
+      key: ValueKey(
+        Object.hash(_api, _api?.sessionGeneration, _api?.user?['id']),
+      ),
       future: _data,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        if (!snapshot.hasData &&
+            snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {

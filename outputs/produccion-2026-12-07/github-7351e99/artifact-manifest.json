@@ -1,0 +1,23 @@
+[
+  {
+    "id": 16103138587,
+    "archiveSha256": "76b1c9652e36184236513b11ca691206b63fc3ddbdf587c9bbf736912c135609",
+    "archiveHashVerified": true,
+    "extracted": [
+      "browsers.json",
+      "smoke-after-restart.json",
+      "smoke.json"
+    ],
+    "rawArchiveRetainedInPrivateTemporaryCache": true
+  },
+  {
+    "id": 16101339718,
+    "archiveSha256": "9e3667fdc4865a303bfae660766dea7d97a3b657f38707adfa874c9873e7d12c",
+    "archiveHashVerified": true,
+    "extracted": [
+      "backend.xml",
+      "dependency-audit.json"
+    ],
+    "rawArchiveRetainedInPrivateTemporaryCache": true
+  }
+]
