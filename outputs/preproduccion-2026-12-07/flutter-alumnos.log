@@ -1,0 +1,81 @@
+00:00 +0: loading C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart
+00:00 +0: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +1: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +2: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +3: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +4: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +5: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +6: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +7: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +8: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +9: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +10: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +11: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +12: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +13: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +14: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +15: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:00 +16: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: personal email never reaches registration API
+00:02 +17: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: menu hides zero stock and unavailable products while retaining unlimited stock
+00:02 +18: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: menu hides zero stock and unavailable products while retaining unlimited stock
+00:02 +19: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: menu hides zero stock and unavailable products while retaining unlimited stock
+00:03 +20: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/registration_privacy_test.dart: valid form cannot register until explicit consent and unchecking blocks it again
+00:03 +21: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: search ignores an older result and clears immediately
+00:03 +22: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: search ignores an older result and clears immediately
+00:03 +23: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: null stock permits cart save with IDs, quantity and notes only
+00:04 +24: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: cart save stops when the current price changes
+00:05 +25: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_catalog_test.dart: existing cart entry requires confirmation before replacement
+00:06 +26: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +27: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +28: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +29: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +30: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +31: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +32: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +33: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +34: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +35: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:06 +36: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: desktop orders retain three reference tabs and aggregate the actual order quantities
+00:07 +37: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_orders_test.dart: accepted orders explain their state and do not expose the pickup secret
+00:08 +38: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: mobile student navigation exposes orders favorites profile and cart
+00:08 +39: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: mobile student navigation exposes orders favorites profile and cart
+00:08 +40: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_navigation_design_test.dart: mobile student navigation exposes orders favorites profile and cart
+00:08 +41: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_order_summary_test.dart: pending and accepted share received step while preparation and ready advance it
+00:09 +42: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_order_summary_test.dart: pending and accepted share received step while preparation and ready advance it
+00:09 +43: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: review sends purchased product and zero score without author or business rating fields
+00:10 +44: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: review sends purchased product and zero score without author or business rating fields
+00:10 +45: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: review sends purchased product and zero score without author or business rating fields
+00:11 +46: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: history opens and submits cafeteria at 390.0px
+00:11 +47: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: history opens and submits cafeteria at 390.0px
+00:11 +48: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: history opens and submits cafeteria at 390.0px
+00:12 +49: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: history opens and submits cafeteria at 390.0px
+00:13 +50: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_reset_navigation_test.dart: same-tab recovery dismisses the completed request dialog
+00:13 +51: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:13 +52: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:14 +53: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:14 +54: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:14 +55: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:14 +56: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:14 +57: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:15 +58: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: product drafts stay separate and switching never submits
+00:15 +59: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: student app opens without Firebase and respects disabled registration
+00:15 +60: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: student app opens without Firebase and respects disabled registration
+00:15 +61: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: student app opens without Firebase and respects disabled registration
+00:15 +62: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: student app opens without Firebase and respects disabled registration
+00:15 +63: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_product_reviews_test.dart: reopening an order excludes products already reviewed on the server
+00:15 +64: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: order detail opens and submits product at 390.0px
+00:16 +65: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_session_navigation_test.dart: switching identity disposes the previous student route before showing new home
+00:16 +66: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_orders_test.dart: a late checkout receipt respects a changed session
+00:16 +67: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_orders_test.dart: a late checkout receipt respects a changed session
+00:16 +68: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_orders_test.dart: a late checkout receipt respects a changed session
+00:16 +69: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: history opens and submits cafeteria at 1280.0px
+00:17 +70: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: registration sends canonical fields and shows generic receipt without session
+00:17 +71: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: registration sends canonical fields and shows generic receipt without session
+00:17 +72: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: registration sends canonical fields and shows generic receipt without session
+00:17 +73: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: registration sends canonical fields and shows generic receipt without session
+00:17 +74: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: registration sends canonical fields and shows generic receipt without session
+00:17 +75: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/widget_test.dart: registration sends canonical fields and shows generic receipt without session
+00:17 +76: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_orders_test.dart: student cancellation sends the required reason notes and expectedVersion
+00:18 +77: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: order detail opens and submits cafeteria at 1280.0px
+00:18 +78: C:/Users/video/.codex/worktrees/snackup-integracion-local/SnackUP-core/test/student_rating_navigation_test.dart: order detail opens and submits product at 1280.0px
+00:19 +79: All tests passed!

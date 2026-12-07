@@ -1,0 +1,48 @@
+{
+  "startedAt": "2026-12-07T17:49:04.429477+00:00",
+  "testCases": [
+    "tests/test_identity.py::test_simultaneous_refresh_cannot_issue_two_live_sessions",
+    "tests/test_identity.py::test_approval_waits_for_user_before_locking_access_request",
+    "tests/test_identity.py::test_roster_import_waits_for_user_before_locking_academic_record",
+    "tests/test_v3_identity.py::test_v3_logout_winning_user_lock_prevents_a_waiting_profile_write"
+  ],
+  "scope": "Four automated row-lock regressions on an empty temporary PostgreSQL database; not browser/SMTP evidence.",
+  "temporaryDatabasePrefix": "snackup_identity_tests_",
+  "sourceDatabaseMutated": false,
+  "sourceServicesStopped": false,
+  "databaseCreated": true,
+  "databaseRemoved": true,
+  "emptyDatabaseVerified": true,
+  "postgresVersion": "17.11",
+  "cases": [
+    {
+      "name": "test_simultaneous_refresh_cannot_issue_two_live_sessions",
+      "class": "tests.test_identity",
+      "seconds": 0.903,
+      "status": "passed"
+    },
+    {
+      "name": "test_approval_waits_for_user_before_locking_access_request",
+      "class": "tests.test_identity",
+      "seconds": 0.46,
+      "status": "passed"
+    },
+    {
+      "name": "test_roster_import_waits_for_user_before_locking_academic_record",
+      "class": "tests.test_identity",
+      "seconds": 0.405,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_logout_winning_user_lock_prevents_a_waiting_profile_write",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.584,
+      "status": "passed"
+    }
+  ],
+  "exitCode": 0,
+  "connectionsClosedDuringCleanup": 0,
+  "elapsedSeconds": 5.079,
+  "finishedAt": "2026-12-07T17:49:09.512099+00:00",
+  "passed": true
+}

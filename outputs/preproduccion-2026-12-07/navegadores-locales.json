@@ -1,0 +1,14 @@
+[
+  {
+    "browser": "chromium",
+    "phase": "launch",
+    "errorType": "Error",
+    "ok": false
+  },
+  {
+    "browser": "webkit",
+    "phase": "launch",
+    "errorType": "Error",
+    "ok": false
+  }
+]

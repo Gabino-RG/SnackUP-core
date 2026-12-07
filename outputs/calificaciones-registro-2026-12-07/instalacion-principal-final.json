@@ -1,0 +1,27 @@
+{
+  "mainRunning": true,
+  "checks": [
+    {
+      "host": "localhost:18080",
+      "status": 200
+    },
+    {
+      "host": "cocina.localhost:18080",
+      "status": 200
+    },
+    {
+      "host": "administracion.localhost:18080",
+      "status": 200
+    },
+    {
+      "path": "/health/ready",
+      "status": 200
+    },
+    {
+      "path": "/health/integration",
+      "status": 200
+    }
+  ],
+  "backupRefUnchanged": true,
+  "branch": "codex/integracion-local-completa"
+}

@@ -1,0 +1,25 @@
+{
+  "preservedPreviousRuntime": true,
+  "onlyPythonPathChanged": true,
+  "patchedDependencies": {
+    "Pillow": "13.0.0",
+    "dnspython": "2.9.2",
+    "opentelemetry-api": "1.45.2",
+    "pyasn1": "0.6.5"
+  },
+  "portals": [
+    {
+      "status": 200,
+      "origin": "http://localhost:18080"
+    },
+    {
+      "status": 200,
+      "origin": "http://cocina.localhost:18080"
+    },
+    {
+      "status": 200,
+      "origin": "http://administracion.localhost:18080"
+    }
+  ],
+  "mainReady": true
+}

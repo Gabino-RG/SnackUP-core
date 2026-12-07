@@ -1,0 +1,1803 @@
+{
+  "checkedAt": "2026-12-07T19:06:51.469707+00:00",
+  "complete": true,
+  "source": "https://google.github.io/osv.dev/post-v1-querybatch/",
+  "scope": "Known OSV advisories for exact PyPI/Pub lock entries; excludes SDK/OS/container packages and unknown vulnerabilities",
+  "lockSha256": {
+    "backend/requirements.lock": "57b33068dfa5a12145886049fa352b14aed7b17ca88989cf56c32d797f2a2787",
+    "pubspec.lock": "199db217a830648daaaa7ea46470fa97e50973af966af4c563869f08f08e24be",
+    "app/pubspec.lock": "8aa743ed8d2d3fd005b209ad7f527d5ab8c945aae1a75d9ef19f89a3781956d7"
+  },
+  "packages": [
+    {
+      "ecosystem": "PyPI",
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "aiohttp",
+      "version": "3.14.5",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "alembic",
+      "version": "1.20.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "annotated-doc",
+      "version": "0.0.5",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "anyio",
+      "version": "4.15.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "argon2-cffi",
+      "version": "25.1.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "argon2-cffi-bindings",
+      "version": "26.1.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "attrs",
+      "version": "26.1.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "bidict",
+      "version": "0.24.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "certifi",
+      "version": "2026.10.19",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "cffi",
+      "version": "2.1.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "click",
+      "version": "8.5.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "colorama",
+      "version": "0.4.6",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "dnspython",
+      "version": "2.9.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "email-validator",
+      "version": "2.3.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "fastapi",
+      "version": "0.161.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "google-auth",
+      "version": "2.62.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "greenlet",
+      "version": "3.5.6",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "h11",
+      "version": "0.16.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "h2",
+      "version": "4.4.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "hpack",
+      "version": "4.2.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "http_ece",
+      "version": "1.2.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "httpcore",
+      "version": "1.0.9",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "httptools",
+      "version": "0.9.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "httpx",
+      "version": "0.28.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "hyperframe",
+      "version": "6.1.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "idna",
+      "version": "3.20",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "jsonschema-path",
+      "version": "0.4.6",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "lazy-object-proxy",
+      "version": "1.13.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "Mako",
+      "version": "1.4.3",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "multidict",
+      "version": "7.1.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "openapi-schema-validator",
+      "version": "0.8.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "openapi-spec-validator",
+      "version": "0.8.5",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "opentelemetry-api",
+      "version": "1.45.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "packaging",
+      "version": "26.3",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pathable",
+      "version": "0.5.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pillow",
+      "version": "13.0.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "propcache",
+      "version": "0.5.4",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "psycopg",
+      "version": "3.3.6",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "psycopg-binary",
+      "version": "3.3.6",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "py-vapid",
+      "version": "1.9.6",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pyasn1",
+      "version": "0.6.5",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pyasn1_modules",
+      "version": "0.4.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pycparser",
+      "version": "3.12",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pydantic",
+      "version": "2.14.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pydantic-settings",
+      "version": "2.16.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pydantic_core",
+      "version": "2.50.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "Pygments",
+      "version": "2.21.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pytest",
+      "version": "9.1.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "python-engineio",
+      "version": "4.14.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "python-multipart",
+      "version": "0.0.32",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "python-socketio",
+      "version": "5.17.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pywebpush",
+      "version": "2.5.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "PyYAML",
+      "version": "6.0.3",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "redis",
+      "version": "6.4.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "referencing",
+      "version": "0.37.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "requests",
+      "version": "2.34.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "rfc3339-validator",
+      "version": "0.1.4",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "ruff",
+      "version": "0.17.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "simple-websocket",
+      "version": "1.1.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "six",
+      "version": "1.17.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "SQLAlchemy",
+      "version": "2.0.55",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "starlette",
+      "version": "1.9.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "typing-inspection",
+      "version": "0.4.4",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "tzdata",
+      "version": "2026.5",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "urllib3",
+      "version": "2.8.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "watchfiles",
+      "version": "1.3.0",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "websockets",
+      "version": "17.3",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "wsproto",
+      "version": "1.3.2",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "yarl",
+      "version": "1.25.1",
+      "lockfiles": [
+        "backend/requirements.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "_flutterfire_internals",
+      "version": "1.3.35",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "another_stepper",
+      "version": "1.2.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "ansicolor",
+      "version": "2.0.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "archive",
+      "version": "4.0.7",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "args",
+      "version": "2.7.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "async",
+      "version": "2.13.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers",
+      "version": "6.5.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers_android",
+      "version": "5.2.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers_darwin",
+      "version": "6.3.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers_linux",
+      "version": "4.2.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers_platform_interface",
+      "version": "7.1.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers_web",
+      "version": "5.1.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "audioplayers_windows",
+      "version": "4.2.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "boolean_selector",
+      "version": "2.1.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "characters",
+      "version": "1.4.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "checked_yaml",
+      "version": "2.0.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "cli_util",
+      "version": "0.4.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "clock",
+      "version": "1.1.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "cloud_firestore",
+      "version": "4.17.5",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "cloud_firestore_platform_interface",
+      "version": "6.2.5",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "cloud_firestore_web",
+      "version": "3.12.5",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "collection",
+      "version": "1.19.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "cross_file",
+      "version": "0.3.4+2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "crypto",
+      "version": "3.0.6",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "csslib",
+      "version": "1.0.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "cupertino_icons",
+      "version": "1.0.8",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "equatable",
+      "version": "2.0.7",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "fake_async",
+      "version": "1.3.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "ffi",
+      "version": "2.1.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "file",
+      "version": "7.0.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "file_selector_linux",
+      "version": "0.9.3+2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "file_selector_macos",
+      "version": "0.9.4+4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "file_selector_platform_interface",
+      "version": "2.6.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "file_selector_windows",
+      "version": "0.9.3+4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_auth",
+      "version": "4.20.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_auth_platform_interface",
+      "version": "7.3.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_auth_web",
+      "version": "5.12.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_core",
+      "version": "2.32.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_core_platform_interface",
+      "version": "5.4.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_core_web",
+      "version": "2.17.5",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_storage",
+      "version": "11.7.7",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_storage_platform_interface",
+      "version": "5.1.22",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_storage_web",
+      "version": "3.9.7",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "fixnum",
+      "version": "1.1.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "fl_chart",
+      "version": "0.68.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "flutter_launcher_icons",
+      "version": "0.13.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "flutter_lints",
+      "version": "5.0.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "flutter_native_splash",
+      "version": "2.4.7",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "flutter_plugin_android_lifecycle",
+      "version": "2.0.31",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "html",
+      "version": "0.15.6",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "http",
+      "version": "1.6.0",
+      "lockfiles": [
+        "pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "http_parser",
+      "version": "4.1.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image",
+      "version": "4.5.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker",
+      "version": "1.2.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_android",
+      "version": "0.8.13+1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_for_web",
+      "version": "3.1.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_ios",
+      "version": "0.8.13",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_linux",
+      "version": "0.2.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_macos",
+      "version": "0.2.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_platform_interface",
+      "version": "2.11.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "image_picker_windows",
+      "version": "0.2.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "intl",
+      "version": "0.20.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "json_annotation",
+      "version": "4.9.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "leak_tracker",
+      "version": "10.0.9",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "leak_tracker_flutter_testing",
+      "version": "3.0.9",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "leak_tracker_testing",
+      "version": "3.0.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "lints",
+      "version": "5.1.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "logging",
+      "version": "1.3.0",
+      "lockfiles": [
+        "pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "matcher",
+      "version": "0.12.17",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "material_color_utilities",
+      "version": "0.11.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "meta",
+      "version": "1.16.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "mime",
+      "version": "2.0.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "mobile_scanner",
+      "version": "7.1.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "nested",
+      "version": "1.0.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path",
+      "version": "1.9.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path_provider",
+      "version": "2.1.5",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path_provider_android",
+      "version": "2.2.19",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path_provider_foundation",
+      "version": "2.4.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path_provider_linux",
+      "version": "2.2.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path_provider_platform_interface",
+      "version": "2.1.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "path_provider_windows",
+      "version": "2.3.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "permission_handler",
+      "version": "11.4.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "permission_handler_android",
+      "version": "12.1.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "permission_handler_apple",
+      "version": "9.4.7",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "permission_handler_html",
+      "version": "0.1.3+5",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "permission_handler_platform_interface",
+      "version": "4.3.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "permission_handler_windows",
+      "version": "0.2.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "petitparser",
+      "version": "7.0.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "platform",
+      "version": "3.1.6",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "posix",
+      "version": "6.0.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "provider",
+      "version": "6.1.5+1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "qr",
+      "version": "3.0.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "qr_flutter",
+      "version": "4.1.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences",
+      "version": "2.5.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences_android",
+      "version": "2.4.13",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences_foundation",
+      "version": "2.5.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences_linux",
+      "version": "2.4.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences_platform_interface",
+      "version": "2.4.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences_web",
+      "version": "2.4.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "shared_preferences_windows",
+      "version": "2.4.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "socket_io_client",
+      "version": "3.0.2",
+      "lockfiles": [
+        "pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "socket_io_common",
+      "version": "3.1.1",
+      "lockfiles": [
+        "pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "source_span",
+      "version": "1.10.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "sprintf",
+      "version": "7.0.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "stack_trace",
+      "version": "1.12.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "stream_channel",
+      "version": "2.1.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "string_scanner",
+      "version": "1.4.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "synchronized",
+      "version": "3.4.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "term_glyph",
+      "version": "1.2.2",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "test_api",
+      "version": "0.7.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "typed_data",
+      "version": "1.4.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "universal_io",
+      "version": "2.3.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "uuid",
+      "version": "4.5.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "vector_math",
+      "version": "2.1.4",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "vm_service",
+      "version": "15.0.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "web",
+      "version": "0.5.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "xdg_directories",
+      "version": "1.1.0",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "xml",
+      "version": "6.6.1",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "yaml",
+      "version": "3.1.3",
+      "lockfiles": [
+        "pubspec.lock",
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_messaging",
+      "version": "14.9.4",
+      "lockfiles": [
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_messaging_platform_interface",
+      "version": "4.5.37",
+      "lockfiles": [
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "firebase_messaging_web",
+      "version": "3.8.7",
+      "lockfiles": [
+        "app/pubspec.lock"
+      ]
+    },
+    {
+      "ecosystem": "Pub",
+      "name": "http",
+      "version": "1.5.0",
+      "lockfiles": [
+        "app/pubspec.lock"
+      ]
+    }
+  ],
+  "packageVersionsChecked": 209,
+  "findings": []
+}

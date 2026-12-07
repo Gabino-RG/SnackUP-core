@@ -1,6 +1,6 @@
 # Backend de SnackUP
 
-**Despliegue vigente:** [un contenedor para API y ambas interfaces](DESPLIEGUE_CONTENEDOR_UNICO.md),
+**Despliegue vigente:** [un contenedor para API y los tres portales](DESPLIEGUE_CONTENEDOR_UNICO.md),
 con PostgreSQL persistente aparte. Ejecutar `docker compose -f compose.unified.yaml`;
 los ejemplos de `compose.yaml` más abajo conservan la topología anterior para
 desarrollo y referencia. [Implementación compatible V3.2](IMPLEMENTACION_V3_2.md).
@@ -16,11 +16,11 @@ API propia para conectar la aplicación del alumno con los paneles existentes de
 - [Auditoría de las aplicaciones existentes frente a V3.2](AUDITORIA_APP_Y_API_V3_2.md), [discrepancias del esquema recibido](REVISION_V3_2.md) y [separación en tres aplicaciones Docker](DESPLIEGUE_TRES_APPS.md).
 - [Contrato de los 43 endpoints de paneles](contracts/panels.openapi.json), disponible en `/api/legacy/v1`; los paneles actuales ya apuntan a ese prefijo.
 - [API anterior del alumno y verificación de identidad](API_ALUMNOS.md) y [contrato de extensiones](contracts/extensions.openapi.json), mantenidos para compatibilidad.
-- [Manual funcional de los paneles](../docs/MANUAL_BACKEND_PANELES.md) y [protocolo de tiempo real](../docs/integracion/REALTIME.md). Las referencias históricas a 500 sesiones del manual quedan sustituidas por el objetivo de 1,000 alumnos indicado aquí.
+- [Recorrido integrado de los paneles y Alumnos](../docs/qa-calificaciones-registro-2026-12-07.md) y [protocolo de tiempo real V3](API_V3_FASTAPI.md#6-socketio-y-notificaciones). El contrato de paneles conserva su WebSocket nativo en `/api/legacy/v1/realtime`.
 
 El backend implementa cuentas, permisos, solicitudes, locales, catálogo, imágenes, pedidos, reserva de existencias, recogida, opiniones con carrera/grupo, seguimiento e historial. V3 permite que `ADMIN` gestione locales y cuentas Cocina mediante `/admin/*`, con auditoría; el contrato anterior conserva la política de cuenta maestra para sus accesos. Administración no opera pedidos de Cocina. El alumnado solo puede consultar y modificar los pedidos que le pertenecen.
 
-V3.2 registra `Efectivo` (`pay_at_pickup`), `Transferencia`, `Tarjeta` y `ValeComida` (`unverified`); no existe una pasarela ni conciliación bancaria. El contrato anterior sigue creando compras en efectivo y puede leer los cuatro métodos V3.2. La recogida exige el código del pedido en estado listo: **no se usa matrícula como alternativa**. Los códigos nuevos tienen seis caracteres; se conservan los históricos. La API del alumno existe; queda conectar y validar su interfaz. Google/inicio de sesión institucional no está habilitado. Verificar `GET /api/v1/auth/options` para conocer las capacidades disponibles.
+V3.2 registra `Efectivo` (`pay_at_pickup`), `Transferencia`, `Tarjeta` y `ValeComida` (`unverified`); no existe una pasarela ni conciliación bancaria. El contrato anterior sigue creando compras en efectivo y puede leer los cuatro métodos V3.2. La recogida exige el código del pedido en estado listo: **no se usa matrícula como alternativa**. Los códigos nuevos tienen seis caracteres; se conservan los históricos. La interfaz del alumno está conectada; el [ensayo integrado](../docs/qa-calificaciones-registro-2026-12-07.md) acredita pedido, chat, entrega y calificaciones en su entorno descrito. Google/inicio de sesión institucional no está habilitado. Verificar `GET /api/v1/auth/options` para conocer las capacidades disponibles.
 
 ## Correo, carrera e institución
 
@@ -163,7 +163,7 @@ python -m alembic check
 
 Sin `SNACKUP_TEST_DATABASE_URL`, la suite funcional usa SQLite; las pruebas que necesitan PostgreSQL se omiten explícitamente. Configurar esa variable con una **base de pruebas exclusiva** para que la suite cree y elimine sus esquemas de ensayo. `SNACKUP_TEST_REDIS_URL` debe apuntar a un Redis de pruebas; habilita las comprobaciones del broker real. Nunca usar credenciales ni direcciones productivas para ejecutar la suite.
 
-El [workflow de backend](../.github/workflows/backend.yml) instala el lock exacto, corre lint, valida Prisma y OpenAPI, aplica/verifica migraciones, ejecuta la suite con PostgreSQL/Redis, construye las imágenes y valida Caddy. También arranca un stack Compose aislado hasta el estado saludable de la API, con el rol SQL de aplicación, y elimina sus volúmenes de prueba al terminar. Publica los XML de pruebas y los reportes de respuestas contrastadas con los contratos. La existencia del workflow no significa que una ejecución haya pasado: verificar el resultado y el commit en GitHub Actions. Las ejecuciones concretas y sus límites están en [VALIDACION_V3.md](VALIDACION_V3.md).
+El [workflow vigente de backend y contenedor](../.github/workflows/unified-container.yml) instala el lock exacto, consulta avisos conocidos y ejecuta la suite completa con PostgreSQL, Redis y Caddy. Otro job construye la imagen con los tres portales, comprueba el supervisor, ejecuta recorridos HTTP/Socket.IO antes y después de recuperar Redis y verifica accesos en Chromium/WebKit. Publica JUnit, auditoría, resultados y capturas. La existencia del workflow no significa que una ejecución haya pasado: verificar el resultado y el commit en GitHub Actions. Las ejecuciones actuales y sus límites están en el [informe de preproducción](../docs/qa-preproduccion-2026-12-07.md); [VALIDACION_V3.md](VALIDACION_V3.md) conserva el antecedente de V3.
 
 Para actualizar una instalación existente, leer primero [el procedimiento de migración V3](API_V3_FASTAPI.md#8-migración-y-actualización-de-una-instalación-existente). La revisión `0002_v3` preserva los datos anteriores y requiere respaldo verificado y ventana sin escrituras. El rollback restaura ese respaldo; el downgrade automático que perdería datos está bloqueado.
 

@@ -1,0 +1,66 @@
+{
+  "commit": "0d4721c8c6126037d28bc1184b873e597d8a37a3",
+  "branch": "codex/integracion-local-completa",
+  "event": "push",
+  "checkedAt": "2026-12-07 19:13:39 UTC",
+  "jobs": [
+    {
+      "name": "students",
+      "runId": 47898410582,
+      "jobId": 146907090414,
+      "conclusion": "success",
+      "tests": 79
+    },
+    {
+      "name": "staff",
+      "runId": 47898410908,
+      "jobId": 146907093571,
+      "conclusion": "success",
+      "tests": 203
+    },
+    {
+      "name": "backend-postgres",
+      "runId": 47898409884,
+      "jobId": 146907091628,
+      "conclusion": "success",
+      "tests": 551,
+      "skipped": 13,
+      "skipReason": "Windows-only local mailbox control tests; Linux host",
+      "dependencyAudit": {
+        "exactPackageVersions": 209,
+        "findings": 0
+      }
+    },
+    {
+      "name": "unified",
+      "runId": 47898409884,
+      "jobId": 146907090674,
+      "conclusion": "success",
+      "linuxSupervisorTests": 2,
+      "httpWebsocketChecksBefore": 42,
+      "httpWebsocketChecksAfterRestart": 42,
+      "browserChecks": 12,
+      "screens": "anonymous sign-in only; three portals, Chromium and WebKit, desktop/mobile viewports",
+      "tls": "Self-signed CI HTTPS; browser ignores certificate errors; not institutional TLS acceptance"
+    },
+    {
+      "name": "pessimistic",
+      "runId": 47898410764,
+      "jobId": 146907103063,
+      "status": "in_progress",
+      "lastObservedStep": "Build all three Flutter portals and start the disposable constrained stack"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16095651726,
+      "file": "backend-postgres.zip",
+      "sha256": "cba564135c4f7455750083081c140242671ad21d650cf21a203604ca8eba857e"
+    },
+    {
+      "id": 16094862455,
+      "file": "unified-container.zip",
+      "sha256": "c841e6d28224f2368f4ff7bab81257c0b6a7037106b03de1edecd99a5cfd6d91"
+    }
+  ]
+}

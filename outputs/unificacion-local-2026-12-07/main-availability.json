@@ -1,0 +1,29 @@
+[
+  {
+    "portal": "Alumnos",
+    "http": 200,
+    "options": {
+      "passwordLogin": true,
+      "selfRegistration": true,
+      "googleEnabled": false
+    }
+  },
+  {
+    "portal": "Cocina",
+    "http": 200,
+    "options": {
+      "passwordLogin": true,
+      "selfRegistration": true,
+      "googleEnabled": false
+    }
+  },
+  {
+    "portal": "Administracion",
+    "http": 200,
+    "options": {
+      "passwordLogin": true,
+      "selfRegistration": true,
+      "googleEnabled": false
+    }
+  }
+]

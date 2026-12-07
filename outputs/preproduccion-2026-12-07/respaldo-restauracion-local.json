@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "postgres": "17.11",
+  "migration": "0003_v32",
+  "tables": 30,
+  "rows": 586,
+  "mediaFiles": 1,
+  "backupDirectory": "C:\\Users\\video\\Documents\\JC\\SnackUP-Integracion-Local\\backup-c6837ad47e694ac5b07d868cd37b5303",
+  "privateConfigurationFilesVerified": 3,
+  "privateFilesRemainOutsideGit": true,
+  "mailboxRestoreIntegrityPassed": true,
+  "originalFilesOverwritten": false,
+  "originalDatabaseReplaced": false,
+  "scope": "Isolated restore of PostgreSQL snapshot/media and private-file copies; not a production server restore drill."
+}

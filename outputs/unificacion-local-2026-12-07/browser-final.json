@@ -1,0 +1,37 @@
+{
+  "buildBatch": "db6b3ccec7f4414ca185e2f888453679",
+  "checks": [
+    {
+      "case": "reset-same-tab-student",
+      "viewport": "390x844",
+      "status": 204,
+      "fragmentRemoved": true
+    },
+    {
+      "case": "reset-same-tab-kitchen",
+      "viewport": "1440x1000",
+      "status": 204,
+      "fragmentRemoved": true
+    },
+    {
+      "case": "reset-same-tab-administration",
+      "viewport": "1440x1000",
+      "status": 204,
+      "fragmentRemoved": true
+    },
+    {
+      "case": "login-student-final",
+      "status": 200
+    },
+    {
+      "case": "login-kitchen-final",
+      "status": 200
+    },
+    {
+      "case": "login-administration-final",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "serverErrors": []
+}

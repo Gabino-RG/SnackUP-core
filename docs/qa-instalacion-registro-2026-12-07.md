@@ -2,6 +2,8 @@
 
 Rama: `codex/integracion-local-completa`. Alcance: unificar el arranque local y comprobar alta, confirmación de correo, autorización y recuperación de contraseña. No es una certificación de toda la aplicación, de capacidad de carga ni de producción.
 
+La publicación posterior del candidato, la actualización de dependencias y las validaciones completas se registran en el [informe de preproducción](qa-preproduccion-2026-12-07.md). Este documento conserva los resultados y las compilaciones del ensayo original de instalación.
+
 ## Instalación resultante
 
 Los tres portales usan una API y PostgreSQL 17.11, conservando sesiones y permisos por origen. El entorno Python ya no depende del entorno virtual de otra copia del proyecto. Los accesos antiguos de arranque remiten a esta misma instalación.

@@ -59,7 +59,7 @@ La instalación de esta laptop está en:
 | `postgres-data/` | Cluster PostgreSQL existente; no regenerarlo |
 | `media/` | Imágenes y otros medios subidos |
 | `runtime/pgsql/bin/` | Ejecutables PostgreSQL de esta instalación |
-| `runtime/backend-venv/Scripts/python.exe` | Entorno Python local con `backend/requirements.lock` instalado |
+| `runtime/backend-security-20261207/Scripts/python.exe` | Entorno Python vigente con el lock corregido del 7 de diciembre; seleccionado en `python_path` |
 | `runtime/mailpit-1.34.1/mailpit.exe` | Buzón portable de desarrollo |
 | `services.json` | Configuración privada de SMTP y push |
 | `mailbox/mailpit.db` | Mensajes capturados, persistidos entre reinicios |
@@ -79,6 +79,8 @@ Para una ubicación privada diferente, usar el mismo `ConfigPath` en todos los c
 ```
 
 También puede indicarse `-PythonPath` explícitamente. El valor normal de esta instalación queda guardado en `python_path`, evitando depender del entorno Python de otra copia del repositorio.
+
+La actualización de seguridad del 7 de diciembre conserva el entorno anterior `runtime/backend-venv/` y una copia privada de la configuración. Solo se cambió `python_path` después de verificar el nuevo entorno; base, claves, SMTP y VAPID permanecieron iguales. No volver al entorno anterior para operación habitual: contiene las versiones de dependencias que se corrigieron.
 
 ## Registro y recuperación con correo local
 

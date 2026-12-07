@@ -1,0 +1,54 @@
+{
+  "qaRemoved": true,
+  "tablesCompared": 30,
+  "allRowsUnchanged": false,
+  "changedTables": [
+    "outbox_events",
+    "push_deliveries"
+  ],
+  "scope": "Compare primary rows with snapshot before all QA, after restart",
+  "preservedApplicationTables": [
+    "academic_groups",
+    "academic_records",
+    "access_decisions",
+    "access_requests",
+    "account_audit_events",
+    "alembic_version",
+    "businesses",
+    "careers",
+    "cart_items",
+    "chat_closures",
+    "chat_messages",
+    "chats",
+    "devices",
+    "favorites",
+    "followup_events",
+    "followups",
+    "idempotency_records",
+    "meal_voucher_uses",
+    "media_files",
+    "order_items",
+    "order_transitions",
+    "orders",
+    "product_reviews",
+    "products",
+    "refresh_sessions",
+    "reviews",
+    "users",
+    "verification_tokens"
+  ],
+  "unexpectedChangedTables": [],
+  "queueRows": {
+    "push_deliveries": {
+      "before": 2,
+      "after": 0
+    },
+    "outbox_events": {
+      "before": 24,
+      "after": 0
+    }
+  },
+  "sameDatabaseAndSessionKey": true,
+  "pushConfigUnchanged": true,
+  "mediaUnchanged": true
+}

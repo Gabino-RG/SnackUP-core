@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-07",
+  "branch": "codex/integracion-local-completa",
+  "environment": "Clon temporal de PostgreSQL; API y SMTP locales reales; sin Push ni correo externo",
+  "browser": "Edge con Playwright",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "order": {
+    "id": "873822a9a7154a8f99b5efd2d98f3763",
+    "number": 15,
+    "total": 53.5,
+    "items": [
+      {
+        "productId": "integration-agua",
+        "name": "Agua de jamaica",
+        "quantity": 1
+      },
+      {
+        "productId": "integration-torta",
+        "name": "Torta de pollo",
+        "quantity": 1
+      }
+    ],
+    "physicalPreparation": false,
+    "charge": false
+  },
+  "checks": [
+    {
+      "case": "student-order-kitchen-chat-and-delivery",
+      "passed": true,
+      "createdStatus": 201,
+      "total": 53.5,
+      "kitchenReceivedSameOrder": true,
+      "kitchenMessage": 201,
+      "studentReply": 201,
+      "accepted": 200,
+      "preparing": 200,
+      "ready": 200,
+      "completed": 200,
+      "deliveryCodeFromStudentUi": true,
+      "physicalQrScan": false
+    },
+    {
+      "case": "separate-product-drafts-empty-on-switch",
+      "passed": true
+    },
+    {
+      "case": "product-torta",
+      "passed": true,
+      "status": 201,
+      "productId": "integration-torta",
+      "rating": 1,
+      "comment": "QA-CAL-20261207-2a14 · PLATILLO TORTA: una estrella, reseña independiente.",
+      "draftRestoredVisually": true
+    },
+    {
+      "case": "product-agua",
+      "passed": true,
+      "status": 201,
+      "productId": "integration-agua",
+      "rating": 5,
+      "comment": "QA-CAL-20261207-2a14 · PLATILLO AGUA: cinco estrellas, reseña independiente."
+    },
+    {
+      "case": "reopened-review-state",
+      "passed": true
+    },
+    {
+      "case": "product-reviews-do-not-change-admin",
+      "passed": true,
+      "before": 6,
+      "after": 6
+    },
+    {
+      "case": "business-rating-separate",
+      "passed": true,
+      "status": 201,
+      "rating": 4,
+      "comment": "QA-CAL-20261207-2a14 · CAFETERÍA: general 4, alimentos 5, servicio 3.",
+      "foodRating": 5,
+      "serviceRating": 3
+    },
+    {
+      "case": "business-rating-arrives-admin",
+      "passed": true,
+      "rating": 4,
+      "foodRating": 5,
+      "serviceRating": 3,
+      "careerId": "integration-career",
+      "groupId": "integration-group"
+    },
+    {
+      "case": "admin-charts-first-rating",
+      "passed": true,
+      "general": 4,
+      "service": 3,
+      "food": 5,
+      "histogram4": 1,
+      "careerAverage": 4
+    },
+    {
+      "case": "zero-with-optional-aspects",
+      "passed": true,
+      "status": 201,
+      "request": {
+        "rating": 0,
+        "comment": "QA-CAL-20261207-2a14 · CAFETERÍA CERO: sin valorar alimentos ni servicio."
+      }
+    },
+    {
+      "case": "zero-charts-and-denominators",
+      "passed": true,
+      "general": 2,
+      "opinions": 2,
+      "zeroPercent": 50,
+      "fourPercent": 50,
+      "serviceAverage": 3,
+      "serviceCount": 1,
+      "foodAverage": 5,
+      "foodCount": 1,
+      "careerAverage": 2
+    },
+    {
+      "case": "public-product-review",
+      "passed": true,
+      "product": "integration-torta",
+      "average": 3,
+      "count": 2
+    },
+    {
+      "case": "academic-id-filters-real-ui",
+      "passed": true,
+      "count": 2,
+      "average": 2
+    },
+    {
+      "case": "other-career-excludes-opinions",
+      "passed": true,
+      "count": 0
+    },
+    {
+      "case": "admin-registration-before-approval",
+      "passed": true,
+      "registrationStatus": 202,
+      "confirmationStatus": 204,
+      "loginStatus": 403
+    },
+    {
+      "case": "admin-registration-complete-and-permissions",
+      "passed": true,
+      "approvalStatus": 200,
+      "loginStatus": 200,
+      "masterOnlyRead": 403,
+      "reviewsRead": 200,
+      "masterControlHidden": true
+    },
+    {
+      "case": "admin-network-loss-and-recovery",
+      "passed": true,
+      "previousDataPreserved": true,
+      "visibleError": true,
+      "retryStatus": 200,
+      "filtersPreserved": true
+    }
+  ],
+  "pageErrors": [],
+  "http5xx": [],
+  "automated": {
+    "flutterStudent": 38,
+    "flutterAdmin": 31,
+    "postgres": 35,
+    "total": 104
+  },
+  "limitations": [
+    "Resoluciones móviles emuladas, no teléfono físico en esta intervención",
+    "Correo capturado localmente; no se verificó entrega externa",
+    "Sin prueba de carga ni límites de 2 GB/2 CPU",
+    "Push deshabilitado en el clon para proteger dispositivos originales"
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "startedAt": "2026-12-07T18:17:04.021525+00:00",
+  "testCases": [
+    "tests/test_order_review_state.py",
+    "tests/test_v3_reviews_media.py",
+    "tests/test_v32_features.py",
+    "tests/test_v3_contract.py"
+  ],
+  "scope": "Automated PostgreSQL backend/HTTP/OpenAPI review regressions. Fixtures only in an exclusive empty DB. Not real browser, SMTP or production-load evidence.",
+  "temporaryDatabasePrefix": "snackup_reviews_tests_",
+  "sourceDatabaseMutated": false,
+  "sourceServicesStopped": false,
+  "databaseCreated": true,
+  "databaseRemoved": true,
+  "newVirtualEnvironment": true,
+  "dependencySource": "Existing local runtime/backend-venv/Lib/site-packages via new venv .pth; no downloads.",
+  "sourceSha256": {
+    "tests/test_order_review_state.py": "26aa9bac49707a86cf7af598a3e33d9b2012e2bfb7f1e6bea90b50b6be038637",
+    "tests/test_v3_reviews_media.py": "ecefe31c6ac060ff2071d3fda9e84ed8a7cdbffb45dab9832ba1ba7383308e29",
+    "tests/test_v32_features.py": "57626aeee1945561c6a059ac03763519255abf1600236c9880fde3df52a83885",
+    "tests/test_v3_contract.py": "cd0aae431928670cb1efe909fff5e702c54d5a0fb1e45ab7a73ecca3175fecfa",
+    "contracts/v3.openapi.json": "5be19f58bc67ac6fc47b58eec9deabb9180198cc108827f969424bd01e73daf6"
+  },
+  "emptyDatabaseVerified": true,
+  "postgresVersion": "17.11",
+  "cases": [
+    {
+      "name": "test_owner_detail_tracks_product_reviews_after_reopening_without_rating_business",
+      "class": "tests.test_order_review_state",
+      "seconds": 1.047,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_products_are_scoped_to_the_order_and_independent_of_business_rating",
+      "class": "tests.test_order_review_state",
+      "seconds": 1.058,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_products_are_private_and_not_synthesized_for_other_routes",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.745,
+      "status": "passed"
+    },
+    {
+      "name": "test_review_state_adds_no_product_review_queries_to_order_lists",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.834,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_products_contract_is_additive_and_owner_detail_only",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_rating_preserves_academic_opinion_and_server_aggregates",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 1.067,
+      "status": "passed"
+    },
+    {
+      "name": "test_product_reviews_atomic_purchase_scope_and_privacy",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.958,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_owned_avatar_attachment_and_deletion",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.847,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_purpose_scope_real_mime_and_limit",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.76,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_metadata_transaction_removes_staged_image",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.59,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_pickup_is_audited_after_order_rollback",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.826,
+      "status": "passed"
+    },
+    {
+      "name": "test_review_waiting_for_order_observes_session_revocation[rating]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 1.236,
+      "status": "passed"
+    },
+    {
+      "name": "test_review_waiting_for_order_observes_session_revocation[reviews]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.825,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_previous_routes_and_fifteen_missing_routes_are_now_mounted",
+      "class": "tests.test_v32_features",
+      "seconds": 0.587,
+      "status": "passed"
+    },
+    {
+      "name": "test_cart_favorites_preserve_notes_and_use_current_prices_without_cross_user_access",
+      "class": "tests.test_v32_features",
+      "seconds": 0.7,
+      "status": "passed"
+    },
+    {
+      "name": "test_search_static_routes_wildcard_escape_and_featured_limit",
+      "class": "tests.test_v32_features",
+      "seconds": 0.768,
+      "status": "passed"
+    },
+    {
+      "name": "test_zero_stars_alias_is_single_business_rating_and_public_dto_is_private",
+      "class": "tests.test_v32_features",
+      "seconds": 0.663,
+      "status": "passed"
+    },
+    {
+      "name": "test_scheduled_pickup_closure_postponement_and_deduplicated_alerts",
+      "class": "tests.test_v32_features",
+      "seconds": 0.841,
+      "status": "passed"
+    },
+    {
+      "name": "test_not_picked_up_uses_later_scheduled_time_and_never_returns_stock",
+      "class": "tests.test_v32_features",
+      "seconds": 1.267,
+      "status": "passed"
+    },
+    {
+      "name": "test_voucher_retries_cancellation_confirmation_and_consumption",
+      "class": "tests.test_v32_features",
+      "seconds": 0.687,
+      "status": "passed"
+    },
+    {
+      "name": "test_voucher_campus_midnight_new_day_and_expired_delivery",
+      "class": "tests.test_v32_features",
+      "seconds": 0.572,
+      "status": "passed"
+    },
+    {
+      "name": "test_card_history_statistics_and_no_payment_processing",
+      "class": "tests.test_v32_features",
+      "seconds": 0.943,
+      "status": "passed"
+    },
+    {
+      "name": "test_business_cover_media_cannot_be_deleted_while_referenced",
+      "class": "tests.test_v32_features",
+      "seconds": 0.56,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_participants_discovery_private_outbox_and_physical_deletion",
+      "class": "tests.test_v32_features",
+      "seconds": 0.768,
+      "status": "passed"
+    },
+    {
+      "name": "test_inactive_chat_worker_deletes_messages_and_reopening_gets_new_id",
+      "class": "tests.test_v32_features",
+      "seconds": 0.852,
+      "status": "passed"
+    },
+    {
+      "name": "test_worker_restart_catches_up_previous_day_without_reopening",
+      "class": "tests.test_v32_features",
+      "seconds": 1.364,
+      "status": "passed"
+    },
+    {
+      "name": "test_due_closing_blocks_orders_before_worker_and_manual_close_preserves_orders",
+      "class": "tests.test_v32_features",
+      "seconds": 0.681,
+      "status": "passed"
+    },
+    {
+      "name": "test_voucher_failure_rolls_back_order_number_and_inventory",
+      "class": "tests.test_v32_features",
+      "seconds": 0.631,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_time_rules_use_clock_after_lock_wait[None-409-BUSINESS_CLOSED]",
+      "class": "tests.test_v32_features",
+      "seconds": 0.549,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_time_rules_use_clock_after_lock_wait[2026-10-23T12:06:00-06:00-422-INVALID_SCHEDULE]",
+      "class": "tests.test_v32_features",
+      "seconds": 1.009,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_snapshot_is_valid_standalone_current_and_environment_independent",
+      "class": "tests.test_v3_contract",
+      "seconds": 1.619,
+      "status": "passed"
+    },
+    {
+      "name": "test_real_login_profile_device_and_catalog_match_contract",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.972,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_contract_excludes_private_fields_for_kitchen_and_denies_admin",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.802,
+      "status": "passed"
+    },
+    {
+      "name": "test_controlled_errors_match_envelope_without_reflecting_private_input",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.568,
+      "status": "passed"
+    },
+    {
+      "name": "test_retained_institutional_dtos_are_documented_and_keep_reviews_anonymous",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.624,
+      "status": "passed"
+    }
+  ],
+  "exitCode": 0,
+  "connectionsClosedDuringCleanup": 0,
+  "counts": {
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0
+  },
+  "elapsedSeconds": 34.0,
+  "finishedAt": "2026-12-07T18:17:38.024910+00:00",
+  "passed": true
+}

@@ -1,6 +1,6 @@
 # Calificaciones, registro administrativo y recorrido integrado
 
-Fecha: 7 de diciembre de 2026. Rama: `codex/integracion-local-completa`, sobre `5215dfe71132c4853ab48ed399c96543ad68ef47` con cambios locales. No se publicó ni fusionó la rama.
+Fecha: 7 de diciembre de 2026. Rama: `codex/integracion-local-completa`, sobre `5215dfe71132c4853ab48ed399c96543ad68ef47` con cambios locales. No se publicó ni fusionó la rama durante este ensayo. La publicación posterior del candidato y sus validaciones completas se registran en el [informe de preproducción](qa-preproduccion-2026-12-07.md); los resultados siguientes conservan el alcance y las compilaciones originales de este recorrido.
 
 ## Entorno y conservación
 

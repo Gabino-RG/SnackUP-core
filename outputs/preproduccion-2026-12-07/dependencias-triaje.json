@@ -1,0 +1,651 @@
+{
+  "date": "2026-12-07",
+  "originalRows": 68,
+  "uniqueAdvisories": 49,
+  "duplicateRows": 19,
+  "withdrawn": 0,
+  "packages": {
+    "dnspython": 1,
+    "opentelemetry-api": 1,
+    "pillow": 43,
+    "pyasn1": 4
+  },
+  "severityOSV": {
+    "HIGH": 29,
+    "MODERATE": 15,
+    "CRITICAL": 5
+  },
+  "distinctAdvisories": [
+    {
+      "id": "GHSA-vvf4-9x63-8xvv",
+      "aliasesInReport": [
+        "GHSA-vvf4-9x63-8xvv"
+      ],
+      "name": "dnspython",
+      "lockedVersion": "2.9.0",
+      "severity": "HIGH",
+      "summary": "dnspython has excessive memory and CPU use",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-vvf4-9x63-8xvv"
+    },
+    {
+      "id": "GHSA-mf5v-w3w3-f6cg",
+      "aliasesInReport": [
+        "GHSA-mf5v-w3w3-f6cg"
+      ],
+      "name": "opentelemetry-api",
+      "lockedVersion": "1.45.1",
+      "severity": "MODERATE",
+      "summary": "OpenTelemetry Python API: Denial of service through quadratic-time traceparent parsing",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-mf5v-w3w3-f6cg"
+    },
+    {
+      "id": "GHSA-22hg-r758-rrw9",
+      "aliasesInReport": [
+        "GHSA-22hg-r758-rrw9"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Infinite loop in MIC n_frames when the embedded TIFF",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-22hg-r758-rrw9"
+    },
+    {
+      "id": "GHSA-24rc-8hj2-v98c",
+      "aliasesInReport": [
+        "GHSA-24rc-8hj2-v98c"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: BMP RLE decoder memory-amplification DoS via unbounded delta escape / absolute mode",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-24rc-8hj2-v98c"
+    },
+    {
+      "id": "GHSA-254f-3936-288h",
+      "aliasesInReport": [
+        "GHSA-254f-3936-288h"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: PdfParser can recurse without limit in get_value() and linearize_page_tree()",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-254f-3936-288h"
+    },
+    {
+      "id": "GHSA-27h8-gf7j-v5hc",
+      "aliasesInReport": [
+        "GHSA-27h8-gf7j-v5hc",
+        "PYSEC-2026-4326"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: NULL dereference in ImagingExpand via rank filters on zero-size images",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-27h8-gf7j-v5hc"
+    },
+    {
+      "id": "GHSA-332p-7hrc-92wf",
+      "aliasesInReport": [
+        "GHSA-332p-7hrc-92wf"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "CRITICAL",
+      "summary": "Pillow: Heap buffer overflow in _tiffWriteProc when saving TIFF to BytesIO",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-332p-7hrc-92wf"
+    },
+    {
+      "id": "GHSA-3j72-p6qg-6xp7",
+      "aliasesInReport": [
+        "GHSA-3j72-p6qg-6xp7",
+        "PYSEC-2026-4341"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: TarIO negative size field causes infinite CPU-spin loop",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-3j72-p6qg-6xp7"
+    },
+    {
+      "id": "GHSA-4558-3h8r-v8xp",
+      "aliasesInReport": [
+        "GHSA-4558-3h8r-v8xp",
+        "PYSEC-2026-4327"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: P;2L and P;4L decoders may read 1 to 3 bytes past the passed buffer size",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-4558-3h8r-v8xp"
+    },
+    {
+      "id": "GHSA-462x-pgg6-55fp",
+      "aliasesInReport": [
+        "GHSA-462x-pgg6-55fp"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow tiled-TIFF decoder reads past tile buffer in copy4 (Unpack.c:1290)",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-462x-pgg6-55fp"
+    },
+    {
+      "id": "GHSA-4rm8-3hmm-39fg",
+      "aliasesInReport": [
+        "GHSA-4rm8-3hmm-39fg",
+        "PYSEC-2026-4340"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Reachable undefined behavior in native integer operations, potentially leading to denial of service or logic integrity compromise",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-4rm8-3hmm-39fg"
+    },
+    {
+      "id": "GHSA-4rr5-89j8-mwwm",
+      "aliasesInReport": [
+        "GHSA-4rr5-89j8-mwwm",
+        "PYSEC-2026-4328"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Heap use-after-free when encoding TIFF to an in-memory buffer",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-4rr5-89j8-mwwm"
+    },
+    {
+      "id": "GHSA-58r4-6rv3-gfh8",
+      "aliasesInReport": [
+        "GHSA-58r4-6rv3-gfh8",
+        "PYSEC-2026-4329"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Out-of-bounds access in _imagingmorph on a zero-width image",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-58r4-6rv3-gfh8"
+    },
+    {
+      "id": "GHSA-5x8w-8jj5-q52h",
+      "aliasesInReport": [
+        "GHSA-5x8w-8jj5-q52h",
+        "PYSEC-2026-4330"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "CRITICAL",
+      "summary": "Pillow: Heap buffer overflow in FlashPix (FPX) JPEG decoding leads to code execution",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-5x8w-8jj5-q52h"
+    },
+    {
+      "id": "GHSA-5xm2-6676-qcp9",
+      "aliasesInReport": [
+        "GHSA-5xm2-6676-qcp9"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: APNG background disposal allocates full canvas before decompression bomb check",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-5xm2-6676-qcp9"
+    },
+    {
+      "id": "GHSA-654x-cwwv-5j9c",
+      "aliasesInReport": [
+        "GHSA-654x-cwwv-5j9c",
+        "PYSEC-2026-4336"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Arrow export leaks stale heap memory when PILLOW_ALIGNMENT > 1",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-654x-cwwv-5j9c"
+    },
+    {
+      "id": "GHSA-65qm-jvmh-6pqg",
+      "aliasesInReport": [
+        "GHSA-65qm-jvmh-6pqg"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: GIF seek keeps rejected size after DecompressionBombError, allowing DoS",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-65qm-jvmh-6pqg"
+    },
+    {
+      "id": "GHSA-74r2-7ff9-mjj2",
+      "aliasesInReport": [
+        "GHSA-74r2-7ff9-mjj2"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Quadratic GIF comment concatenation allows DoS in Image.open()",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-74r2-7ff9-mjj2"
+    },
+    {
+      "id": "GHSA-78g4-xqwv-q3g8",
+      "aliasesInReport": [
+        "GHSA-78g4-xqwv-q3g8"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Bundled libopenjp2 2.5.4 in all wheels since 11.1.0 carries OSV-2025-219 heap-buffer-overflow write reachable from Image.open().load()",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-78g4-xqwv-q3g8"
+    },
+    {
+      "id": "GHSA-7mwm-ghpf-9vrm",
+      "aliasesInReport": [
+        "GHSA-7mwm-ghpf-9vrm",
+        "PYSEC-2026-4331"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Double free in ImagingScaleAffine on calloc failure via Image.transform",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-7mwm-ghpf-9vrm"
+    },
+    {
+      "id": "GHSA-8g5g-8vmr-9782",
+      "aliasesInReport": [
+        "GHSA-8g5g-8vmr-9782",
+        "PYSEC-2026-4332"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "CRITICAL",
+      "summary": "Pillow: Heap buffer overflow in ImagingJpegDecode",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-8g5g-8vmr-9782"
+    },
+    {
+      "id": "GHSA-9v9v-9qvf-h2hj",
+      "aliasesInReport": [
+        "GHSA-9v9v-9qvf-h2hj",
+        "PYSEC-2026-4343"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Heap over-read in WMF/EMF rendering via 16-bit dimension truncation (Windows builds)",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-9v9v-9qvf-h2hj"
+    },
+    {
+      "id": "GHSA-c6hw-5grf-ff96",
+      "aliasesInReport": [
+        "GHSA-c6hw-5grf-ff96"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: OOB read in TiffDecode.c tile and RGBA paths leaks heap memory into pixels",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-c6hw-5grf-ff96"
+    },
+    {
+      "id": "GHSA-cp9v-662q-vvx9",
+      "aliasesInReport": [
+        "GHSA-cp9v-662q-vvx9",
+        "PYSEC-2026-4333"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: NULL pointer dereference in Image.merge via an unvalidated band 0",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-cp9v-662q-vvx9"
+    },
+    {
+      "id": "GHSA-f2g6-542v-9j58",
+      "aliasesInReport": [
+        "GHSA-f2g6-542v-9j58"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Infinite loop in PdfParser.rewrite_pages on page tree Parent cycle",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-f2g6-542v-9j58"
+    },
+    {
+      "id": "GHSA-fc9g-5qg7-mf45",
+      "aliasesInReport": [
+        "GHSA-fc9g-5qg7-mf45"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Quadratic GIF comment copying during save",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-fc9g-5qg7-mf45"
+    },
+    {
+      "id": "GHSA-g4qv-2jxx-769h",
+      "aliasesInReport": [
+        "GHSA-g4qv-2jxx-769h",
+        "PYSEC-2026-4342"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: PNG eXIf chunk makes EXIF parsing run in quadratic time",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-g4qv-2jxx-769h"
+    },
+    {
+      "id": "GHSA-g7cr-3p24-7wf7",
+      "aliasesInReport": [
+        "GHSA-g7cr-3p24-7wf7"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Heap buffer overflow writing JPEG comment after ICC profile fills buffer",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-g7cr-3p24-7wf7"
+    },
+    {
+      "id": "GHSA-g842-9rc4-69pw",
+      "aliasesInReport": [
+        "GHSA-g842-9rc4-69pw",
+        "PYSEC-2026-4338"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Decompression bomb check bypass in SpiderImagePlugin.seek() leads to unbounded allocation DoS",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-g842-9rc4-69pw"
+    },
+    {
+      "id": "GHSA-gg2r-wvfm-q9rx",
+      "aliasesInReport": [
+        "GHSA-gg2r-wvfm-q9rx"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: MSP RLE decoder expands a tiny file into unbounded memory",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-gg2r-wvfm-q9rx"
+    },
+    {
+      "id": "GHSA-j4m9-6w36-pw47",
+      "aliasesInReport": [
+        "GHSA-j4m9-6w36-pw47"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Invalid free in FreeType glyph rendering when a stroker is active",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-j4m9-6w36-pw47"
+    },
+    {
+      "id": "GHSA-jg86-v3jv-hrpm",
+      "aliasesInReport": [
+        "GHSA-jg86-v3jv-hrpm"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Quadratic-time DoS in PDF save_all (PdfParser.next_object_id)",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-jg86-v3jv-hrpm"
+    },
+    {
+      "id": "GHSA-mrfp-p49p-3hf2",
+      "aliasesInReport": [
+        "GHSA-mrfp-p49p-3hf2"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow PDF append accepts malformed shared page-tree DAG causing resource exhaustion",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-mrfp-p49p-3hf2"
+    },
+    {
+      "id": "GHSA-p4wg-p73j-c528",
+      "aliasesInReport": [
+        "GHSA-p4wg-p73j-c528"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Unbounded recursion parsing a PDF page tree or trailer chain (incomplete fix for CVE-2026-42310)",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-p4wg-p73j-c528"
+    },
+    {
+      "id": "GHSA-p8hx-v2p6-rp84",
+      "aliasesInReport": [
+        "GHSA-p8hx-v2p6-rp84",
+        "PYSEC-2026-4337"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Decompression-bomb protection bypass via multi-frame seek() in MPO and DCX (MpoImageFile.seek / DcxImageFile.seek)",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-p8hx-v2p6-rp84"
+    },
+    {
+      "id": "GHSA-pchr-8j38-3x4p",
+      "aliasesInReport": [
+        "GHSA-pchr-8j38-3x4p",
+        "PYSEC-2026-4334"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: TIFF encoder ColorMap plane-size mismatch causes a heap out-of-bounds read",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-pchr-8j38-3x4p"
+    },
+    {
+      "id": "GHSA-q45j-58j2-45rg",
+      "aliasesInReport": [
+        "GHSA-q45j-58j2-45rg"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: TiffDecode returns uninitialized memory as pixels for short JPEG strips",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-q45j-58j2-45rg"
+    },
+    {
+      "id": "GHSA-rfgq-q3w2-pmv2",
+      "aliasesInReport": [
+        "GHSA-rfgq-q3w2-pmv2"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Image.quantize() with empty palette leaks uninitialized stack memory",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-rfgq-q3w2-pmv2"
+    },
+    {
+      "id": "GHSA-v9pv-5gc8-w2m6",
+      "aliasesInReport": [
+        "GHSA-v9pv-5gc8-w2m6",
+        "PYSEC-2026-4339"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "CRITICAL",
+      "summary": "Pillow multi-frame loaders can reuse stale native image storage after mode transitions",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-v9pv-5gc8-w2m6"
+    },
+    {
+      "id": "GHSA-vx6w-vv9f-6gvg",
+      "aliasesInReport": [
+        "GHSA-vx6w-vv9f-6gvg"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: EPS load(scale) lets Ghostscript render past the decompression bomb limit",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-vx6w-vv9f-6gvg"
+    },
+    {
+      "id": "GHSA-w889-685w-c8fh",
+      "aliasesInReport": [
+        "GHSA-w889-685w-c8fh"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "CRITICAL",
+      "summary": "Pillow: Argument Injection in Ghostscript call, potentially leading into RCE",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-w889-685w-c8fh"
+    },
+    {
+      "id": "GHSA-wqgw-9xfh-qf2g",
+      "aliasesInReport": [
+        "GHSA-wqgw-9xfh-qf2g"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: Memory DoS in TIFF and EXIF IFD parsing via overlapping tag data",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-wqgw-9xfh-qf2g"
+    },
+    {
+      "id": "GHSA-xcvg-w56q-r89m",
+      "aliasesInReport": [
+        "GHSA-xcvg-w56q-r89m"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": "Pillow: Heap buffer overflow saving TIFF with libtiff when tags override image size",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-xcvg-w56q-r89m"
+    },
+    {
+      "id": "GHSA-xgh8-jp6q-p5x8",
+      "aliasesInReport": [
+        "GHSA-xgh8-jp6q-p5x8",
+        "PYSEC-2026-4335"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "MODERATE",
+      "summary": "Pillow: ReDoS in XbmImagePlugin: 512-byte file stalls Image.open() for minutes",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-xgh8-jp6q-p5x8"
+    },
+    {
+      "id": "GHSA-xvh5-g6gv-559v",
+      "aliasesInReport": [
+        "GHSA-xvh5-g6gv-559v",
+        "PYSEC-2026-4363"
+      ],
+      "name": "pillow",
+      "lockedVersion": "12.3.0",
+      "severity": "HIGH",
+      "summary": " Pillow: Memory disclosure and segfault in libtiff encoder via crafted TIFF tags",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-xvh5-g6gv-559v"
+    },
+    {
+      "id": "GHSA-2qm8-x737-gmw5",
+      "aliasesInReport": [
+        "GHSA-2qm8-x737-gmw5"
+      ],
+      "name": "pyasn1",
+      "lockedVersion": "0.6.4",
+      "severity": "HIGH",
+      "summary": "pyasn1 has quadratic CPU consumption in constructed BIT STRING decoding",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-2qm8-x737-gmw5"
+    },
+    {
+      "id": "GHSA-9m75-vc3g-4x39",
+      "aliasesInReport": [
+        "GHSA-9m75-vc3g-4x39"
+      ],
+      "name": "pyasn1",
+      "lockedVersion": "0.6.4",
+      "severity": "HIGH",
+      "summary": "pyasn1 has quadratic-time denial of service in constructed string and indefinite-length ANY decoding",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-9m75-vc3g-4x39"
+    },
+    {
+      "id": "GHSA-fm9c-5rcf-2q5p",
+      "aliasesInReport": [
+        "GHSA-fm9c-5rcf-2q5p"
+      ],
+      "name": "pyasn1",
+      "lockedVersion": "0.6.4",
+      "severity": "HIGH",
+      "summary": "pyasn1 has quadratic CPU use in schemaless BER/CER/DER container decoding",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-fm9c-5rcf-2q5p"
+    },
+    {
+      "id": "GHSA-mm57-4v3p-rchx",
+      "aliasesInReport": [
+        "GHSA-mm57-4v3p-rchx"
+      ],
+      "name": "pyasn1",
+      "lockedVersion": "0.6.4",
+      "severity": "HIGH",
+      "summary": "pyasn1 has quadratic-complexity denial of service in binary REAL decoding",
+      "withdrawn": null,
+      "url": "https://osv.dev/vulnerability/GHSA-mm57-4v3p-rchx"
+    }
+  ],
+  "patchedVersions": {
+    "pillow": "13.0.0",
+    "dnspython": "2.9.2",
+    "opentelemetry-api": "1.45.2",
+    "pyasn1": "0.6.5"
+  },
+  "patchedAudit": {
+    "packageVersionsChecked": 209,
+    "findings": 0,
+    "source": "dependencias-osv-corregidas.json"
+  },
+  "validation": {
+    "pipCheck": true,
+    "mediaTestsPassed": 7,
+    "mediaTestsDeselected": 18,
+    "mediaTestsSeconds": 8.75,
+    "fullPostgresSuite": "Delegated; pending at the time of this report"
+  },
+  "runtime": "New isolated venv backend-security-20261207; original runtime unmodified",
+  "flutterLocksChanged": false,
+  "sourceDateRange": {
+    "firstPublished": "2026-10-19T21:17:07.747Z",
+    "lastPublished": "2026-11-13T20:19:13Z"
+  }
+}

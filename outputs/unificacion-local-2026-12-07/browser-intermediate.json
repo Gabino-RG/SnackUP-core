@@ -1,0 +1,316 @@
+{
+  "scope": "PostgreSQL temporal; pantallas reales; correos SMTP locales",
+  "networkErrors": [],
+  "pageErrors": [
+    {
+      "role": "restablecer-alumno",
+      "error": ""
+    },
+    {
+      "role": "enlace-reutilizado",
+      "error": ""
+    }
+  ],
+  "authEvents": [
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "alumno",
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "alumno",
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 403
+    },
+    {
+      "role": "confirmacion-alumno",
+      "method": "GET",
+      "path": "/api/v1/auth/verify-email",
+      "status": 200
+    },
+    {
+      "role": "confirmacion-alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/verify-email",
+      "status": 204
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "role": "recuperacion-alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "recuperacion-alumno",
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "recuperacion-alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/forgot-password",
+      "status": 204
+    },
+    {
+      "role": "restablecer-alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "restablecer-alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/reset-password",
+      "status": 204
+    },
+    {
+      "role": "restablecer-alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 204
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "alumno",
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "alumno",
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 401
+    },
+    {
+      "role": "alumno",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "role": "enlace-reutilizado",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "enlace-reutilizado",
+      "method": "POST",
+      "path": "/api/v1/auth/reset-password",
+      "status": 422
+    },
+    {
+      "role": "cocina",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "cocina",
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "cocina",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/forgot-password",
+      "status": 204
+    },
+    {
+      "role": "restablecer-cocina",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/reset-password",
+      "status": 204
+    },
+    {
+      "role": "cocina",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/login",
+      "status": 200
+    },
+    {
+      "role": "administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "administracion",
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/forgot-password",
+      "status": 204
+    },
+    {
+      "role": "restablecer-administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/reset-password",
+      "status": 204
+    },
+    {
+      "role": "administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/login",
+      "status": 200
+    },
+    {
+      "role": "registro-cocina",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "registro-cocina",
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "registro-cocina",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/register",
+      "status": 202
+    },
+    {
+      "role": "confirmacion-cocina",
+      "method": "GET",
+      "path": "/api/v1/auth/verify-email",
+      "status": 200
+    },
+    {
+      "role": "confirmacion-cocina",
+      "method": "POST",
+      "path": "/api/v1/auth/verify-email",
+      "status": 204
+    },
+    {
+      "role": "acceso-cocina-pendiente",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "role": "acceso-cocina-pendiente",
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "status": 200
+    },
+    {
+      "role": "acceso-cocina-pendiente",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/login",
+      "status": 403
+    },
+    {
+      "role": "administracion",
+      "method": "GET",
+      "path": "/api/legacy/v1/admin/access-requests",
+      "status": 200
+    },
+    {
+      "role": "acceso-cocina-pendiente",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/login",
+      "status": 403
+    },
+    {
+      "role": "administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/admin/access-requests/654fc829e451459aab6e7d0b31225cc1/decision",
+      "status": 409
+    },
+    {
+      "role": "acceso-cocina-pendiente",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/login",
+      "status": 403
+    },
+    {
+      "role": "administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/admin/access-requests/654fc829e451459aab6e7d0b31225cc1/decision",
+      "status": 409
+    },
+    {
+      "role": "administracion",
+      "method": "GET",
+      "path": "/api/legacy/v1/admin/access-requests",
+      "status": 200
+    },
+    {
+      "role": "administracion",
+      "method": "GET",
+      "path": "/api/legacy/v1/admin/access-requests",
+      "status": 200
+    },
+    {
+      "role": "administracion",
+      "method": "POST",
+      "path": "/api/legacy/v1/admin/access-requests/654fc829e451459aab6e7d0b31225cc1/decision",
+      "status": 200
+    },
+    {
+      "role": "administracion",
+      "method": "GET",
+      "path": "/api/legacy/v1/admin/access-requests",
+      "status": 200
+    },
+    {
+      "role": "acceso-cocina-pendiente",
+      "method": "POST",
+      "path": "/api/legacy/v1/auth/login",
+      "status": 200
+    }
+  ]
+}

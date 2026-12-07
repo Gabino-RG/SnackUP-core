@@ -1,0 +1,9 @@
+{
+  "startTwiceReusedProcess": true,
+  "stopReleasedAllFourPorts": true,
+  "restartReady": true,
+  "mailMessagesBefore": 8,
+  "mailMessagesAfter": 8,
+  "mailboxPreserved": true,
+  "postgresVersion": "17.11"
+}
