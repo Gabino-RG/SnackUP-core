@@ -1,8 +1,8 @@
 # Preparación y validación de entrega · 7 de diciembre de 2026
 
-Código del candidato: `0d4721c8c6126037d28bc1184b873e597d8a37a3`, rama `codex/integracion-local-completa`. La rama de respaldo permanece en `006ef99e461d1ced33116ef338bcf3e9d7b2ec4d`. No hubo fusión en otras ramas ni despliegue institucional.
+Rama de trabajo: `codex/integracion-local-completa`. La última revisión publicada con sus jobs funcionales aprobados es `0cfe499de050721459659a250eeb0706cbbea0c8`. El candidato actual añade cambios locales de admisión, paginación e instrumentación todavía **EN VALIDACIÓN**. El ensayo completo de carga conservado corresponde a `0d4721c8c6126037d28bc1184b873e597d8a37a3`. La rama de respaldo permanece en `006ef99e461d1ced33116ef338bcf3e9d7b2ec4d`. No hubo fusión en otras ramas ni despliegue institucional.
 
-**Estado:** candidato funcional validado en Windows y Linux; **no aprobado para 1,000 alumnos con actividad mixta en el perfil de 2 CPU/2 GiB**. La aceptación del entorno institucional sigue pendiente. Este informe no declara una aplicación libre de todo defecto ni sustituye pruebas en el servidor definitivo.
+**Estado actual: EN VALIDACIÓN.** Las revisiones anteriores tienen la evidencia funcional de Windows y Linux detallada abajo; los cambios actuales aprobaron la regresión conjunta de Windows y todavía necesitan completar Linux y la carga real. **No aprobado para 1,000 alumnos con actividad mixta en el perfil de 2 CPU/2 GiB.** La aceptación del entorno institucional sigue pendiente. Este informe no declara una aplicación libre de todo defecto ni sustituye pruebas en el servidor definitivo.
 
 ## Correcciones de esta entrega
 
@@ -15,7 +15,7 @@ Código del candidato: `0d4721c8c6126037d28bc1184b873e597d8a37a3`, rama `codex/i
 - CI: se añadieron análisis, pruebas y compilaciones de los paneles, consulta de avisos conocidos y 12 comprobaciones de acceso en dos motores y dos tamaños.
 - Se incorporan las correcciones de instalación/recuperación y calificaciones documentadas en sus ensayos específicos del mismo día.
 
-## Pruebas locales definitivas
+## Pruebas locales de la entrega inicial
 
 | Grupo | Resultado | Alcance |
 |---|---|---|
@@ -32,7 +32,7 @@ Las 562 pruebas incluyen medios, preflight y las regresiones dirigidas; no se vu
 
 El intento de lanzar los binarios descargables de Chromium/WebKit en Windows no pudo iniciarlos porque faltaban sus ejecutables. Se conservó como fallo de preparación y se ejecutó Edge instalado, sin sustituir respuestas HTTP. Chromium y WebKit sí se comprobaron en Linux. Las capturas locales esperan a que termine la animación de validación de Flutter; no se modificó el color de la UI para la captura.
 
-## GitHub Actions del candidato
+## GitHub Actions del candidato inicial `0d4721c`
 
 | Ejecución | Resultado observado |
 |---|---|
@@ -59,6 +59,40 @@ La comprobación de navegadores conserva ahora diagnósticos acotados al fallar:
 Se comprobó el diagnóstico abortando exclusivamente la petición de opciones de acceso en un navegador de prueba: el resultado siguió siendo fallido, guardó el error de red y la captura anónima, y la UI mostró su aviso de conexión. Es un [fallo inducido para verificar la instrumentación](../outputs/preproduccion-2026-12-07/diagnostico-fallo-inducido/validacion-instrumentacion.json), no un defecto espontáneo ni una prueba de carga.
 
 Después del cambio se recompilaron los tres portales como lote `fb99778e0da34d9da8f72d26c4e3cf9a`, con huella de fuentes `20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf`. La instalación principal volvió a iniciar y [Edge aprobó nuevamente sus seis accesos](../outputs/preproduccion-2026-12-07/navegador-edge-lock-fix.json). Las compilaciones anteriores se conservan. Esta repetición no sustituye las pruebas físicas pendientes.
+
+## GitHub Actions posterior: `0cfe499`
+
+Los jobs funcionales ejecutados sobre `0cfe499de050721459659a250eeb0706cbbea0c8` aprobaron en su primer intento. Corresponden a la corrección de Web Locks y sus diagnósticos; **no incluyen la validación de los cambios locales de rendimiento descritos en la sección siguiente**.
+
+| Ejecución | Resultado observado en ese SHA |
+|---|---|
+| [Alumnos](https://github.com/Gabino-RG/SnackUP-core/actions/runs/47908956811) | Análisis, 79 pruebas habituales, cuatro pruebas reales de Web Locks en Google Chrome 158.0.8127.88 y compilación release aprobados. |
+| [Backend/PostgreSQL](https://github.com/Gabino-RG/SnackUP-core/actions/runs/47908956986/job/146940917475) | 551 aprobadas, 13 omisiones de controles exclusivos de Windows. OSV: 209 versiones exactas consultadas, cero avisos dentro de ese alcance. |
+| [Contenedor Linux](https://github.com/Gabino-RG/SnackUP-core/actions/runs/47908956986/job/146940916886) | Tres portales compilados, dos pruebas de supervisor/backup Linux, 42 comprobaciones HTTP/Socket.IO antes y 42 después del reinicio, 12/12 formularios anónimos Chromium/WebKit en PC y tamaño móvil; limpieza aprobada. |
+| [Carga pesimista](https://github.com/Gabino-RG/SnackUP-core/actions/runs/47908956313) | Omitida por no llevar el marcador de carga. **No es una prueba de carga aprobada**; permanece el resultado fallido de `0d4721c`. |
+
+[Estado de CI y límites de interpretación](../outputs/produccion-2026-12-07/github-0cfe499/estado-ci.json), [manifiesto de artifacts con hashes comprobados](../outputs/produccion-2026-12-07/github-0cfe499/artifact-manifest.json). Los casos repetidos no se suman como pruebas distintas. Los formularios anónimos no prueban inicio de sesión ni pedidos; el certificado de prueba no acredita HTTPS institucional. El timeout del primer intento documental `c5c103a` conserva su resultado y su causa no demostrada.
+
+## Candidato actual de rendimiento — EN VALIDACIÓN
+
+Se preparan cuatro cambios sobre `0cfe499`, todavía sin un resultado de carga que permita reemplazar el ensayo fallido anterior:
+
+- **Reserva de admisión para mutaciones:** con once plazas generales y una mutación simultánea, lecturas y accesos de login utilizan hasta diez plazas; queda capacidad para mutar cuando hay presión de lecturas. Se mantiene el semáforo general, la serialización de mutaciones, el plazo total de espera y la liberación al terminar la operación y su limpieza. `capacity=1` continúa funcionando. No se concede prioridad por roles declarados en cabeceras ni se omite autorización. La plaza reservada no se presta a lecturas cuando está ociosa; su costo de rendimiento necesita medición. Las consultas operativas de Cocina todavía comparten la clase de lecturas.
+- **Paginación con menos consultas:** `_page_rows` evita `COUNT` únicamente cuando la primera página contiene menos elementos que el límite, incluida una primera página vacía. Conserva `COUNT` para páginas completas o posteriores, además de filtros, orden y formato de respuesta. La autorización continúa consultando el estado vigente; no se añadió una caché de permisos.
+- **Diagnóstico de HTTP 503:** cada operación del generador registra un contador por código de error permitido o `UNKNOWN`. No guarda cuerpos, mensajes, tokens ni valores arbitrarios. Los tiempos, estados HTTP, políticas de reintento y criterios de aprobación se mantienen; registrar el origen de un rechazo no lo convierte en éxito.
+- **Comparación A/B de uno y dos workers:** el marcador explícito `[load-2gib-ab]` prepara ambos perfiles del mismo SHA, con `fail-fast: false`, recursos y artifacts separados por perfil, y concurrencia separada por SHA/worker. El perfil predeterminado sigue usando uno. Ambos conservan app/PostgreSQL/TLS de 1,152/512/384 MiB, CPU 0–1, duraciones y SLO. Dos workers son procesos API: permiten hasta 30 conexiones de sus pools, dos mutaciones y cuatro verificadores Argon2 agregados, dentro del mismo presupuesto; no significan dos hilos. Debe compararse el hardware asignado a cada runner antes de atribuir diferencias únicamente a los workers.
+
+Validación dirigida ya terminada:
+
+| Grupo | Evidencia observada | Límite |
+|---|---|---|
+| Admisión e identidad/operaciones | 119 aprobadas, siete omitidas: seis requieren PostgreSQL y una Redis. Incluye 16 casos nuevos de admisión. Los tres casos de presión GET/login agotaban el plazo de la mutación antes y permiten ejecutarla después. | Pruebas locales con fixtures aislados; pendiente completar los servicios reales en la suite conjunta. |
+| Paginación | 12/12 casos SQLite, incluyendo privacidad y revocación. Microperfil PostgreSQL 17.11: 3,240 GET secuenciales entre las variantes evaluadas; el ciclo locales/productos/pedidos vacíos pasa de 14 a 11 SELECT en la variante elegida. | ASGI dentro del proceso, sin red/TLS, concurrencia ni límite de dos CPU. No acredita capacidad para 1,000 usuarios. |
+| Instrumentación y A/B | 119 casos distintos aprobados tanto con entorno predeterminado como con `WORKERS=2`; validación Compose real para selección omitida/uno/dos, mismo presupuesto, y rechazo de cuatro. | Comprueba el instrumento y su configuración; no ejecutó la carga de ninguno de los dos perfiles. |
+
+Evidencia mínima: [admisión y skips exactos](../outputs/produccion-2026-12-07/admision-reserva-resultados.json), [microperfil de lecturas y decisión](../outputs/preproduccion-2026-12-07/perfil-lecturas-0fb63f4a353245cba881d066603f0d13/comparacion.json), [12 casos de paginación](../outputs/preproduccion-2026-12-07/lecturas-12-casos-sqlite.xml), [pruebas del instrumento A/B](../outputs/preproduccion-2026-12-07/worker-ab-tests.json), [configuración A/B](../outputs/preproduccion-2026-12-07/worker-ab-config-validation.json). Las dos selecciones de 119 casos cubren grupos diferentes y contienen regresiones reutilizadas; no se presenta su suma como cobertura distinta de toda la aplicación.
+
+La nueva suite completa con PostgreSQL 17.11, Redis 7.4.11 y Caddy 2.11.8 terminó con **640 aprobadas, cero fallos y dos omisiones de controles exclusivos de Linux**, en 244.88 s de pytest. Las fuentes y las 85 versiones fijadas permanecieron estables; también se verificaron los 19 archivos adicionales de carga y workflows. La base temporal se eliminó, Redis dedicado se detuvo y la huella de la principal continuó idéntica: 30 tablas y 586 filas. [Resultado y casos](../outputs/preproduccion-2026-12-07/backend-postgres-8d31570a83f8437087509cdd7c0f75f2/resultados.json), [log](../outputs/preproduccion-2026-12-07/backend-postgres-8d31570a83f8437087509cdd7c0f75f2/pytest.log), [fuentes adicionales estables](../outputs/preproduccion-2026-12-07/fullsuite-extra-sources-result.json). Estos 640 incluyen las regresiones dirigidas; no se suman otra vez. Sigue pendiente ejecutar Linux y la matriz real de carga con fuentes identificadas, sin modificar umbrales ni borrar el resultado fallido anterior. Las mejoras de código, los microperfiles y la preparación de CI **no autorizan declarar resuelto el objetivo de 1,000 alumnos**. La instalación y los datos principales no se utilizaron como base de carga; la aceptación física y los recursos de TI siguen pendientes según las secciones finales.
 
 ## Datos y operación local
 

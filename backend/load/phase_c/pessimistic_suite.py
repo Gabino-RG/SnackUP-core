@@ -34,6 +34,14 @@ STEADY_SECONDS = 90
 REALTIME_SECONDS = 300
 MIXED_SECONDS = 600
 
+# Only these server-defined HTTP 503 codes may enter public reports. Never
+# serialize an arbitrary code, message, body, header, URL or exception detail.
+SERVICE_UNAVAILABLE_CODES = frozenset({
+    'SERVICE_BUSY', 'DATABASE_UNAVAILABLE', 'SERVICE_UNAVAILABLE',
+    'CODE_GENERATION_UNAVAILABLE', 'EMAIL_UNAVAILABLE',
+    'INSTITUTION_NOT_CONFIGURED', 'GOOGLE_DISABLED',
+})
+
 
 @dataclass
 class Response:
@@ -44,6 +52,15 @@ class Response:
 
     def tuple(self):
         return self.status, self.body, self.raw
+
+
+def service_unavailable_code(response):
+    """Classify 503s without letting untrusted response strings enter reports."""
+    if response.status != 503:
+        return None
+    error = response.body.get('error') if isinstance(response.body, dict) else None
+    code = error.get('code') if isinstance(error, dict) else None
+    return code if isinstance(code, str) and code in SERVICE_UNAVAILABLE_CODES else 'UNKNOWN'
 
 
 def automatic_retry_delay(response, jitter):
@@ -108,21 +125,23 @@ async def execute_all(names, execute):
     return results
 
 
-async def execute_measured(name, execute, inspect):
+async def execute_measured(name, execute, inspect, expected_workers=1):
     """Keep capacity failures, but do not measure requests against a dead stack."""
-    from .verify_pessimistic_limits import scenario_preflight, validate_history
+    from .verify_pessimistic_limits import scenario_preflight, validate_history, worker_count
+    expected_workers = worker_count(expected_workers)
     before = await inspect()
-    ready = scenario_preflight(before)
+    ready = scenario_preflight(before, expected_workers=expected_workers)
     if not ready['success']:
         return {'scenario': name, 'success': False, 'elapsedSeconds': 0,
+                'expectedApiWorkers': expected_workers,
                 'executionState': 'blocked_infrastructure', 'measurementValid': False,
                 'failures': {'Infrastructure was not healthy and constrained before the scenario': 1},
                 'infrastructureBefore': ready}
     report = await execute(name)
     after = await inspect()
-    after_check = scenario_preflight(after)
-    continuity = validate_history([before, after])
-    report.update(infrastructureBefore=ready, infrastructureAfter=after_check)
+    after_check = scenario_preflight(after, expected_workers=expected_workers)
+    continuity = validate_history([before, after], expected_workers=expected_workers)
+    report.update(infrastructureBefore=ready, infrastructureAfter=after_check, expectedApiWorkers=expected_workers)
     report['executionState'] = report.get('executionState', 'executed')
     report['measurementValid'] = (continuity['success'] and after_check['success']
                                   and report['executionState'] == 'executed' and bool(report.get('metrics')))
@@ -134,8 +153,11 @@ async def execute_measured(name, execute, inspect):
 
 class PessimisticRun(runner.Run):
     def __init__(self, args):
+        from .verify_pessimistic_limits import worker_count
+        self.expected_workers = worker_count(getattr(args, 'expected_workers', 1))
         super().__init__(args)
         self.coverage = Counter()
+        self.error_codes = defaultdict(Counter)
         self.created_orders = {}
         self.hook_tasks = []
         self.probe = None
@@ -196,6 +218,9 @@ class PessimisticRun(runner.Run):
         if name:
             self.samples[name].append((time.perf_counter() - start) * 1000)
             self.statuses[name][result.status] += 1
+            code = service_unavailable_code(result)
+            if code is not None:
+                self.error_codes[name][code] += 1
         if (self.probe and method == 'POST' and path.endswith('/complete') and result.status == 200
                 and result.body.get('id') in self.created_orders):
             state = self.created_orders[result.body['id']]
@@ -204,6 +229,14 @@ class PessimisticRun(runner.Run):
 
     async def request(self, method, path, who=None, name=None, **kwargs):
         return (await self.request_full(method, path, who, name, **kwargs)).tuple()
+
+    def request_metrics(self):
+        # Additive metadata: existing latency/status fields and failure gates
+        # stay unchanged. errorCodes counts HTTP 503 only; {} means none seen.
+        return {name: {'count': len(values), 'p50Ms': runner.quantile(values, .5),
+            'p95Ms': runner.quantile(values, .95), 'p99Ms': runner.quantile(values, .99),
+            'status': dict(self.statuses[name]), 'errorCodes': dict(self.error_codes[name])}
+            for name, values in self.samples.items()}
 
     async def purchase(self, who, business=None, product=None, key=None, metric='create'):
         result = await super().purchase(who, business, product, key, metric)
@@ -512,7 +545,7 @@ class PessimisticRun(runner.Run):
     def resource_summary(self):
         by_pid = defaultdict(list)
         for sample in self.worker_samples:
-            self.check(len(sample['workers']) == 1, 'Expected exactly one API worker')
+            self.check(len(sample['workers']) == self.expected_workers, 'API worker count differs from selected profile')
             for row in sample['workers']:
                 by_pid[row['pid']].append((sample['time'], row['cpuSeconds'], row['rssBytes']))
         workers = [{'pid': pid, 'peakRssMiB': max(row[2] for row in rows) / 2**20,
@@ -522,7 +555,7 @@ class PessimisticRun(runner.Run):
                     for sample in self.monitor), default=0) / 2**20
         self.check(bool(workers) and bool(self.monitor), 'Resource monitoring unavailable')
         self.check(peak <= 2048, 'Combined service memory exceeds 2048 MiB')
-        self.check(len(workers) == 1, 'API worker restarted or monitoring saw multiple workers')
+        self.check(len(workers) == self.expected_workers, 'API worker restarted or monitoring differs from selected profile')
         if self.args.scenario == 'logins':
             self.check(all(worker['peakRssMiB'] < 400 for worker in workers), 'Login worker RSS >=400 MiB')
         cpu = [(sample['elapsed'], sum(float(row['CPUPerc'].rstrip('%')) for row in sample['containers']) / 2)
@@ -539,7 +572,9 @@ class PessimisticRun(runner.Run):
             stages.append({**stage, 'meanTwoCpuUtilizationPercent': sum(values) / len(values) if values else None,
                            'p95TwoCpuUtilizationPercent': runner.quantile(values, .95), 'cpuCriterionPassed': cpu_pass})
         return {'budgetMiB': 2048, 'sharedCpuCount': 2, 'workers': workers, 'peakContainersMiB': peak,
-                'readingStages': stages, 'workerBalanceCriterion': 'not applicable: one worker'}
+                'expectedApiWorkers': self.expected_workers, 'readingStages': stages,
+                'workerBalanceCriterion': ('not applicable: one worker' if self.expected_workers == 1
+                    else 'observed only: this profile has no CPU balance SLO')}
 
     async def run_case(self):
         self.started = time.monotonic()
@@ -584,10 +619,9 @@ class PessimisticRun(runner.Run):
                 self.check(codes[500] == codes[0] == 0, name + ' internal/transport errors')
             self.auth_path.write_text(json.dumps(self.sessions), encoding='utf-8')
             self.auth_path.chmod(0o600)
-            metrics = {name: {'count': len(values), 'p50Ms': runner.quantile(values, .5),
-                'p95Ms': runner.quantile(values, .95), 'p99Ms': runner.quantile(values, .99),
-                'status': dict(self.statuses[name])} for name, values in self.samples.items()}
+            metrics = self.request_metrics()
             report = {'scenario': self.args.scenario, 'profile': '2cpu-2gib-total', 'quick': False,
+                'expectedApiWorkers': self.expected_workers,
                 'commit': os.environ.get('GITHUB_SHA'), 'elapsedSeconds': time.monotonic() - self.started,
                 'success': not self.failures, 'failures': dict(Counter(self.failures)), 'details': self.details,
                 'metrics': metrics, 'resources': self.monitor, 'transport': self.transport,
@@ -600,7 +634,8 @@ class PessimisticRun(runner.Run):
 
 
 async def run_suite(args):
-    from .verify_pessimistic_limits import sample_limits, validate_history
+    from .verify_pessimistic_limits import sample_limits, selected_workers, validate_history
+    expected_workers = selected_workers()
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     names = SCENARIOS if args.scenario == 'all' else (args.scenario,)
@@ -635,7 +670,7 @@ async def run_suite(args):
     monitor = asyncio.create_task(monitor_limits())
     async def execute_case(name):
         case_args = argparse.Namespace(fixtures=args.fixtures, output=str(output / (name + '.json')),
-                                       scenario=name, profile='pessimistic', quick=False)
+                                       scenario=name, profile='pessimistic', quick=False, expected_workers=expected_workers)
         try:
             case = PessimisticRun(case_args)
             case.tls_context, case.transport = context, transport
@@ -646,7 +681,7 @@ async def run_suite(args):
                       'failures': {'Scenario initialization/reporting: ' + type(error).__name__: 1}}
         return report
     async def execute(name):
-        report = await execute_measured(name, execute_case, inspect)
+        report = await execute_measured(name, execute_case, inspect, expected_workers=expected_workers)
         (output / (name + '.json')).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         return {key: report[key] for key in ('scenario', 'success', 'elapsedSeconds', 'failures',
                                             'executionState', 'measurementValid')}
@@ -655,9 +690,10 @@ async def run_suite(args):
     finally:
         stop.set()
         await monitor
-    limits = validate_history(samples)
+    limits = validate_history(samples, expected_workers=expected_workers)
     (output / 'resources-validation.json').write_text(json.dumps(limits, indent=2) + '\n', encoding='utf-8')
     summary = {'profile': '2cpu-2gib-total', 'scenarioOrder': list(names), 'results': results,
+        'expectedApiWorkers': expected_workers,
         'resourceLimits': limits, 'success': all(row['success'] for row in results) and limits['success'],
         'scope': 'Only recorded endpoints and roles; not a claim of exhaustive UI coverage',
         'temporaryData': True, 'commit': os.environ.get('GITHUB_SHA')}

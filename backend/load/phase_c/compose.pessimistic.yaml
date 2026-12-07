@@ -8,7 +8,8 @@ services:
     mem_limit: 1152m
     memswap_limit: 1152m
     environment:
-      SNACKUP_WORKERS: '1'
+      # Baseline remains one. Two requires an explicit isolated A/B selection.
+      SNACKUP_WORKERS: ${WORKERS:-1}
       SNACKUP_WRITE_CONCURRENCY: '1'
       SNACKUP_PASSWORD_CONCURRENCY: '2'
       SNACKUP_POOL_SIZE: '10'

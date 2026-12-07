@@ -16,6 +16,21 @@ RUNTIME = {'SNACKUP_WORKERS': '1', 'SNACKUP_WRITE_CONCURRENCY': '1',
 TLS_RUNTIME = {'GOMEMLIMIT': '256MiB', 'GOMAXPROCS': '2'}
 
 
+def worker_count(value):
+    """Only an explicit 1/2 selection is valid; never learn it from containers."""
+    if type(value) not in (str, int) or str(value) not in {'1', '2'}:
+        raise ValueError('The isolated worker experiment supports only 1 or 2 API workers')
+    return int(value)
+
+
+def selected_workers():
+    return worker_count(os.environ.get('WORKERS', '1'))
+
+
+def expected_runtime(expected_workers=1):
+    return {**RUNTIME, 'SNACKUP_WORKERS': str(worker_count(expected_workers))}
+
+
 def cpus(value):
     result = set()
     for part in value.split(','):
@@ -110,14 +125,16 @@ def sample_limits():
     return sample
 
 
-def validate_history(samples):
+def validate_history(samples, expected_workers=1):
+    expected_workers = worker_count(expected_workers)
+    runtime = expected_runtime(expected_workers)
     samples = list(samples)
     checks = {'samplesPresent': bool(samples), 'allSamplesReadable': bool(samples),
               'exactThreeServices': bool(samples), 'generatorOnSeparateCpuSet': bool(samples),
               'configuredBudgetIsExactlyTwoGiB': bool(samples), 'effectiveCgroupLimitsApplied': bool(samples),
               'sharedTwoCpuSet': bool(samples), 'noAdditionalSwap': bool(samples),
               'noOomOrRestart': bool(samples), 'allServicesRunning': bool(samples), 'containerIdentityStable': bool(samples),
-              'singleWorkerRuntimeSettings': bool(samples), 'tlsRuntimeSettings': bool(samples)}
+              'selectedWorkerRuntimeSettings': bool(samples), 'tlsRuntimeSettings': bool(samples)}
     peaks = {service: 0 for service in BUDGET}
     maximum_total = 0
     initial_ids = {service: samples[0].get('services', {}).get(service, {}).get('id') for service in BUDGET} if samples else {}
@@ -127,7 +144,7 @@ def validate_history(samples):
         checks['exactThreeServices'] &= set(services) == set(BUDGET)
         checks['generatorOnSeparateCpuSet'] &= sample.get('generatorAffinity') == [2, 3]
         checks['configuredBudgetIsExactlyTwoGiB'] &= sum(row.get('configuredMemoryBytes', 0) for row in services.values()) == TOTAL
-        checks['singleWorkerRuntimeSettings'] &= services.get('app', {}).get('runtimeSettings') == RUNTIME
+        checks['selectedWorkerRuntimeSettings'] &= services.get('app', {}).get('runtimeSettings') == runtime
         checks['tlsRuntimeSettings'] &= services.get('tls', {}).get('runtimeSettings') == TLS_RUNTIME
         total = 0
         for service, budget in BUDGET.items():
@@ -149,6 +166,7 @@ def validate_history(samples):
             total += current
         maximum_total = max(maximum_total, total)
     return {'success': all(checks.values()), 'checks': checks, 'samples': len(samples),
+            'expectedApiWorkers': expected_workers,
             'sampledCombinedPeakBytes': maximum_total, 'cgroupPeakBytesByService': peaks,
             'configuredBudgetBytesByService': BUDGET, 'configuredTotalBytes': TOTAL,
             'host': host_metadata(),
@@ -157,17 +175,18 @@ def validate_history(samples):
                        'This is not proof that a complete 2 GiB virtual machine has enough RAM for its operating system and services.']}
 
 
-def scenario_preflight(sample):
+def scenario_preflight(sample, expected_workers=1):
     """Do not benchmark a dead/restarted service as a fast HTTP failure.
 
     Keep the failed scenario in the matrix, with public diagnostics only. The
     runner must not restart containers or erase their OOM history to pass here.
     """
-    validation = validate_history([sample])
+    validation = validate_history([sample], expected_workers=expected_workers)
     services = sample.get('services', {})
     checks = dict(validation['checks'])
     checks['allServicesHealthy'] = all(services.get(name, {}).get('health') == 'healthy' for name in BUDGET)
     return {'success': all(checks.values()), 'checks': checks,
+            'expectedApiWorkers': validation['expectedApiWorkers'],
             'services': {name: {key: row.get(key) for key in ('state', 'health', 'oomKilled', 'restarts')}
                          for name, row in services.items() if name in BUDGET},
             'errors': sample.get('errors', [])}
@@ -178,9 +197,10 @@ def main():
     parser.add_argument('--output', required=True)
     parser.add_argument('--history')
     args = parser.parse_args()
+    expected_workers = selected_workers()
     samples = ([json.loads(line) for line in Path(args.history).read_text().splitlines() if line.strip()]
                if args.history else [sample_limits()])
-    report = {'validation': validate_history(samples), 'samples': samples}
+    report = {'validation': validate_history(samples, expected_workers=expected_workers), 'samples': samples}
     Path(args.output).write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report['validation']['checks']))
     return 0 if report['validation']['success'] else 1

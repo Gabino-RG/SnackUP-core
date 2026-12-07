@@ -1,0 +1,58 @@
+{
+  "scope": "isolated worker A/B instrumentation; no CI or capacity workload launched",
+  "result": "passed",
+  "directedTests": {
+    "distinctCases": 119,
+    "defaultEnvironment": {
+      "passed": 119,
+      "durationSeconds": 0.41
+    },
+    "workflowLikeEnvironment": {
+      "durationSeconds": 0.64,
+      "WORKERS": "2",
+      "passed": 119,
+      "noConftest": true
+    }
+  },
+  "configEvidence": "worker-ab-config-validation.json",
+  "lint": "passed",
+  "whitespace": "passed",
+  "preserved": [
+    "combined 2 GiB memory and CPUs 0-1",
+    "all SLO and scenario thresholds",
+    "fixtures and durations",
+    "SQL pool limits per process",
+    "Argon2 limits per process",
+    "production configuration"
+  ],
+  "sources": [
+    {
+      "sha256": "6b436c4520057078d1d8bac0e085184e5aee1a115048a5604845ab1613768745",
+      "path": ".github/workflows/pessimistic-load.yml"
+    },
+    {
+      "sha256": "d843b3bb9d5949ae566f32aa197d0e87e019c2ab969b96736db16390c33f7dcb",
+      "path": "backend/load/phase_c/compose.pessimistic.yaml"
+    },
+    {
+      "sha256": "5b7f97a2bb56b86570a845ecdff6fcc407bbc702c87266c0c652d9ae09cf8538",
+      "path": "backend/load/phase_c/verify_pessimistic_limits.py"
+    },
+    {
+      "sha256": "f30aabf6a20d95ec6568ddb52e09bf3d1a0842fa091a5402345485a4cd05ca7d",
+      "path": "backend/load/phase_c/pessimistic_suite.py"
+    },
+    {
+      "sha256": "4cb081bd8cc4ecdefcf7639b92b6d23cb14d12c03fc2a920eb4d6b26fa3eba57",
+      "path": "backend/tests/test_pessimistic_limits.py"
+    },
+    {
+      "sha256": "517a24c69e4b70999ac8577ac9706c4124be62b052b8d66071d78417080d7866",
+      "path": "backend/tests/test_pessimistic_suite.py"
+    },
+    {
+      "sha256": "7158ec28c39c7537ac3f12c17c5cbfb8aaa25aaabfb885b5af0072ca925603de",
+      "path": "backend/tests/test_load_error_evidence.py"
+    }
+  ]
+}

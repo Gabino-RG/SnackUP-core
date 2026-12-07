@@ -1,0 +1,87 @@
+{
+  "scope": "Windows PostgreSQL 17.11 in-process ASGI microprofile. No network HTTP/TLS, no resource quota, no concurrent users. Not a capacity or 1000-user verdict.",
+  "sourceReport": "resultados.json",
+  "measuredRequests": 3240.0,
+  "cases": [
+    {
+      "variant": "baseline",
+      "route": 0,
+      "requests": 360.0,
+      "meanLatencyMs": 6.602869444456398,
+      "meanCpuMs": 6.119791666666667,
+      "selectQueriesPerRequest": 6.0
+    },
+    {
+      "variant": "baseline",
+      "route": 1,
+      "requests": 360.0,
+      "meanLatencyMs": 7.616670833269584,
+      "meanCpuMs": 6.944444444444444,
+      "selectQueriesPerRequest": 5.0
+    },
+    {
+      "variant": "baseline",
+      "route": 2,
+      "requests": 360.0,
+      "meanLatencyMs": 6.210748611162368,
+      "meanCpuMs": 5.815972222222222,
+      "selectQueriesPerRequest": 3.0
+    },
+    {
+      "variant": "merged_aggregates",
+      "route": 0,
+      "requests": 360.0,
+      "meanLatencyMs": 7.3419891666162584,
+      "meanCpuMs": 6.727430555555556,
+      "selectQueriesPerRequest": 4.0
+    },
+    {
+      "variant": "merged_aggregates",
+      "route": 1,
+      "requests": 360.0,
+      "meanLatencyMs": 6.9071588888871505,
+      "meanCpuMs": 6.25,
+      "selectQueriesPerRequest": 5.0
+    },
+    {
+      "variant": "merged_aggregates",
+      "route": 2,
+      "requests": 360.0,
+      "meanLatencyMs": 6.461474444434619,
+      "meanCpuMs": 6.336805555555556,
+      "selectQueriesPerRequest": 3.0
+    },
+    {
+      "variant": "partial_page",
+      "route": 0,
+      "requests": 360.0,
+      "meanLatencyMs": 6.562203055571242,
+      "meanCpuMs": 6.119791666666667,
+      "selectQueriesPerRequest": 5.0
+    },
+    {
+      "variant": "partial_page",
+      "route": 1,
+      "requests": 360.0,
+      "meanLatencyMs": 6.078204166629399,
+      "meanCpuMs": 5.859375,
+      "selectQueriesPerRequest": 4.0
+    },
+    {
+      "variant": "partial_page",
+      "route": 2,
+      "requests": 360.0,
+      "meanLatencyMs": 4.943294999924951,
+      "meanCpuMs": 4.644097222222221,
+      "selectQueriesPerRequest": 2.0
+    }
+  ],
+  "decision": "Apply only partial first-page COUNT elision; reject merged business aggregates which were slower.",
+  "code": "backend/snackup/v3_operations.py::_page_rows",
+  "regressionTests": "backend/tests/test_v3_read_efficiency.py",
+  "finalTargetedTests": 12,
+  "finalTargetedPassed": 12,
+  "finalTargetedFailed": 0,
+  "temporaryDatabaseRemoved": true,
+  "principalChanged": false
+}

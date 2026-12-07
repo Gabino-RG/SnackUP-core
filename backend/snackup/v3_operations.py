@@ -425,8 +425,13 @@ def order_dto(o: Order, db: Session, actor: User, *, rated_ids=None, voucher_sta
 
 
 def _page_rows(db, statement, page, limit):
-    total = db.scalar(select(func.count()).select_from(statement.order_by(None).subquery())) or 0
     rows = db.scalars(statement.offset((page - 1) * limit).limit(limit)).all()
+    # A partial first page already contains every matching row. Keep COUNT for
+    # full pages and later pages, including empty pages beyond the last one.
+    # scalars().all() does not deduplicate rows; count and page share the filters.
+    total = len(rows) if page == 1 and len(rows) < limit else (
+        db.scalar(select(func.count()).select_from(statement.order_by(None).subquery())) or 0
+    )
     return rows, {"page": page, "limit": limit, "total": total, "totalPages": (total + limit - 1) // limit}
 
 

@@ -1,0 +1,981 @@
+{
+  "scope": "Isolated PostgreSQL / real HTTP ASGI microprofile; synthetic fixtures; not a 2-CPU load test.",
+  "databasePrefix": "snackup_read_profile_",
+  "sourceDatabaseOpened": false,
+  "applicationSourceModified": false,
+  "principalServiceChanged": false,
+  "sourceFiles": {
+    "v3_operations.py": "ec6c29ff0cf49b48ef7c42eec003982a94f71fa0050866b0debad5cece419a78",
+    "auth.py": "08fc9cbda5d9cc9fde27b58dd4570a3fcd4e6188280c9b4faaf28ff7244de61b"
+  },
+  "fixtures": {
+    "students": 1000,
+    "businesses": 4,
+    "productsPerBusiness": 1,
+    "orders": 0
+  },
+  "results": [
+    {
+      "variant": "baseline",
+      "block": 0,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 7.42702000003798,
+        "p50": 7.004600000072969,
+        "p95": 10.463900000104331
+      },
+      "sqlMs": {
+        "count": 720,
+        "mean": 0.2090518055537258,
+        "p50": 0.1666999996814411,
+        "p95": 0.5079999991721706
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.9044891666756787,
+        "p50": 1.8993000003320049,
+        "p95": 4.186500000287197
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 6.640625
+    },
+    {
+      "variant": "baseline",
+      "block": 0,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 9.711821666572481,
+        "p50": 9.38889999906678,
+        "p95": 14.811200000622193
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.289248333319847,
+        "p50": 0.24769999981799629,
+        "p95": 0.6216000001586508
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 2.3916237499558215,
+        "p50": 1.9590000010794029,
+        "p95": 5.248800000117626
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 8.463541666666666
+    },
+    {
+      "variant": "baseline",
+      "block": 0,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.539073333412186,
+        "p50": 6.376299998919421,
+        "p95": 9.506500000497908
+      },
+      "sqlMs": {
+        "count": 360,
+        "mean": 0.2536738888971336,
+        "p50": 0.20370000129332766,
+        "p95": 0.5645000001095468
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.2754274999754973,
+        "p50": 1.1256999987381278,
+        "p95": 2.4176999995688675
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.729166666666667
+    },
+    {
+      "variant": "partial_page",
+      "block": 0,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 7.947600833479858,
+        "p50": 7.8053500001260545,
+        "p95": 10.812000000441913
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.2352751667422126,
+        "p50": 0.20089999998162966,
+        "p95": 0.514199999088305
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.9196220833009647,
+        "p50": 1.7910999995365273,
+        "p95": 4.379500000140979
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 7.421875
+    },
+    {
+      "variant": "partial_page",
+      "block": 0,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.11238416672677,
+        "p50": 5.848349999723723,
+        "p95": 8.150400000886293
+      },
+      "sqlMs": {
+        "count": 480,
+        "mean": 0.19393437504504618,
+        "p50": 0.16064999999798601,
+        "p95": 0.44379999962984584
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.3802116667648079,
+        "p50": 1.3885500011383556,
+        "p95": 2.641799999764771
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.729166666666667
+    },
+    {
+      "variant": "partial_page",
+      "block": 0,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 5.199187499889983,
+        "p50": 5.061000000750937,
+        "p95": 6.902099999933853
+      },
+      "sqlMs": {
+        "count": 240,
+        "mean": 0.23457708332443872,
+        "p50": 0.19094999970548088,
+        "p95": 0.48100000094564166
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 0.8901108333399558,
+        "p50": 0.8167999994839192,
+        "p95": 1.4509000011457829
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 4.817708333333333
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 0,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 8.980475833216891,
+        "p50": 8.653500000036729,
+        "p95": 13.057299998763483
+      },
+      "sqlMs": {
+        "count": 480,
+        "mean": 0.3601008333816935,
+        "p50": 0.30005000007804483,
+        "p95": 0.8344000016222708
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 2.3205720832796337,
+        "p50": 2.1145000000615255,
+        "p95": 4.897700000583427
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 8.203125
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 0,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 7.734515000144408,
+        "p50": 7.4310500003775815,
+        "p95": 10.82959999985178
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.2088761666436767,
+        "p50": 0.17289999959757552,
+        "p95": 0.45339999996940605
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.8341187499951654,
+        "p50": 1.7207999999300228,
+        "p95": 3.891500000463566
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 6.901041666666667
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 0,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 8.10185166659115,
+        "p50": 7.946400000037102,
+        "p95": 12.233299999934388
+      },
+      "sqlMs": {
+        "count": 360,
+        "mean": 0.31500611112783694,
+        "p50": 0.2763499996945029,
+        "p95": 0.6681000013486482
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.6059512500457156,
+        "p50": 1.3948999994681799,
+        "p95": 3.304300000309013
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 7.682291666666667
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 1,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.757833333297943,
+        "p50": 6.630349999795726,
+        "p95": 8.61319999967236
+      },
+      "sqlMs": {
+        "count": 480,
+        "mean": 0.2554497916927782,
+        "p50": 0.20804999985557515,
+        "p95": 0.5969000012555625
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.7008062500205294,
+        "p50": 1.8526999992900528,
+        "p95": 3.1756000007590046
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 6.25
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 1,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 7.483379999894169,
+        "p50": 7.0095999999466585,
+        "p95": 11.491999999634572
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.21120066664176798,
+        "p50": 0.17814999955589883,
+        "p95": 0.4695999996329192
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.7930383333881157,
+        "p50": 1.7184999996970873,
+        "p95": 3.801200000452809
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 7.161458333333333
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 1,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.047969166684197,
+        "p50": 5.467500001032022,
+        "p95": 9.144499999820255
+      },
+      "sqlMs": {
+        "count": 360,
+        "mean": 0.21671999998034153,
+        "p50": 0.17615000069781672,
+        "p95": 0.47670000094512943
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.1696033332327715,
+        "p50": 1.0073999992528115,
+        "p95": 2.3273999995581107
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 6.119791666666667
+    },
+    {
+      "variant": "partial_page",
+      "block": 1,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 5.460801666640691,
+        "p50": 5.276500000945816,
+        "p95": 7.082599999193917
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.15937950001292242,
+        "p50": 0.14430000010179356,
+        "p95": 0.3469000002951361
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.3187783332720453,
+        "p50": 1.4210499994078418,
+        "p95": 2.576000000772183
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.078125
+    },
+    {
+      "variant": "partial_page",
+      "block": 1,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.01783083322213,
+        "p50": 5.260500000076718,
+        "p95": 7.384500000625849
+      },
+      "sqlMs": {
+        "count": 480,
+        "mean": 0.1620958333054053,
+        "p50": 0.14199999986885814,
+        "p95": 0.3262999998696614
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.4949995832694185,
+        "p50": 1.251899999260786,
+        "p95": 2.2124000006442657
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.989583333333333
+    },
+    {
+      "variant": "partial_page",
+      "block": 1,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 4.681198333249388,
+        "p50": 4.436199998963275,
+        "p95": 6.4330000004702015
+      },
+      "sqlMs": {
+        "count": 240,
+        "mean": 0.2121675000050042,
+        "p50": 0.18364999959885608,
+        "p95": 0.4070999984833179
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 0.7943266666870841,
+        "p50": 0.7419000003210385,
+        "p95": 1.3516999988496536
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 4.6875
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 5.992300000040511,
+        "p50": 5.876500000340457,
+        "p95": 7.980700000189245
+      },
+      "sqlMs": {
+        "count": 720,
+        "mean": 0.15370513884944456,
+        "p50": 0.13750000016443664,
+        "p95": 0.31229999876813963
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.5036083334204402,
+        "p50": 1.6792999995232094,
+        "p95": 2.8168999997433275
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.729166666666667
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 7.030695833221519,
+        "p50": 6.999549999818555,
+        "p95": 10.334699998566066
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.19411016666708747,
+        "p50": 0.16460000006190967,
+        "p95": 0.4305000002204906
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.6673933333777313,
+        "p50": 1.548449999972945,
+        "p95": 3.552500000296277
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 6.640625
+    },
+    {
+      "variant": "baseline",
+      "block": 1,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 5.379166666716628,
+        "p50": 5.174299999453069,
+        "p95": 7.4022999997396255
+      },
+      "sqlMs": {
+        "count": 360,
+        "mean": 0.18522111112765238,
+        "p50": 0.16024999968067277,
+        "p95": 0.3863000001729233
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.0020029167132332,
+        "p50": 0.9429500005353475,
+        "p95": 1.7127999999502208
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.598958333333333
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.389288333290703,
+        "p50": 6.09710000026098,
+        "p95": 9.0053000003536
+      },
+      "sqlMs": {
+        "count": 720,
+        "mean": 0.15754986110449762,
+        "p50": 0.1339999998890562,
+        "p95": 0.3386000007594703
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.5812979166563916,
+        "p50": 1.6482499995618127,
+        "p95": 3.4009000009973533
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.989583333333333
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.107495000014751,
+        "p50": 5.515350000678154,
+        "p95": 9.76269999955548
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.16572466667639674,
+        "p50": 0.13320000016392441,
+        "p95": 0.39230000038514845
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.4287916666641347,
+        "p50": 1.4084499998716637,
+        "p95": 3.150900000036927
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.729166666666667
+    },
+    {
+      "variant": "baseline",
+      "block": 2,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.71400583335829,
+        "p50": 5.7265499999630265,
+        "p95": 11.345900000378606
+      },
+      "sqlMs": {
+        "count": 360,
+        "mean": 0.23551416664607436,
+        "p50": 0.18559999989520293,
+        "p95": 0.49500000022817403
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.2788333333674018,
+        "p50": 1.1076500004492118,
+        "p95": 2.546300000176416
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 6.119791666666667
+    },
+    {
+      "variant": "partial_page",
+      "block": 2,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.278206666593178,
+        "p50": 5.972049999400042,
+        "p95": 8.831799999825307
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.17778083331904782,
+        "p50": 0.15764999989187345,
+        "p95": 0.3756000005523674
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.4993737499632214,
+        "p50": 1.5454499998668325,
+        "p95": 2.974999999423744
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.859375
+    },
+    {
+      "variant": "partial_page",
+      "block": 2,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.104397499939296,
+        "p50": 5.847150000590773,
+        "p95": 9.016100000735605
+      },
+      "sqlMs": {
+        "count": 480,
+        "mean": 0.17984416663239244,
+        "p50": 0.15580000035697594,
+        "p95": 0.37089999932504725
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.3423350000114926,
+        "p50": 1.3440000011541997,
+        "p95": 2.5973000010708347
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.859375
+    },
+    {
+      "variant": "partial_page",
+      "block": 2,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 4.949499166635481,
+        "p50": 4.7454999994442915,
+        "p95": 7.278099999894039
+      },
+      "sqlMs": {
+        "count": 240,
+        "mean": 0.21299166664903169,
+        "p50": 0.1765000006344053,
+        "p95": 0.4146000010223361
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 0.8216591666572034,
+        "p50": 0.7373500002358924,
+        "p95": 1.3539999999920838
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 4.427083333333333
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 2,
+      "route": 0,
+      "latencyMs": {
+        "count": 120,
+        "mean": 6.287658333333941,
+        "p50": 6.205399999998917,
+        "p95": 8.025000000998261
+      },
+      "sqlMs": {
+        "count": 480,
+        "mean": 0.2288368750441805,
+        "p50": 0.18319999981031287,
+        "p95": 0.50320000082138
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.57507749998634,
+        "p50": 1.7811999996411032,
+        "p95": 2.9549999999289867
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.729166666666667
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 2,
+      "route": 1,
+      "latencyMs": {
+        "count": 120,
+        "mean": 5.503581666622874,
+        "p50": 5.222799999501149,
+        "p95": 7.368200000200886
+      },
+      "sqlMs": {
+        "count": 600,
+        "mean": 0.1469323333367356,
+        "p50": 0.12459999925340526,
+        "p95": 0.3269000008003786
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 1.2974329166202854,
+        "p50": 1.3540499994633137,
+        "p95": 2.4962999996205326
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 4.6875
+    },
+    {
+      "variant": "merged_aggregates",
+      "block": 2,
+      "route": 2,
+      "latencyMs": {
+        "count": 120,
+        "mean": 5.234602500028511,
+        "p50": 4.9736000000848435,
+        "p95": 6.4443999999639345
+      },
+      "sqlMs": {
+        "count": 360,
+        "mean": 0.17736638885960726,
+        "p50": 0.15469999925699085,
+        "p95": 0.3701999994518701
+      },
+      "connectionHeldMs": {
+        "count": 240,
+        "mean": 0.9560812500770529,
+        "p50": 0.9428000003026682,
+        "p95": 1.6537000010430347
+      },
+      "commits": 240,
+      "cpuMsPerRequest": 5.208333333333333
+    }
+  ],
+  "runtimeCandidate": "Compare first partial-page COUNT elision and one-statement business aggregates; no auth caching.",
+  "newEmptyDatabaseVerified": true,
+  "postgresVersion": "17.11",
+  "workerProfile": [
+    {
+      "file": "session.py",
+      "line": 2141,
+      "function": "_execute_internal",
+      "calls": 420,
+      "selfSeconds": 0.0035821000000000004,
+      "cumulativeSeconds": 0.30374559999999995
+    },
+    {
+      "file": "_api.py",
+      "line": 240,
+      "function": "_run_sync_endpoint",
+      "calls": 90,
+      "selfSeconds": 0.0009276,
+      "cumulativeSeconds": 0.2620964
+    },
+    {
+      "file": "context.py",
+      "line": 296,
+      "function": "orm_execute_statement",
+      "calls": 420,
+      "selfSeconds": 0.0008399000000000003,
+      "cumulativeSeconds": 0.22878829999999994
+    },
+    {
+      "file": "base.py",
+      "line": 1384,
+      "function": "execute",
+      "calls": 420,
+      "selfSeconds": 0.0008684000000000001,
+      "cumulativeSeconds": 0.19901030000000003
+    },
+    {
+      "file": "elements.py",
+      "line": 517,
+      "function": "_execute_on_connection",
+      "calls": 420,
+      "selfSeconds": 0.00048799999999999994,
+      "cumulativeSeconds": 0.19814189999999998
+    },
+    {
+      "file": "base.py",
+      "line": 1600,
+      "function": "_execute_clauseelement",
+      "calls": 420,
+      "selfSeconds": 0.0032237999999999998,
+      "cumulativeSeconds": 0.1976538999999999
+    },
+    {
+      "file": "session.py",
+      "line": 2313,
+      "function": "execute",
+      "calls": 240,
+      "selfSeconds": 0.00030359999999999995,
+      "cumulativeSeconds": 0.19341360000000005
+    },
+    {
+      "file": "auth.py",
+      "line": 159,
+      "function": "request_user",
+      "calls": 76,
+      "selfSeconds": 0.0005506,
+      "cumulativeSeconds": 0.16894820000000005
+    },
+    {
+      "file": "base.py",
+      "line": 1800,
+      "function": "_execute_context",
+      "calls": 420,
+      "selfSeconds": 0.0017220999999999998,
+      "cumulativeSeconds": 0.1513087
+    },
+    {
+      "file": "auth.py",
+      "line": 147,
+      "function": "current_user",
+      "calls": 76,
+      "selfSeconds": 0.0012639000000000003,
+      "cumulativeSeconds": 0.15026850000000005
+    },
+    {
+      "file": "auth.py",
+      "line": 125,
+      "function": "verify_access_token",
+      "calls": 76,
+      "selfSeconds": 0.002908400000000001,
+      "cumulativeSeconds": 0.1466284
+    },
+    {
+      "file": "v3_operations.py",
+      "line": 427,
+      "function": "_page_rows",
+      "calls": 90,
+      "selfSeconds": 0.0024733000000000008,
+      "cumulativeSeconds": 0.1317887
+    },
+    {
+      "file": "base.py",
+      "line": 1859,
+      "function": "_exec_single_context",
+      "calls": 420,
+      "selfSeconds": 0.0045452,
+      "cumulativeSeconds": 0.1284137
+    },
+    {
+      "file": "connection.py",
+      "line": 479,
+      "function": "wait",
+      "calls": 1140,
+      "selfSeconds": 0.0013264,
+      "cumulativeSeconds": 0.12397779999999997
+    },
+    {
+      "file": "waiting.py",
+      "line": 329,
+      "function": "wait_select",
+      "calls": 1140,
+      "selfSeconds": 0.0036978000000000007,
+      "cumulativeSeconds": 0.1226486
+    },
+    {
+      "file": "cursor.py",
+      "line": 100,
+      "function": "execute",
+      "calls": 600,
+      "selfSeconds": 0.0011746999999999994,
+      "cumulativeSeconds": 0.11456559999999993
+    },
+    {
+      "file": "v3_operations.py",
+      "line": 516,
+      "function": "list_businesses",
+      "calls": 30,
+      "selfSeconds": 0.0004992999999999999,
+      "cumulativeSeconds": 0.1107775
+    },
+    {
+      "file": "default.py",
+      "line": 963,
+      "function": "do_execute",
+      "calls": 420,
+      "selfSeconds": 0.0003775000000000001,
+      "cumulativeSeconds": 0.09045720000000002
+    },
+    {
+      "file": "v3_operations.py",
+      "line": 582,
+      "function": "list_products",
+      "calls": 30,
+      "selfSeconds": 0.0004724000000000001,
+      "cumulativeSeconds": 0.0882526
+    },
+    {
+      "file": "state_changes.py",
+      "line": 93,
+      "function": "_go",
+      "calls": 690,
+      "selfSeconds": 0.002029699999999999,
+      "cumulativeSeconds": 0.06940980000000006
+    },
+    {
+      "file": "session.py",
+      "line": 2404,
+      "function": "scalar",
+      "calls": 90,
+      "selfSeconds": 0.0007307,
+      "cumulativeSeconds": 0.06594599999999998
+    },
+    {
+      "file": "v3_operations.py",
+      "line": 700,
+      "function": "my_active_orders",
+      "calls": 30,
+      "selfSeconds": 0.0003557,
+      "cumulativeSeconds": 0.06092420000000001
+    },
+    {
+      "file": "session.py",
+      "line": 2102,
+      "function": "_connection_for_bind",
+      "calls": 420,
+      "selfSeconds": 0.0009218999999999993,
+      "cumulativeSeconds": 0.05993569999999997
+    },
+    {
+      "file": "v3_operations.py",
+      "line": 343,
+      "function": "_business_aggregates",
+      "calls": 30,
+      "selfSeconds": 0.0018992,
+      "cumulativeSeconds": 0.05882
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method select.select>",
+      "calls": 870,
+      "selfSeconds": 0.05802830000000001,
+      "cumulativeSeconds": 0.05802830000000001
+    },
+    {
+      "file": "v3_operations.py",
+      "line": 433,
+      "function": "_orders_page",
+      "calls": 30,
+      "selfSeconds": 7.460000000000001e-05,
+      "cumulativeSeconds": 0.054142
+    },
+    {
+      "file": "_cursor_base.py",
+      "line": 195,
+      "function": "_execute_gen",
+      "calls": 1380,
+      "selfSeconds": 0.0021795000000000004,
+      "cumulativeSeconds": 0.05411259999999999
+    },
+    {
+      "file": "<string>",
+      "line": 1,
+      "function": "_connection_for_bind",
+      "calls": 420,
+      "selfSeconds": 0.0005683000000000001,
+      "cumulativeSeconds": 0.048934599999999995
+    },
+    {
+      "file": "session.py",
+      "line": 1154,
+      "function": "_connection_for_bind",
+      "calls": 420,
+      "selfSeconds": 0.0013574,
+      "cumulativeSeconds": 0.046823599999999986
+    },
+    {
+      "file": "session.py",
+      "line": 2452,
+      "function": "scalars",
+      "calls": 90,
+      "selfSeconds": 0.00024900000000000004,
+      "cumulativeSeconds": 0.045855900000000005
+    },
+    {
+      "file": "base.py",
+      "line": 3279,
+      "function": "connect",
+      "calls": 180,
+      "selfSeconds": 0.00026720000000000004,
+      "cumulativeSeconds": 0.042665600000000005
+    },
+    {
+      "file": "base.py",
+      "line": 130,
+      "function": "__init__",
+      "calls": 180,
+      "selfSeconds": 0.0015638,
+      "cumulativeSeconds": 0.04239840000000002
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.next>",
+      "calls": 2160,
+      "selfSeconds": 0.0020152000000000004,
+      "cumulativeSeconds": 0.039262000000000005
+    },
+    {
+      "file": "elements.py",
+      "line": 679,
+      "function": "_compile_w_cache",
+      "calls": 420,
+      "selfSeconds": 0.0010416,
+      "cumulativeSeconds": 0.039154999999999995
+    },
+    {
+      "file": "coercions.py",
+      "line": 314,
+      "function": "expect",
+      "calls": 4470,
+      "selfSeconds": 0.014212800000000008,
+      "cumulativeSeconds": 0.03863979999999998
+    }
+  ],
+  "profileRequestCount": 90,
+  "temporaryDatabaseRemoved": true
+}

@@ -1,0 +1,4001 @@
+{
+  "startedAt": "2026-12-07T20:34:21.341681+00:00",
+  "selection": "tests/ (complete backend suite)",
+  "scope": "Automated backend tests with real isolated PostgreSQL, Redis and Caddy. Not browser or load evidence.",
+  "temporaryDatabasePrefix": "snackup_release_tests_",
+  "sourceServicesStopped": false,
+  "sourceDatabaseMutatedByRunner": false,
+  "databaseCreated": true,
+  "databaseRemoved": true,
+  "newVirtualEnvironment": true,
+  "redisDedicated": true,
+  "redisPersistence": false,
+  "redisBoundToLoopback": true,
+  "redisAuthenticationRequired": true,
+  "redisStopped": true,
+  "sourceSha256": {
+    "backend/tests/conftest.py": "50b5bfdb58a1814eb3f178ea8689c41f954342ef67eb4731584bd8125d4f0a9a",
+    "backend/tests/test_admin.py": "0af6b48dfd3a09ac26ed856ff9601a2db62d30d59704363a8442a819e4048a1b",
+    "backend/tests/test_admission_fairness.py": "f8cde7424765e2e2f26e17f1f86e99d7b1fb9b95d23b1cfb5a17d87f83b95702",
+    "backend/tests/test_backup_bundle.py": "da0361e0eb46bb3b863452babba26e1514c751b3c966196a70a02f82b67e8fcd",
+    "backend/tests/test_cli.py": "102e3e24b8b98985bbb0c5c00f878c0cc6a0b31daa1d258cfeda703c0bbbe075",
+    "backend/tests/test_contract.py": "dc45d8b007e3487bf254a57eba752ffeb4758c0b957d2217ac6e0a0de78c62e5",
+    "backend/tests/test_extensions_contract.py": "0b894e20352a01004814e7949ada50d709f95ef3ddd784858f626c8167fb044b",
+    "backend/tests/test_identity.py": "ba5aa462e4ed618a6e904818b98d0465f95fa973c559155028b20f9dbfe7a128",
+    "backend/tests/test_integration.py": "400af72b6398ff331ccb3c3176dc577ccf18bc3e8ecd6d83cfa51411a4415d4e",
+    "backend/tests/test_integration_services.py": "11aa36a6eefd4dea78a8ab0459472f130ef32cca06ba2b84d58c66d83bb7a898",
+    "backend/tests/test_load_error_evidence.py": "7158ec28c39c7537ac3f12c17c5cbfb8aaa25aaabfb885b5af0072ca925603de",
+    "backend/tests/test_load_hardening.py": "465587ed19116752e4a2970a2040ea4e0a547e81e7077186cc2bdab0a1ad0f14",
+    "backend/tests/test_load_transport.py": "f4b3888db776e0a031f65a1b76320f2ed896f42ae5e1b25f420dd29f6b9b30c9",
+    "backend/tests/test_local_mailbox_control.py": "7432d612d1b3d9ead64a756b3df79ee9ed2a2ecb00e387478ca7a780eeadb161",
+    "backend/tests/test_operations.py": "d7c0e9e7fbbd5fc1ed680af1cf61bfcd3688a2293ab3ef035d7a6602d8f8555f",
+    "backend/tests/test_operations_concurrency.py": "bde4a24f4d72d997a81ea656402287c2b6816f0257943c3e3fa54b109bdfbf8f",
+    "backend/tests/test_order_review_state.py": "26aa9bac49707a86cf7af598a3e33d9b2012e2bfb7f1e6bea90b50b6be038637",
+    "backend/tests/test_origin_configuration.py": "8478dc69ce784f39b1aba069d20760611862fd2aaea48e3da49398c7ada95cf9",
+    "backend/tests/test_pessimistic_limits.py": "4cb081bd8cc4ecdefcf7639b92b6d23cb14d12c03fc2a920eb4d6b26fa3eba57",
+    "backend/tests/test_pessimistic_probe.py": "10a637b8b61a6322f99864afeecbf640f4785bf22b85c322e22d7d4b14e258c2",
+    "backend/tests/test_pessimistic_suite.py": "517a24c69e4b70999ac8577ac9706c4124be62b052b8d66071d78417080d7866",
+    "backend/tests/test_portal_isolation.py": "4da0b064f867e73d2488b4731bbf37c601279e843c607e808f694c5a57a20470",
+    "backend/tests/test_production_preflight.py": "0380d745cf67f3be797eb475b3efa117e3cbf95b961f78ce3373ad37021b8c30",
+    "backend/tests/test_security_review.py": "3797418ff737a759bfbc9c6b056fd7314ad6771b84cb69fb709c990a985b8630",
+    "backend/tests/test_services.py": "e208456defceeb045a7fa342267af7abdc3a8b27cd8bfbc7938ef970633f8b06",
+    "backend/tests/test_unified_deploy.py": "0dafa31c03f1abac2c697b9e9a6e1f8b5295fc93e4c9f47420c6dc5a3e27c62f",
+    "backend/tests/test_v32_concurrency.py": "aa663f0f5a341e10fedec6516ee50acc0cea75a23de67f0893f59d304271dc89",
+    "backend/tests/test_v32_features.py": "57626aeee1945561c6a059ac03763519255abf1600236c9880fde3df52a83885",
+    "backend/tests/test_v32_realtime.py": "9c1ec4ab19461fb43b5adb138a5ad66ccfd14747815151ce37b1cb4990e79303",
+    "backend/tests/test_v3_admin.py": "e1f82a350f36f166b8f1747c3d36aa5f6583fcfb6745e503b72f455aa5ce13c1",
+    "backend/tests/test_v3_contract.py": "cd0aae431928670cb1efe909fff5e702c54d5a0fb1e45ab7a73ecca3175fecfa",
+    "backend/tests/test_v3_devices.py": "d04acdcb9a4dce1609df996ede1a05a339ba3537d048493cf3a1ef9a46f6f64b",
+    "backend/tests/test_v3_identity.py": "79d77f9a8e0d61115507205f57afedfcaa6b280768db085942dba97c8cec6942",
+    "backend/tests/test_v3_migrations.py": "be210b8fb6d10cb9a818938ed4f07e6e2909c0fc2ec4380195684a05005def13",
+    "backend/tests/test_v3_operations.py": "5605cf1e887402371d7a06bad9902325384b27e1b297f74c8956d4e1786cbdd1",
+    "backend/tests/test_v3_operations_concurrency.py": "12e048a903167da0f1637be6c39586b92e4e25105ece74e9423a46fc010df0ef",
+    "backend/tests/test_v3_push.py": "9884c555e032f3519c4a34478823b22c4ce0a15108191638794215a8a25db47e",
+    "backend/tests/test_v3_read_efficiency.py": "bbed6127abe33987dbdaff3f0e5975edb3152b082ebf9da5143cf267e209f783",
+    "backend/tests/test_v3_realtime.py": "92ad3477830bc6193df52941f9e3cf9a7939e15a2807820d1986aba5864b2140",
+    "backend/tests/test_v3_reviews_media.py": "a708e12cad4232352c49d71e3f8d7cd4c3ea7954b0c4e231c6e6252a7d89eede",
+    "backend/tests/test_v3_schema_reference.py": "9ccd974a9e7ffff4ef9757b037bc14c15f232f04297f6bdaaf2f6ee86a9a8038",
+    "backend/snackup/__init__.py": "fd39db2f79eb10caf51ee3627eb019cb91b38aa0a653d1ae57060ba0d6e1017c",
+    "backend/snackup/admin.py": "dd2e3e2c49ac36928b2abf860dfc975eb07181686d2d9e35196751b355bd8ff5",
+    "backend/snackup/admin_models.py": "2a037177fe17cd084347969def2c388779e4e6c664bc84033d85bebc4ddb5b87",
+    "backend/snackup/admission.py": "cd8bed9ff28578852ff7875d5e9887979bb39056520417188a4a8a035b7613e2",
+    "backend/snackup/auth.py": "08fc9cbda5d9cc9fde27b58dd4570a3fcd4e6188280c9b4faaf28ff7244de61b",
+    "backend/snackup/cli.py": "9964af06ef29cb49fcccfd076da078da78289617b312a87b23c2a18fd456b5da",
+    "backend/snackup/common.py": "024ca86da827c3523d082ac98e3962bebfff59e1ad8cc9637b17c76fac225717",
+    "backend/snackup/config.py": "eaa74630e6eb57e68a1808f7e7726482bf35e68c3aa997e6d8722e46ef1fff99",
+    "backend/snackup/db.py": "9ff20f11802426c27e7ef702bbd1df63fd35b0100fde63daba491d4cde1df65b",
+    "backend/snackup/errors.py": "144262f8fead3bff489f0ec175fdcf710fa43588f61b7997b866398fc69fa2b2",
+    "backend/snackup/identity.py": "38926ff0bc1bfede3ce8b0e4bc6fc20ba1bf4164fd1d90ebaf62b025625d1c1c",
+    "backend/snackup/identity_models.py": "2f8186567a5ba5873c76c88c52a1cbd5ac711dfb4a13014130d44ab21a407173",
+    "backend/snackup/jobs.py": "0b7be6e270e7c496b92c8aa06ea2ed8b9ceef175f9a7c446c45606f20c0ffc6e",
+    "backend/snackup/limits.py": "4f8f05905f407966258af010c3daec47d2c6aa255d10e2f7edaec3e8bdd74354",
+    "backend/snackup/mailer.py": "641f506e2c23a2b944260c25601572191ff34dcbf078f1918c383974c58ac181",
+    "backend/snackup/main.py": "fab84fda02de70219bf088b96ae56709ab68e8b6dd4450591cf546af17347842",
+    "backend/snackup/openapi.py": "e1e11153b7f2b221ba9e5336d600db5b62ac12e775874dfc8e881361096f9cce",
+    "backend/snackup/operation_models.py": "c936b8bd169efbbd53f2b0898981c658f63f09075bc4f7ecb8704c4f6cac1462",
+    "backend/snackup/operations.py": "d3e539037f1e43db9d7c16c9f2436697127aec3e2d7d14a7fa6ca2ebbd51ba2b",
+    "backend/snackup/portal_scope.py": "2db4e7c253aa3fb735b8253727bf371402b0c05874f668b71f96c84ff65abf7f",
+    "backend/snackup/push.py": "bc120459994663eadbecf86c2510cb354167eac5ca21768bc2444d934cc211bc",
+    "backend/snackup/push_models.py": "6325d08c842c5146b0c2ac29bdac89876e095163a8a3e77d1c66eee8354e3da7",
+    "backend/snackup/realtime.py": "3e9bbdde58e2f5c4e98da487369f938b5deb13a90102c84260d0ad38d632cbff",
+    "backend/snackup/review_models.py": "3cb7d86bf2cbede2d96360039212a78522fdb6050b09b3c7cd0c19fbeb7721e4",
+    "backend/snackup/socketio_gateway.py": "8ac492c0cec91a6937fd64a0b90eac6f37ebcffd90ec3e0c8a4e7e719d42f58e",
+    "backend/snackup/v32_api.py": "2b1141428877927711a94ef9465c72340f0b1cc2d3e5546839bde54a315a787c",
+    "backend/snackup/v32_chat.py": "af45dfb8410407a32da3c65f66fdd0e74274477234a6957836fda33af4270a7b",
+    "backend/snackup/v32_models.py": "b07ee075ad703f078da2ac5703d8354f890781b8715da348f320f9390cb0a6c1",
+    "backend/snackup/v32_services.py": "105fc803486ee398fb3017b7fb6d500784f60cb97536a4d237d46071ed265645",
+    "backend/snackup/v32_stats.py": "bd968cee3906f23d603c1e2efb17a6bd384cdd20cdfd9db314c32f6ffd02ee9b",
+    "backend/snackup/v3_admin.py": "01fe259f65fa4ad1c69736614ecf1edd40035925eed55faeb541dcc6eeef62ac",
+    "backend/snackup/v3_identity.py": "11768a6093544d89f52bbd2d589124833d8efc1c68c4c9cb2efed93331c3d233",
+    "backend/snackup/v3_media.py": "7f3e9416e16ef6665aa06751981525b927499e1b551f61fd18c71de4407460e6",
+    "backend/snackup/v3_operations.py": "4da42f93baf289b37ce0d03744ddb4505c2da27ce18824cac97675c3d4661952",
+    "backend/snackup/v3_reviews.py": "f154e065ddfb45c67cdc73bb89aff658628c72ef31d937375b8cddfc4ed47bec",
+    "backend/contracts/extensions.openapi.json": "9c8f208073e0a40c73278143ba5f21aad7f3d1efeac919913a1fa50ff6aa1f90",
+    "backend/contracts/panels.openapi.json": "664606652ad3c6fffd0ed6699203bc3346858c13ec654d2f27f84286a6aac4ab",
+    "backend/contracts/v3.openapi.json": "5be19f58bc67ac6fc47b58eec9deabb9180198cc108827f969424bd01e73daf6",
+    "backend/deploy/healthcheck.py": "aad7d4b09e4a57adc072aa76fa221b9720fc343b97fb9c35e512e761daf40a5e",
+    "backend/deploy/smoke_apps.py": "9407654e1e34b8321c7900412daa047904cd63113881b6409b79bf3c89d09af2",
+    "backend/deploy/unified/healthcheck.py": "56d1f00a644bedc92c7df4628cc2e8f0b221ba361339680897bd8e76cc0a60ad",
+    "backend/deploy/unified/preflight.py": "c6adc5834ffa719b0d93dd0f0b136a396009cba7c8f254a084b672c057a608b1",
+    "backend/deploy/unified/run.py": "e73e7df21798e2b45d7fccd1a0aa320f39b5777c124747d170cc09e335d4d206"
+  },
+  "versions": {
+    "pytest": "9.1.1",
+    "fastapi": "0.161.1",
+    "SQLAlchemy": "2.0.55",
+    "psycopg": "3.3.6",
+    "redis": "6.4.0",
+    "httpx": "0.28.1",
+    "postgres": "17.11",
+    "redisServer": "7.4.11",
+    "caddy": "v2.11.8"
+  },
+  "pythonVersion": "3.12.16",
+  "platform": "win32",
+  "dependencySource": "Existing local packages exposed read-only to a new venv; no downloads.",
+  "sourceEnvironmentName": "backend-security-20261207",
+  "dependencyLock": {
+    "packages": 85,
+    "mismatches": [],
+    "sha256": "3f6aaf33aeb9e6534af5ac9855a25c49e7fdf0414e73f606ebf35cded3a4f2ee",
+    "unchangedDuringRun": true
+  },
+  "emptyDatabaseVerified": true,
+  "emptyRedisVerified": true,
+  "cases": [
+    {
+      "name": "test_account_management_is_master_only",
+      "class": "tests.test_admin",
+      "seconds": 0.766,
+      "status": "passed"
+    },
+    {
+      "name": "test_institution_and_catalog_keep_real_references",
+      "class": "tests.test_admin",
+      "seconds": 0.367,
+      "status": "passed"
+    },
+    {
+      "name": "test_new_local_closed_and_admin_update_version_and_pending_protection",
+      "class": "tests.test_admin",
+      "seconds": 0.388,
+      "status": "passed"
+    },
+    {
+      "name": "test_master_creates_verified_later_user_and_rejects_promotion_or_invalid_domain",
+      "class": "tests.test_admin",
+      "seconds": 0.37,
+      "status": "passed"
+    },
+    {
+      "name": "test_active_operator_assignment_and_database_constraint",
+      "class": "tests.test_admin",
+      "seconds": 0.481,
+      "status": "passed"
+    },
+    {
+      "name": "test_access_requires_verified_email_and_identity_then_audits_atomically",
+      "class": "tests.test_admin",
+      "seconds": 0.351,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejected_request_never_receives_operational_access",
+      "class": "tests.test_admin",
+      "seconds": 0.353,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_assignment_does_not_consume_request_or_write_audit",
+      "class": "tests.test_admin",
+      "seconds": 0.846,
+      "status": "passed"
+    },
+    {
+      "name": "test_pending_patch_and_master_demotion_forbidden",
+      "class": "tests.test_admin",
+      "seconds": 0.482,
+      "status": "passed"
+    },
+    {
+      "name": "test_changed_email_clears_verification_and_revokes_sessions",
+      "class": "tests.test_admin",
+      "seconds": 0.515,
+      "status": "passed"
+    },
+    {
+      "name": "test_followup_creation_conflicts_and_immutable_history",
+      "class": "tests.test_admin",
+      "seconds": 0.395,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_followup_rolls_back_state_and_history",
+      "class": "tests.test_admin",
+      "seconds": 0.341,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_review_ownership_completion_uniqueness_and_forged_academics",
+      "class": "tests.test_admin",
+      "seconds": 0.389,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviews_snapshot_academics_and_hide_student_identity",
+      "class": "tests.test_admin",
+      "seconds": 0.545,
+      "status": "passed"
+    },
+    {
+      "name": "test_read_or_login_backlog_leaves_room_for_a_mutation[GET-/api/catalog]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_read_or_login_backlog_leaves_room_for_a_mutation[POST-/api/v1/auth/login]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_read_or_login_backlog_leaves_room_for_a_mutation[POST-/api/legacy/v1/auth/login]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_reserved_capacity_still_obeys_global_and_mutation_limits",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_capacity_one_preserves_progress_and_the_shared_limit[GET-POST]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.035,
+      "status": "passed"
+    },
+    {
+      "name": "test_capacity_one_preserves_progress_and_the_shared_limit[POST-GET]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.031,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_reads_release_permits_on_timeout_and_cancel[timeout-read-lane]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.03,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_reads_release_permits_on_timeout_and_cancel[timeout-global-slot]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.031,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_reads_release_permits_on_timeout_and_cancel[cancel-read-lane]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_reads_release_permits_on_timeout_and_cancel[cancel-global-slot]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_handler_failure_releases_both_admission_permits[exception-GET]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_handler_failure_releases_both_admission_permits[exception-POST]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_handler_failure_releases_both_admission_permits[cancel-GET]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_handler_failure_releases_both_admission_permits[cancel-POST]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_response_headers_do_not_release_permits_before_handler_cleanup[GET-POST]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.023,
+      "status": "passed"
+    },
+    {
+      "name": "test_response_headers_do_not_release_permits_before_handler_cleanup[POST-GET]",
+      "class": "tests.test_admission_fairness",
+      "seconds": 0.03,
+      "status": "passed"
+    },
+    {
+      "name": "test_backup_publishes_valid_pair_and_relative_checksums",
+      "class": "tests.test_backup_bundle",
+      "seconds": 0.044,
+      "status": "skipped",
+      "reason": "The Linux success path requires GNU sha256sum; this reduced Windows shell does not include it"
+    },
+    {
+      "name": "test_failure_never_publishes_partial_backup_or_deletes_prior_one[TEST_FAIL_DUMP]",
+      "class": "tests.test_backup_bundle",
+      "seconds": 0.233,
+      "status": "passed"
+    },
+    {
+      "name": "test_failure_never_publishes_partial_backup_or_deletes_prior_one[TEST_FAIL_MEDIA]",
+      "class": "tests.test_backup_bundle",
+      "seconds": 0.272,
+      "status": "passed"
+    },
+    {
+      "name": "test_failure_never_publishes_partial_backup_or_deletes_prior_one[TEST_FAIL_LIST]",
+      "class": "tests.test_backup_bundle",
+      "seconds": 0.347,
+      "status": "passed"
+    },
+    {
+      "name": "test_bootstrap_never_overwrites_or_creates_a_second_master",
+      "class": "tests.test_cli",
+      "seconds": 0.446,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_bootstrap_creates_only_the_requested_master",
+      "class": "tests.test_cli",
+      "seconds": 0.674,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_master_recovery_hashes_password_and_revokes_tokens",
+      "class": "tests.test_cli",
+      "seconds": 1.404,
+      "status": "passed"
+    },
+    {
+      "name": "test_roster_dry_run_rolls_back_careers_and_people",
+      "class": "tests.test_cli",
+      "seconds": 0.374,
+      "status": "passed"
+    },
+    {
+      "name": "test_bootstrap_requires_configured_domain_and_matching_passwords",
+      "class": "tests.test_cli",
+      "seconds": 0.271,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_panel_contract_routes_exist_and_snapshot_matches_frontend",
+      "class": "tests.test_contract",
+      "seconds": 0.589,
+      "status": "passed"
+    },
+    {
+      "name": "test_unconfigured_google_and_http_websocket_return_explicit_errors",
+      "class": "tests.test_contract",
+      "seconds": 0.32,
+      "status": "passed"
+    },
+    {
+      "name": "test_extensions_are_valid_standalone_and_all_routes_exist",
+      "class": "tests.test_extensions_contract",
+      "seconds": 0.097,
+      "status": "passed"
+    },
+    {
+      "name": "test_actual_student_profile_catalog_order_and_cancel_match_contract",
+      "class": "tests.test_extensions_contract",
+      "seconds": 0.586,
+      "status": "passed"
+    },
+    {
+      "name": "test_actual_completed_order_review_matches_contract",
+      "class": "tests.test_extensions_contract",
+      "seconds": 0.81,
+      "status": "passed"
+    },
+    {
+      "name": "test_actual_registration_and_verification_responses_match_contract",
+      "class": "tests.test_extensions_contract",
+      "seconds": 0.388,
+      "status": "passed"
+    },
+    {
+      "name": "test_origin_cookie_and_instant_logout",
+      "class": "tests.test_identity",
+      "seconds": 1.234,
+      "status": "passed"
+    },
+    {
+      "name": "test_refresh_rotation_replay_revokes_entire_family",
+      "class": "tests.test_identity",
+      "seconds": 0.5,
+      "status": "passed"
+    },
+    {
+      "name": "test_missing_origin_is_rejected_even_with_valid_cookie",
+      "class": "tests.test_identity",
+      "seconds": 0.489,
+      "status": "passed"
+    },
+    {
+      "name": "test_staff_registration_never_grants_role_and_duplicate_preserves_password",
+      "class": "tests.test_identity",
+      "seconds": 0.43,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_career_comes_from_roster_and_no_personal_data_leaks",
+      "class": "tests.test_identity",
+      "seconds": 0.464,
+      "status": "passed"
+    },
+    {
+      "name": "test_unknown_email_and_staff_roster_cannot_self_assign_student",
+      "class": "tests.test_identity",
+      "seconds": 0.413,
+      "status": "passed"
+    },
+    {
+      "name": "test_revoked_roster_cancels_existing_student_session",
+      "class": "tests.test_identity",
+      "seconds": 0.442,
+      "status": "passed"
+    },
+    {
+      "name": "test_reset_token_is_hashed_one_use_and_revokes_access[/]",
+      "class": "tests.test_identity",
+      "seconds": 0.866,
+      "status": "passed"
+    },
+    {
+      "name": "test_reset_token_is_hashed_one_use_and_revokes_access[/paneles/]",
+      "class": "tests.test_identity",
+      "seconds": 0.471,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_settings[/-/]",
+      "class": "tests.test_identity",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_settings[/paneles-/paneles/]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_settings[/paneles/-/paneles/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_settings[/apps/paneles-/apps/paneles/]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_reset_links_use_the_student_portal_only_when_configured",
+      "class": "tests.test_identity",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[paneles/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[//evil.test/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles//other/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[https://evil.test/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/https://evil.test/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles?next=evil]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles#fragment]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles\\\\other/]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/./paneles/]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles/../]",
+      "class": "tests.test_identity",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles/.]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/%2e%2e/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/%2f%2fevil.test/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles /]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_reset_frontend_path_rejects_unsafe_settings[/paneles\\n/]",
+      "class": "tests.test_identity",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_email_verification_expiry_and_resend",
+      "class": "tests.test_identity",
+      "seconds": 1.037,
+      "status": "passed"
+    },
+    {
+      "name": "test_mail_unavailable_fails_closed_and_no_fake_capabilities",
+      "class": "tests.test_identity",
+      "seconds": 0.373,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_mail_delivery_rolls_back_pending_identity",
+      "class": "tests.test_identity",
+      "seconds": 0.481,
+      "status": "passed"
+    },
+    {
+      "name": "test_roster_import_is_atomic_and_does_not_guess_or_reassign_identity",
+      "class": "tests.test_identity",
+      "seconds": 0.322,
+      "status": "passed"
+    },
+    {
+      "name": "test_verification_page_has_no_get_side_effect_or_url_token_query",
+      "class": "tests.test_identity",
+      "seconds": 0.379,
+      "status": "passed"
+    },
+    {
+      "name": "test_auth_rate_limit_preserves_generic_errors",
+      "class": "tests.test_identity",
+      "seconds": 1.075,
+      "status": "passed"
+    },
+    {
+      "name": "test_simultaneous_refresh_cannot_issue_two_live_sessions",
+      "class": "tests.test_identity",
+      "seconds": 0.403,
+      "status": "passed"
+    },
+    {
+      "name": "test_authoritative_inactive_staff_revokes_access_without_changing_assigned_role",
+      "class": "tests.test_identity",
+      "seconds": 0.456,
+      "status": "passed"
+    },
+    {
+      "name": "test_staff_roster_status_is_checked_even_without_prior_session_revocation",
+      "class": "tests.test_identity",
+      "seconds": 0.391,
+      "status": "passed"
+    },
+    {
+      "name": "test_account_recheck_reloads_a_stale_roster_identity_map",
+      "class": "tests.test_identity",
+      "seconds": 0.346,
+      "status": "passed"
+    },
+    {
+      "name": "test_approval_waits_for_user_before_locking_access_request",
+      "class": "tests.test_identity",
+      "seconds": 0.462,
+      "status": "passed"
+    },
+    {
+      "name": "test_roster_import_waits_for_user_before_locking_academic_record",
+      "class": "tests.test_identity",
+      "seconds": 0.782,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_kitchen_admin_roundtrip",
+      "class": "tests.test_integration",
+      "seconds": 0.771,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_idempotency_and_atomic_failure",
+      "class": "tests.test_integration",
+      "seconds": 0.675,
+      "status": "passed"
+    },
+    {
+      "name": "test_operator_catalog_changes_reach_student_without_cross_local_access",
+      "class": "tests.test_integration",
+      "seconds": 0.589,
+      "status": "passed"
+    },
+    {
+      "name": "test_last_unit_concurrent_purchase",
+      "class": "tests.test_integration",
+      "seconds": 0.561,
+      "status": "passed"
+    },
+    {
+      "name": "test_websocket_isolation_and_revocation",
+      "class": "tests.test_integration",
+      "seconds": 0.623,
+      "status": "passed"
+    },
+    {
+      "name": "test_error_privacy_and_origin",
+      "class": "tests.test_integration",
+      "seconds": 0.427,
+      "status": "passed"
+    },
+    {
+      "name": "test_absent_services_remain_disabled",
+      "class": "tests.test_integration_services",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_local_capture_requires_explicit_launcher_opt_in",
+      "class": "tests.test_integration_services",
+      "seconds": 0.006,
+      "status": "passed"
+    },
+    {
+      "name": "test_explicit_capture_only_targets_literal_loopback[127.0.0.1]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_explicit_capture_only_targets_literal_loopback[::1]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[localhost]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[mailpit]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[smtp.example.test]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[192.168.1.5]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[0.0.0.0]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[127.0.0.2]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[::]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[::ffff:127.0.0.1]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_names_lan_and_noncanonical_loopback[127.0.0.1.example.test]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_never_loads_provider_credentials[changes0]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_never_loads_provider_credentials[changes1]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_never_loads_provider_credentials[changes2]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_ambiguous_tls_configuration[changes0]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_rejects_ambiguous_tls_configuration[changes1]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_provider_still_requires_encrypted_smtp_even_on_loopback[provider]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_provider_still_requires_encrypted_smtp_even_on_loopback[None]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_provider_tls_configurations_are_preserved[587-True]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_provider_tls_configurations_are_preserved[465-False]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_provider_tls_configurations_are_preserved[1025-True]",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_disabled_capture_does_not_read_credentials_or_require_opt_in",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_mode_diagnostic_never_echoes_input",
+      "class": "tests.test_integration_services",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_local_capture_cannot_be_reused_as_production_settings",
+      "class": "tests.test_integration_services",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_capture_diagnostic_does_not_claim_external_delivery",
+      "class": "tests.test_integration_services",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_provider_diagnostic_keeps_encryption_and_redaction",
+      "class": "tests.test_integration_services",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[SERVICE_BUSY]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[DATABASE_UNAVAILABLE]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[SERVICE_UNAVAILABLE]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[CODE_GENERATION_UNAVAILABLE]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[EMAIL_UNAVAILABLE]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[INSTITUTION_NOT_CONFIGURED]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_http_503_has_allowlisted_code_evidence[GOOGLE_DISABLED]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[None]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body1]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[private-string]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[17]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[True]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body5]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body6]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body7]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body8]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body9]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body10]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body11]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body12]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body13]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body14]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body15]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unrecognized_envelopes_and_arbitrary_codes_have_one_closed_category[body16]",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_real_http_parser_records_503_per_operation_without_private_response_data",
+      "class": "tests.test_load_error_evidence",
+      "seconds": 0.005,
+      "status": "passed"
+    },
+    {
+      "name": "test_auth_dependency_returns_sql_connection_before_handler",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.516,
+      "status": "passed"
+    },
+    {
+      "name": "test_pool_timeout_is_retryable_json",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.337,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_handlers_release_locks_before_returning_to_event_loop",
+      "class": "tests.test_load_hardening",
+      "seconds": 1.064,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_verification_releases_connection_and_rechecks_revocation",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.508,
+      "status": "passed"
+    },
+    {
+      "name": "test_batched_socket_auth_uses_constant_queries_and_observes_revocation",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.5,
+      "status": "passed"
+    },
+    {
+      "name": "test_outbox_retention_preserves_unpublished_and_recent_events",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.748,
+      "status": "passed"
+    },
+    {
+      "name": "test_silent_redis_subscription_survives_past_old_timeout",
+      "class": "tests.test_load_hardening",
+      "seconds": 7.296,
+      "status": "passed"
+    },
+    {
+      "name": "test_admission_bounds_concurrency_without_thread_or_connection_wait",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.029,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_writes_allow_reads_and_release_permits_on_timeout_and_cancel[write-slot]",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.045,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_writes_allow_reads_and_release_permits_on_timeout_and_cancel[global-slot]",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.046,
+      "status": "passed"
+    },
+    {
+      "name": "test_retention_never_discards_pending_push",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.413,
+      "status": "passed"
+    },
+    {
+      "name": "test_http_authorization_joins_session_roster_and_business_in_one_query",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.51,
+      "status": "passed"
+    },
+    {
+      "name": "test_login_waiting_on_actor_observes_business_disabled_during_wait",
+      "class": "tests.test_load_hardening",
+      "seconds": 0.459,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[https://example.com]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[https://user:password@localhost:18443]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[https://localhost:18443/api]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[https://localhost:18443?target=elsewhere]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[https://localhost:18443#fragment]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[file:///tmp/target]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_reject_nonisolated_or_ambiguous_destinations[https://localhost:0]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_original_http_loopback_default_is_preserved",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_ca_is_rejected_for_plain_http",
+      "class": "tests.test_load_transport",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "name": "test_https_ca_keeps_hostname_and_certificate_validation",
+      "class": "tests.test_load_transport",
+      "seconds": 0.009,
+      "status": "passed"
+    },
+    {
+      "name": "test_https_requires_a_real_absolute_ca_file_when_configured[relative-ca.pem]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_https_requires_a_real_absolute_ca_file_when_configured[/does-not-exist/snackup-load-ca.pem]",
+      "class": "tests.test_load_transport",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_control_script_parses_under_windows_powershell",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.395,
+      "status": "passed"
+    },
+    {
+      "name": "test_stopped_status_does_not_claim_delivery_or_spawn",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.428,
+      "status": "passed"
+    },
+    {
+      "name": "test_start_never_adopts_or_stops_a_foreign_port",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.36,
+      "status": "passed"
+    },
+    {
+      "name": "test_spawn_removes_relay_environment_and_restores_it_even_on_failure",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.382,
+      "status": "passed"
+    },
+    {
+      "name": "test_reused_pid_is_not_stopped",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.449,
+      "status": "passed"
+    },
+    {
+      "name": "test_repeated_start_reuses_owned_process_and_stop_preserves_database",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.467,
+      "status": "passed"
+    },
+    {
+      "name": "test_stop_with_no_ownership_leaves_foreign_mailbox_alone",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.312,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_capture_configuration_does_not_spawn[changes0]",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.335,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_capture_configuration_does_not_spawn[changes1]",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.314,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_capture_configuration_does_not_spawn[changes2]",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.328,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_capture_configuration_does_not_spawn[changes3]",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.355,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_capture_configuration_does_not_spawn[changes4]",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.344,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_capture_configuration_does_not_spawn[changes5]",
+      "class": "tests.test_local_mailbox_control",
+      "seconds": 0.36,
+      "status": "passed"
+    },
+    {
+      "name": "test_creation_reserves_atomically_and_replays_exact_result",
+      "class": "tests.test_operations",
+      "seconds": 0.372,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_or_nothing_stock_failure_and_untrusted_fields",
+      "class": "tests.test_operations",
+      "seconds": 0.362,
+      "status": "passed"
+    },
+    {
+      "name": "test_kitchen_flow_hides_codes_and_rejects_wrong_order_and_stale_version",
+      "class": "tests.test_operations",
+      "seconds": 0.529,
+      "status": "passed"
+    },
+    {
+      "name": "test_cancellation_returns_stock_once_and_cannot_inflate_newly_enabled_stock",
+      "class": "tests.test_operations",
+      "seconds": 0.523,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_can_cancel_only_own_pending_order",
+      "class": "tests.test_operations",
+      "seconds": 0.366,
+      "status": "passed"
+    },
+    {
+      "name": "test_catalog_omitted_stock_preserves_snapshot_and_soft_delete",
+      "class": "tests.test_operations",
+      "seconds": 0.408,
+      "status": "passed"
+    },
+    {
+      "name": "test_null_stock_disables_tracking_and_business_closed_blocks_new_orders",
+      "class": "tests.test_operations",
+      "seconds": 0.41,
+      "status": "passed"
+    },
+    {
+      "name": "test_history_uses_local_completion_day_and_full_summary",
+      "class": "tests.test_operations",
+      "seconds": 0.413,
+      "status": "passed"
+    },
+    {
+      "name": "test_legacy_media_rejects_unsupported_format_before_decoder",
+      "class": "tests.test_operations",
+      "seconds": 0.514,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_real_image_is_reencoded_and_mime_spoof_rejected",
+      "class": "tests.test_operations",
+      "seconds": 0.949,
+      "status": "passed"
+    },
+    {
+      "name": "test_pickup_attempt_limit_survives_failed_transaction",
+      "class": "tests.test_operations",
+      "seconds": 1.027,
+      "status": "passed"
+    },
+    {
+      "name": "test_dtos_match_existing_panel_contract",
+      "class": "tests.test_operations",
+      "seconds": 0.406,
+      "status": "passed"
+    },
+    {
+      "name": "test_simultaneous_same_idempotency_key_creates_one_order",
+      "class": "tests.test_operations_concurrency",
+      "seconds": 0.555,
+      "status": "passed"
+    },
+    {
+      "name": "test_simultaneous_cancellation_returns_inventory_once",
+      "class": "tests.test_operations_concurrency",
+      "seconds": 0.683,
+      "status": "passed"
+    },
+    {
+      "name": "test_price_edit_racing_purchase_cannot_overwrite_stock_or_old_snapshot",
+      "class": "tests.test_operations_concurrency",
+      "seconds": 0.575,
+      "status": "passed"
+    },
+    {
+      "name": "test_business_disable_and_purchase_have_a_consistent_serial_order",
+      "class": "tests.test_operations_concurrency",
+      "seconds": 0.544,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_student_purchase_rechecks_committed_roster_revocation",
+      "class": "tests.test_operations_concurrency",
+      "seconds": 0.558,
+      "status": "passed"
+    },
+    {
+      "name": "test_owner_detail_tracks_product_reviews_after_reopening_without_rating_business",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.681,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_products_are_scoped_to_the_order_and_independent_of_business_rating",
+      "class": "tests.test_order_review_state",
+      "seconds": 1.377,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_products_are_private_and_not_synthesized_for_other_routes",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.562,
+      "status": "passed"
+    },
+    {
+      "name": "test_review_state_adds_no_product_review_queries_to_order_lists",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.744,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_products_contract_is_additive_and_owner_detail_only",
+      "class": "tests.test_order_review_state",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu.-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu.-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu.-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://@portal.example.edu-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://@portal.example.edu-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://@portal.example.edu-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu:0-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu:0-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu:0-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu:bad-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu:bad-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu:bad-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/path-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/path-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/path-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/?x=1-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/?x=1-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/?x=1-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/#fragment-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/#fragment-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu/#fragment-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu\\\\evil-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu\\\\evil-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu\\\\evil-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[ https://portal.example.edu-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[ https://portal.example.edu-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[ https://portal.example.edu-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu\\n-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu\\n-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.example.edu\\n-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.exa\\tmple.edu-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.exa\\tmple.edu-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal.exa\\tmple.edu-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal%2eexample.edu-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal%2eexample.edu-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal%2eexample.edu-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal..example.edu-public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal..example.edu-kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_reject_ambiguous_authorities[https://portal..example.edu-administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_normalize_case_default_port_and_root[public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_normalize_case_default_port_and_root[kitchen_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_portal_origins_normalize_case_default_port_and_root[administration_public_origin]",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_empty_student_origin_cannot_fall_back_to_another_host",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_normalized_student_host_cannot_share_staff_cookie_host",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_unicode_and_ascii_domain_cannot_share_a_portal_cookie_host",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.005,
+      "status": "passed"
+    },
+    {
+      "name": "test_ipv6_equivalent_forms_cannot_share_a_portal_cookie_host",
+      "class": "tests.test_origin_configuration",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_exact_combined_budget_and_separate_generator_are_accepted",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>0]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>1]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>2]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>3]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>4]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>5]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>6]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>7]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>8]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>9]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>10]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>11]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_misconfigured_or_failed_runtime_is_not_reported_as_passed[<lambda>12]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_recreated_container_cannot_reset_oom_history_silently",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_missing_measurements_do_not_pass",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_scenario_preflight_distinguishes_healthy_services_from_failed_health_checks",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_scenario_preflight_preserves_oom_evidence_without_returning_private_configuration",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_baseline_is_one_worker_and_two_requires_explicit_selection",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[0]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[3]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[4_0]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[True]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[None]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[1.0]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[4_1]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[02]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[2 ]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_other_worker_expectations_are_rejected_before_measurement[auto]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_unsupported_environment_selection_is_rejected",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_selected_two_worker_profile_rejects_runtime_drift[1]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_selected_two_worker_profile_rejects_runtime_drift[4]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_worker_experiment_does_not_allow_per_worker_limits_to_drift[SNACKUP_POOL_SIZE-20]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_worker_experiment_does_not_allow_per_worker_limits_to_drift[SNACKUP_MAX_OVERFLOW-10]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_worker_experiment_does_not_allow_per_worker_limits_to_drift[SNACKUP_PASSWORD_CONCURRENCY-4]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_worker_experiment_does_not_allow_per_worker_limits_to_drift[SNACKUP_WRITE_CONCURRENCY-2]",
+      "class": "tests.test_pessimistic_limits",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_complete_round_trip_counts_both_roles_and_the_rating_event",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_message_cannot_be_counted_as_a_completed_chat[id]",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_message_cannot_be_counted_as_a_completed_chat[text]",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_admin_aggregate_fails_even_when_the_rating_is_visible[totalRatings]",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_admin_aggregate_fails_even_when_the_rating_is_visible[averageRating]",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_interrupted_selected_order_stays_in_the_denominator",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_kitchen_completion_observations_do_not_submit_a_second_rating",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_empty_sample_is_not_a_successful_collaboration_check",
+      "class": "tests.test_pessimistic_probe",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response0]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response1]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response2]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response3]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response4]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response5]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response6]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_auto_retry_never_broadens_client_policy[response7]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_retry_honors_retry_after_plus_jitter[0-0.5]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_retry_honors_retry_after_plus_jitter[1-1.5]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_retry_honors_retry_after_plus_jitter[5-5.5]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_retry_is_exactly_once_and_preserves_first_failure",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_successful_first_attempt_does_not_add_retry_or_sleep",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_duplicate_evidence_counts_all_errors_and_compares_raw_bodies",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_scenario_failure_and_exception_do_not_skip_later_workloads",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_dead_infrastructure_records_blocked_case_without_sending_workload",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_oom_or_replacement_during_measurement_cannot_pass[after0]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_oom_or_replacement_during_measurement_cannot_pass[after1]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_slow_measurement_keeps_its_failure_even_with_healthy_infrastructure",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_missing_measurements_do_not_pass_even_if_infrastructure_stays_healthy",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_combined_memory_budget_is_2048_not_inherited_3584",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_one_worker_does_not_require_multiworker_cpu_balance",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_selected_two_workers_require_two_stable_observed_processes",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_observed_worker_count_cannot_override_selected_profile[1-2]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_observed_worker_count_cannot_override_selected_profile[2-1]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_observed_worker_count_cannot_override_selected_profile[2-4]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_worker_restart_does_not_pass_even_when_each_sample_has_two_processes",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_measurement_passes_explicit_worker_selection_to_every_preflight",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_read_cpu_uses_only_steady_window_and_two_shared_cpus",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_busy_read_cpu_marks_capacity_failure_without_hiding_metrics",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_login_worker_rss_is_checked_in_named_suite_scenario",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_stage_exception_keeps_following_stage_executable",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_memory_units_and_limits_are_not_confused",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_file_limit_preserves_infinity_and_has_a_recorded_capacity[4096-4096]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_file_limit_preserves_infinity_and_has_a_recorded_capacity[16384-8192]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_file_limit_preserves_infinity_and_has_a_recorded_capacity[-1-8192]",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_too_small_generator_is_rejected_before_load",
+      "class": "tests.test_pessimistic_suite",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_three_accounts_keep_independent_host_only_cookies",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.502,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_login_cannot_create_or_replace_session[http://cocina.testserver-master-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.381,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_login_cannot_create_or_replace_session[http://cocina.testserver-master-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.404,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_login_cannot_create_or_replace_session[http://administracion.testserver-operator-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.476,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_login_cannot_create_or_replace_session[http://administracion.testserver-operator-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.38,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_login_cannot_create_or_replace_session[http://cocina.testserver-student-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.411,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_login_cannot_create_or_replace_session[http://cocina.testserver-student-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 1.115,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_origin_cannot_issue_browser_staff_sessions[master-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 1.103,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_origin_cannot_issue_browser_staff_sessions[master-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.434,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_origin_cannot_issue_browser_staff_sessions[operator-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.391,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_origin_cannot_issue_browser_staff_sessions[operator-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.37,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_origin_cannot_register_staff_accounts[admin]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.838,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_origin_cannot_register_staff_accounts[business]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.384,
+      "status": "passed"
+    },
+    {
+      "name": "test_native_staff_api_survives_and_old_root_browser_cannot_restore_session[master-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.791,
+      "status": "passed"
+    },
+    {
+      "name": "test_native_staff_api_survives_and_old_root_browser_cannot_restore_session[master-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.405,
+      "status": "passed"
+    },
+    {
+      "name": "test_native_staff_api_survives_and_old_root_browser_cannot_restore_session[operator-/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.618,
+      "status": "passed"
+    },
+    {
+      "name": "test_native_staff_api_survives_and_old_root_browser_cannot_restore_session[operator-/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.531,
+      "status": "passed"
+    },
+    {
+      "name": "test_cross_origin_requests_and_cross_role_bearers_are_rejected[/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.444,
+      "status": "passed"
+    },
+    {
+      "name": "test_cross_origin_requests_and_cross_role_bearers_are_rejected[/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.443,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_logout_token_does_not_revoke_other_portal[/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.569,
+      "status": "passed"
+    },
+    {
+      "name": "test_wrong_role_logout_token_does_not_revoke_other_portal[/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.627,
+      "status": "passed"
+    },
+    {
+      "name": "test_foreign_refresh_cookie_cannot_revoke_family_even_if_replayed[/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.43,
+      "status": "passed"
+    },
+    {
+      "name": "test_foreign_refresh_cookie_cannot_revoke_family_even_if_replayed[/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.462,
+      "status": "passed"
+    },
+    {
+      "name": "test_shared_host_aliases_cannot_bypass_configured_domains",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.966,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_is_readable_from_configured_staff_origins[http://cocina.testserver-GET]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.487,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_is_readable_from_configured_staff_origins[http://cocina.testserver-HEAD]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.401,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_is_readable_from_configured_staff_origins[http://administracion.testserver-GET]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.493,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_is_readable_from_configured_staff_origins[http://administracion.testserver-HEAD]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.461,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_cors_never_allows_other_origins[None]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.383,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_cors_never_allows_other_origins[null]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.372,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_cors_never_allows_other_origins[http://untrusted.test]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.519,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_cors_never_allows_other_origins[http://cocina.testserver.untrusted.test]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.379,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_cors_never_allows_other_origins[http://testserver]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.484,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_cors_supports_cache_revalidation_but_not_errors",
+      "class": "tests.test_portal_isolation",
+      "seconds": 1.489,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_cors_does_not_open_writes_preflight_or_api[OPTIONS-/media/image.webp]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.417,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_cors_does_not_open_writes_preflight_or_api[POST-/media/image.webp]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.343,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_cors_does_not_open_writes_preflight_or_api[GET-/api/v1/auth/options]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.326,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_cors_does_not_open_writes_preflight_or_api[GET-/api/v1/users/me]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.332,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_cors_does_not_open_writes_preflight_or_api[GET-/api/legacy/v1/auth/options]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.435,
+      "status": "passed"
+    },
+    {
+      "name": "test_public_media_cors_does_not_open_writes_preflight_or_api[GET-/health/live]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.366,
+      "status": "passed"
+    },
+    {
+      "name": "test_path_fallback_has_separate_cookies_and_preserves_guards",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.386,
+      "status": "passed"
+    },
+    {
+      "name": "test_scoped_registration_cannot_request_another_role",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.407,
+      "status": "passed"
+    },
+    {
+      "name": "test_password_recovery_stays_on_account_origin_and_wrong_portal_does_not_consume_token",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.418,
+      "status": "passed"
+    },
+    {
+      "name": "test_pending_staff_password_recovery_uses_requested_portal[/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.467,
+      "status": "passed"
+    },
+    {
+      "name": "test_pending_staff_password_recovery_uses_requested_portal[/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.458,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_collision_proof_keeps_student_origin[/api/legacy/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 1.006,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_collision_proof_keeps_student_origin[/api/v1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.392,
+      "status": "passed"
+    },
+    {
+      "name": "test_staff_origins_cannot_share_a_hostname_even_on_different_ports",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.284,
+      "status": "passed"
+    },
+    {
+      "name": "test_https_staff_cookies_require_host_prefix_and_ignore_legacy_cookie",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.419,
+      "status": "passed"
+    },
+    {
+      "name": "test_default_port_or_host_case_does_not_remove_role_boundary[administracion.testserver:443]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.837,
+      "status": "passed"
+    },
+    {
+      "name": "test_default_port_or_host_case_does_not_remove_role_boundary[ADMINISTRACION.TESTSERVER]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.345,
+      "status": "passed"
+    },
+    {
+      "name": "test_default_port_or_host_case_does_not_remove_role_boundary[ADMINISTRACION.TESTSERVER:443]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.466,
+      "status": "passed"
+    },
+    {
+      "name": "test_ambiguous_or_wrong_staff_authority_is_rejected[headers0]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.327,
+      "status": "passed"
+    },
+    {
+      "name": "test_ambiguous_or_wrong_staff_authority_is_rejected[headers1]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.411,
+      "status": "passed"
+    },
+    {
+      "name": "test_ambiguous_or_wrong_staff_authority_is_rejected[headers2]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.335,
+      "status": "passed"
+    },
+    {
+      "name": "test_ambiguous_or_wrong_staff_authority_is_rejected[headers3]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.32,
+      "status": "passed"
+    },
+    {
+      "name": "test_ambiguous_or_wrong_staff_authority_is_rejected[headers4]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.307,
+      "status": "passed"
+    },
+    {
+      "name": "test_ambiguous_or_wrong_staff_authority_is_rejected[headers5]",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.769,
+      "status": "passed"
+    },
+    {
+      "name": "test_staff_websockets_enforce_origin_and_role",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.485,
+      "status": "passed"
+    },
+    {
+      "name": "test_root_websocket_preserves_native_staff_but_rejects_student_browser",
+      "class": "tests.test_portal_isolation",
+      "seconds": 0.452,
+      "status": "passed"
+    },
+    {
+      "name": "test_complete_configuration_still_lists_acceptance_not_proven",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_DOMAIN-snackup.example.edu-PUBLIC_DNS_REQUIRED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_DOMAIN-localhost-PUBLIC_DNS_REQUIRED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_DOMAIN-127.0.0.1-PUBLIC_DNS_REQUIRED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_KITCHEN_PUBLIC_ORIGIN--STAFF_DNS_REQUIRED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_KITCHEN_PUBLIC_ORIGIN-https://snackup.universidad.edu.mx-INVALID_SETTINGS]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_KITCHEN_PUBLIC_ORIGIN-https://cocina.universidad.edu.mx/path-INVALID_SETTINGS]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_SECRET_KEY-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-SECRET_REQUIRED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_DB_PASSWORD-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef-SECRETS_REUSED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_DB_PASSWORD-good-looking-but-not-url-safe@password-123-DATABASE_URL_PASSWORD]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_DB_USER-postgres_admin-DATABASE_ROLES]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_STUDENT_EMAIL_DOMAINS-*.universidad.edu.mx-INSTITUTIONAL_DOMAINS]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_SMTP_HOST--SMTP_REQUIRED]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_SMTP_STARTTLS-false-INVALID_SETTINGS]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_SMTP_PORT-0-SMTP_PORT]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_SMTP_PASSWORD--SMTP_CREDENTIAL_PAIR]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_SMTP_FROM-capture@example.edu-MAIL_IDENTITY]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_WORKERS-9-WORKERS]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_rejects_incomplete_or_unsafe_deployment[SNACKUP_ENABLE_TEST_MAILBOX-true-INVALID_SETTINGS]",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_does_not_inherit_missing_values_or_disclose_secrets",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_tls465_and_explicit_relay_without_auth_are_valid",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_requires_real_private_key_and_contact",
+      "class": "tests.test_production_preflight",
+      "seconds": 0.013,
+      "status": "passed"
+    },
+    {
+      "name": "test_pending_websockets_count_towards_connection_cap",
+      "class": "tests.test_security_review",
+      "seconds": 0.321,
+      "status": "passed"
+    },
+    {
+      "name": "test_binary_websocket_input_closes_cleanly_without_server_exception[False]",
+      "class": "tests.test_security_review",
+      "seconds": 0.503,
+      "status": "passed"
+    },
+    {
+      "name": "test_binary_websocket_input_closes_cleanly_without_server_exception[True]",
+      "class": "tests.test_security_review",
+      "seconds": 0.509,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_order_outbox_uses_the_authorized_student_topic",
+      "class": "tests.test_security_review",
+      "seconds": 0.696,
+      "status": "passed"
+    },
+    {
+      "name": "test_outbox_is_commit_first_and_sql_failure_does_not_publish",
+      "class": "tests.test_services",
+      "seconds": 0.297,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_broker_publish_retains_outbox_for_retry",
+      "class": "tests.test_services",
+      "seconds": 0.269,
+      "status": "passed"
+    },
+    {
+      "name": "test_real_redis_rate_limit_and_outbox_publish",
+      "class": "tests.test_services",
+      "seconds": 0.353,
+      "status": "passed"
+    },
+    {
+      "name": "test_production_rejects_development_settings_without_leaking_secret",
+      "class": "tests.test_services",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_unknown_api_routes_do_not_fall_through_to_html",
+      "class": "tests.test_services",
+      "seconds": 0.335,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_child_is_detected_and_remaining_processes_are_stopped",
+      "class": "tests.test_unified_deploy",
+      "seconds": 0.0,
+      "status": "skipped",
+      "reason": "The Linux container supervisor stops POSIX process groups"
+    },
+    {
+      "name": "test_readiness_wait_observes_stop_signal",
+      "class": "tests.test_unified_deploy",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_shutdown_drains_upstream_before_removing_redis",
+      "class": "tests.test_unified_deploy",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_keeps_three_origins_separate_and_assets_are_not_html",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.022,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/api/v1/missing?x=1]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.322,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/api/legacy/v1/missing]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.09,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/cocina/api/v1/missing]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.089,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/administracion/api/legacy/v1/missing]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.117,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/cocina/socket.io/?EIO=4&transport=websocket]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.073,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/socket.io/?EIO=4&transport=websocket]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.104,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/media/missing.png]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.092,
+      "status": "passed"
+    },
+    {
+      "name": "test_proxy_preserves_private_routes_and_errors[/health/missing]",
+      "class": "tests.test_unified_deploy",
+      "seconds": 1.089,
+      "status": "passed"
+    },
+    {
+      "name": "test_global_voucher_uniqueness_across_two_businesses",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.74,
+      "status": "passed"
+    },
+    {
+      "name": "test_legacy_and_v3_catalog_share_the_three_featured_limit",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.591,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[0]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.687,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[1]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.637,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[2]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 1.715,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[3]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.648,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[4]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.64,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[5]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.765,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[6]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.83,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[7]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.768,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[8]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.635,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[9]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.584,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[10]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.612,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[11]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.641,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[12]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.711,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[13]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.676,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[14]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.567,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[15]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.889,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[16]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.619,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[17]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.68,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[18]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.606,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_sides_open_same_chat_once[19]",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.631,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_workers_claim_one_pickup_alert",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 0.651,
+      "status": "passed"
+    },
+    {
+      "name": "test_delivery_and_no_pickup_cancellation_have_one_terminal_result",
+      "class": "tests.test_v32_concurrency",
+      "seconds": 1.188,
+      "status": "passed"
+    },
+    {
+      "name": "test_all_previous_routes_and_fifteen_missing_routes_are_now_mounted",
+      "class": "tests.test_v32_features",
+      "seconds": 0.437,
+      "status": "passed"
+    },
+    {
+      "name": "test_cart_favorites_preserve_notes_and_use_current_prices_without_cross_user_access",
+      "class": "tests.test_v32_features",
+      "seconds": 0.868,
+      "status": "passed"
+    },
+    {
+      "name": "test_search_static_routes_wildcard_escape_and_featured_limit",
+      "class": "tests.test_v32_features",
+      "seconds": 0.682,
+      "status": "passed"
+    },
+    {
+      "name": "test_zero_stars_alias_is_single_business_rating_and_public_dto_is_private",
+      "class": "tests.test_v32_features",
+      "seconds": 0.73,
+      "status": "passed"
+    },
+    {
+      "name": "test_scheduled_pickup_closure_postponement_and_deduplicated_alerts",
+      "class": "tests.test_v32_features",
+      "seconds": 0.776,
+      "status": "passed"
+    },
+    {
+      "name": "test_not_picked_up_uses_later_scheduled_time_and_never_returns_stock",
+      "class": "tests.test_v32_features",
+      "seconds": 0.871,
+      "status": "passed"
+    },
+    {
+      "name": "test_voucher_retries_cancellation_confirmation_and_consumption",
+      "class": "tests.test_v32_features",
+      "seconds": 0.757,
+      "status": "passed"
+    },
+    {
+      "name": "test_voucher_campus_midnight_new_day_and_expired_delivery",
+      "class": "tests.test_v32_features",
+      "seconds": 0.609,
+      "status": "passed"
+    },
+    {
+      "name": "test_card_history_statistics_and_no_payment_processing",
+      "class": "tests.test_v32_features",
+      "seconds": 0.799,
+      "status": "passed"
+    },
+    {
+      "name": "test_business_cover_media_cannot_be_deleted_while_referenced",
+      "class": "tests.test_v32_features",
+      "seconds": 0.648,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_participants_discovery_private_outbox_and_physical_deletion",
+      "class": "tests.test_v32_features",
+      "seconds": 0.664,
+      "status": "passed"
+    },
+    {
+      "name": "test_inactive_chat_worker_deletes_messages_and_reopening_gets_new_id",
+      "class": "tests.test_v32_features",
+      "seconds": 2.138,
+      "status": "passed"
+    },
+    {
+      "name": "test_worker_restart_catches_up_previous_day_without_reopening",
+      "class": "tests.test_v32_features",
+      "seconds": 0.625,
+      "status": "passed"
+    },
+    {
+      "name": "test_due_closing_blocks_orders_before_worker_and_manual_close_preserves_orders",
+      "class": "tests.test_v32_features",
+      "seconds": 0.825,
+      "status": "passed"
+    },
+    {
+      "name": "test_voucher_failure_rolls_back_order_number_and_inventory",
+      "class": "tests.test_v32_features",
+      "seconds": 0.791,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_time_rules_use_clock_after_lock_wait[None-409-BUSINESS_CLOSED]",
+      "class": "tests.test_v32_features",
+      "seconds": 0.522,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_time_rules_use_clock_after_lock_wait[2026-10-23T12:06:00-06:00-422-INVALID_SCHEDULE]",
+      "class": "tests.test_v32_features",
+      "seconds": 0.572,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_topics_are_private[student-user:other-student:chats]",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.574,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_topics_are_private[student-business:business-1:chats]",
+      "class": "tests.test_v32_realtime",
+      "seconds": 1.701,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_topics_are_private[operator-business:business-2:chats]",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.673,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_topics_are_private[operator-user:student:chats]",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.916,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_topics_are_private[admin-business:business-1:chats]",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.545,
+      "status": "passed"
+    },
+    {
+      "name": "test_chat_topics_are_private[admin-user:student:chats]",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.592,
+      "status": "passed"
+    },
+    {
+      "name": "test_message_text_only_materializes_for_authorized_active_chat",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.675,
+      "status": "passed"
+    },
+    {
+      "name": "test_pickup_alert_removes_secrets",
+      "class": "tests.test_v32_realtime",
+      "seconds": 0.645,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_admin_provisions_business_and_kitchen_atomically_without_smtp",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.741,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_admin_create_failure_rolls_back_business_and_audit",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.686,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_duplicate_kitchen_and_invalid_timezone_do_not_create_local",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.516,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_student_suspension_preserves_role_and_revokes_session",
+      "class": "tests.test_v3_admin",
+      "seconds": 1.123,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_admin_write_conflict_and_protected_master",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.643,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_soft_delete_blocks_active_orders_and_preserves_history",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.687,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_business_metadata_version_and_no_admin_open_switch",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.682,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_admin_logout_winning_lock_prevents_a_waiting_business_update",
+      "class": "tests.test_v3_admin",
+      "seconds": 0.671,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_snapshot_is_valid_standalone_current_and_environment_independent",
+      "class": "tests.test_v3_contract",
+      "seconds": 1.4,
+      "status": "passed"
+    },
+    {
+      "name": "test_real_login_profile_device_and_catalog_match_contract",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.69,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_contract_excludes_private_fields_for_kitchen_and_denies_admin",
+      "class": "tests.test_v3_contract",
+      "seconds": 1.014,
+      "status": "passed"
+    },
+    {
+      "name": "test_controlled_errors_match_envelope_without_reflecting_private_input",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.699,
+      "status": "passed"
+    },
+    {
+      "name": "test_retained_institutional_dtos_are_documented_and_keep_reviews_anonymous",
+      "class": "tests.test_v3_contract",
+      "seconds": 0.776,
+      "status": "passed"
+    },
+    {
+      "name": "test_register_hides_token_binds_family_and_refresh_preserves_device",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.388,
+      "status": "passed"
+    },
+    {
+      "name": "test_token_cannot_be_claimed_or_deleted_by_another_user",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.484,
+      "status": "passed"
+    },
+    {
+      "name": "test_logout_removes_only_its_device_and_old_family_cannot_delete_rebound_token",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.495,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_platform_provider_and_token_are_rejected[web-apns-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.477,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_platform_provider_and_token_are_rejected[ios-webpush-invalid-json-subscription]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.389,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_platform_provider_and_token_are_rejected[android-other-test-fcm-token-invalid-provider]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.795,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_platform_provider_and_token_are_rejected[desktop-fcm-test-fcm-token-invalid-platform]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.368,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_platform_provider_and_token_are_rejected[ios-apns-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.462,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_platform_provider_and_token_are_rejected[android-fcm-token containing spaces is invalid]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.463,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[http://fcm.googleapis.com/fcm/send/x]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.343,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[https://fcm.googleapis.com.evil.invalid/x]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.853,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[https://127.0.0.1/x]",
+      "class": "tests.test_v3_devices",
+      "seconds": 2.122,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[https://[::1]/x]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.41,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[https://fcm.googleapis.com:8443/x]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.386,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[https://user:secret@fcm.googleapis.com/x]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.475,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_refuses_arbitrary_urls[https://fcm.googleapis.com/x?token=secret]",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.38,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_endpoint_ownership_survives_json_order_and_key_changes",
+      "class": "tests.test_v3_devices",
+      "seconds": 0.546,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_registration_requires_roster_and_email_before_any_session",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.425,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_registration_rejects_role_and_mismatched_control_without_account",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.362,
+      "status": "passed"
+    },
+    {
+      "name": "test_pending_staff_collision_recovers_only_after_email_proof[/api/v1]",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.548,
+      "status": "passed"
+    },
+    {
+      "name": "test_pending_staff_collision_recovers_only_after_email_proof[/api/legacy/v1]",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.654,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_proof_survives_cross_api_resend_and_rechecks_current_roster[/api/v1-/api/legacy/v1]",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.44,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_proof_survives_cross_api_resend_and_rechecks_current_roster[/api/legacy/v1-/api/v1]",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.43,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_browser_cookie_and_native_token_have_distinct_contracts",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.419,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_openapi_declares_bearer_without_changing_authentication_errors",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.446,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_native_refresh_rotates_hash_and_replay_revokes_family",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.881,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_logout_revokes_only_the_selected_session",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.463,
+      "status": "passed"
+    },
+    {
+      "name": "test_only_own_student_profile_exposes_current_roster_names",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.577,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_logout_winning_user_lock_prevents_a_waiting_profile_write",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.504,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_native_reset_revokes_existing_session_and_never_echoes_password",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.442,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_kitchen_jwt_business_claim_and_email_unavailability_are_explicit",
+      "class": "tests.test_v3_identity",
+      "seconds": 0.374,
+      "status": "passed"
+    },
+    {
+      "name": "test_populated_v1_upgrade_preserves_all_historical_columns_and_constraints[sqlite]",
+      "class": "tests.test_v3_migrations",
+      "seconds": 0.876,
+      "status": "passed"
+    },
+    {
+      "name": "test_populated_v1_upgrade_preserves_all_historical_columns_and_constraints[postgres]",
+      "class": "tests.test_v3_migrations",
+      "seconds": 0.945,
+      "status": "passed"
+    },
+    {
+      "name": "test_populated_v3_upgrade_preserves_devices_push_and_product_opinions[sqlite]",
+      "class": "tests.test_v3_migrations",
+      "seconds": 1.831,
+      "status": "passed"
+    },
+    {
+      "name": "test_populated_v3_upgrade_preserves_devices_push_and_product_opinions[postgres]",
+      "class": "tests.test_v3_migrations",
+      "seconds": 1.481,
+      "status": "passed"
+    },
+    {
+      "name": "test_reviewed_cart_hash_preserves_existing_idempotency_and_normalizes_row_dates",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "name": "test_price_conflict_is_atomic_and_key_can_be_used_after_confirmation",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.558,
+      "status": "passed"
+    },
+    {
+      "name": "test_imported_opaque_ids_longer_than_event_topic_limit_work_end_to_end",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.634,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_count_advances_business_version_once_and_publishes_invalidation[v3]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.618,
+      "status": "passed"
+    },
+    {
+      "name": "test_order_count_advances_business_version_once_and_publishes_invalidation[legacy]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.576,
+      "status": "passed"
+    },
+    {
+      "name": "test_legacy_catalog_and_inventory_changes_invalidate_v3_menu",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.905,
+      "status": "passed"
+    },
+    {
+      "name": "test_canonical_idempotency_and_payment_method_without_collecting_money",
+      "class": "tests.test_v3_operations",
+      "seconds": 3.404,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes0-400-INVALID_ITEMS]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.528,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes1-400-INVALID_ITEMS]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.511,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes2-400-INVALID_ITEMS]",
+      "class": "tests.test_v3_operations",
+      "seconds": 1.007,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes3-422-PRODUCT_NOT_IN_BUSINESS]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.539,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes4-422-PRODUCT_UNAVAILABLE]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.591,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes5-422-INVALID_SCHEDULE]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.591,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes6-422-INVALID_INPUT]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.611,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes7-422-INVALID_INPUT]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.483,
+      "status": "passed"
+    },
+    {
+      "name": "test_invalid_order_inputs_do_not_write[changes8-422-INVALID_INPUT]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.577,
+      "status": "passed"
+    },
+    {
+      "name": "test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.547,
+      "status": "passed"
+    },
+    {
+      "name": "test_code_collision_exhaustion_rolls_back_outer_transaction",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.548,
+      "status": "passed"
+    },
+    {
+      "name": "test_manual_pause_survives_cancellation_and_stock_edit",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.939,
+      "status": "passed"
+    },
+    {
+      "name": "test_automatic_exhaustion_recovers_without_overriding_manual_intent",
+      "class": "tests.test_v3_operations",
+      "seconds": 2.744,
+      "status": "passed"
+    },
+    {
+      "name": "test_optional_version_strict_states_privacy_and_terminal_reconnect_delta",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.833,
+      "status": "passed"
+    },
+    {
+      "name": "test_student_cancellation_rejects_unverified_catalog_and_role_forgery",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.69,
+      "status": "passed"
+    },
+    {
+      "name": "test_catalog_projection_server_aggregates_and_snapshots",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.741,
+      "status": "passed"
+    },
+    {
+      "name": "test_product_deletion_preserves_order_and_stock_without_relisting",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.577,
+      "status": "passed"
+    },
+    {
+      "name": "test_stock_zero_can_preserve_intent_and_closed_business_blocks_new_orders",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.527,
+      "status": "passed"
+    },
+    {
+      "name": "test_legacy_pickup_code_stays_usable_through_canonical_routes",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.576,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_orders_remain_readable_and_deliverable_by_legacy_clients[Efectivo-cash-pay_at_pickup]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.589,
+      "status": "passed"
+    },
+    {
+      "name": "test_v3_orders_remain_readable_and_deliverable_by_legacy_clients[Transferencia-Transferencia-unverified]",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.64,
+      "status": "passed"
+    },
+    {
+      "name": "test_two_students_last_unit_remains_atomic",
+      "class": "tests.test_v3_operations",
+      "seconds": 0.539,
+      "status": "passed"
+    },
+    {
+      "name": "test_concurrent_equivalent_uuid_retries_reserve_and_number_once",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.549,
+      "status": "passed"
+    },
+    {
+      "name": "test_concurrent_cancellations_without_expected_version_restore_once",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.578,
+      "status": "passed"
+    },
+    {
+      "name": "test_stock_return_can_progress_while_another_purchase_locks_business_counter",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.601,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_product_does_not_serialize_unrelated_stock_at_business_counter",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.843,
+      "status": "passed"
+    },
+    {
+      "name": "test_manual_pause_racing_stock_return_always_preserves_pause",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.773,
+      "status": "passed"
+    },
+    {
+      "name": "test_catalog_pause_and_cancellation_use_one_business_product_lock_order",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.63,
+      "status": "passed"
+    },
+    {
+      "name": "test_price_edit_racing_checkout_rejects_unconfirmed_price_without_partial_reservation",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.549,
+      "status": "passed"
+    },
+    {
+      "name": "test_close_racing_checkout_serializes_at_business",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.556,
+      "status": "passed"
+    },
+    {
+      "name": "test_cross_business_concurrent_code_collision_retries_only_the_failed_insert",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.602,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_mutation_observes_committed_session_family_revocation[create]",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.552,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_mutation_observes_committed_session_family_revocation[accept]",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.61,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_mutation_observes_committed_session_family_revocation[product_update]",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.832,
+      "status": "passed"
+    },
+    {
+      "name": "test_waiting_mutation_observes_committed_session_family_revocation[business_status]",
+      "class": "tests.test_v3_operations_concurrency",
+      "seconds": 0.616,
+      "status": "passed"
+    },
+    {
+      "name": "test_new_order_targets_only_its_kitchen_and_sanitizes_durable_payload",
+      "class": "tests.test_v3_push",
+      "seconds": 0.601,
+      "status": "passed"
+    },
+    {
+      "name": "test_push_transition_recipient_and_message[accepted-None-student-Pedido confirmado]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.514,
+      "status": "passed"
+    },
+    {
+      "name": "test_push_transition_recipient_and_message[ready-None-student-\\xa1Tu pedido est\\xe1 listo!]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.466,
+      "status": "passed"
+    },
+    {
+      "name": "test_push_transition_recipient_and_message[completed-None-student-\\xbfC\\xf3mo estuvo tu pedido?]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.57,
+      "status": "passed"
+    },
+    {
+      "name": "test_push_transition_recipient_and_message[cancelled-ALUMNO-operator-Pedido cancelado]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.533,
+      "status": "passed"
+    },
+    {
+      "name": "test_push_transition_recipient_and_message[cancelled-COCINA-student-Pedido cancelado]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.535,
+      "status": "passed"
+    },
+    {
+      "name": "test_preparing_and_rating_updates_do_not_generate_push",
+      "class": "tests.test_v3_push",
+      "seconds": 0.73,
+      "status": "passed"
+    },
+    {
+      "name": "test_missing_credentials_are_persisted_as_unconfigured_with_backoff",
+      "class": "tests.test_v3_push",
+      "seconds": 0.478,
+      "status": "passed"
+    },
+    {
+      "name": "test_transient_error_retries_durably_and_recovers_expired_worker_lease",
+      "class": "tests.test_v3_push",
+      "seconds": 0.941,
+      "status": "passed"
+    },
+    {
+      "name": "test_max_attempts_stop_retry_and_invalid_provider_token_is_removed",
+      "class": "tests.test_v3_push",
+      "seconds": 0.52,
+      "status": "passed"
+    },
+    {
+      "name": "test_logout_revocation_and_superseded_state_block_pending_delivery[logout]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.558,
+      "status": "passed"
+    },
+    {
+      "name": "test_logout_revocation_and_superseded_state_block_pending_delivery[account]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.567,
+      "status": "passed"
+    },
+    {
+      "name": "test_logout_revocation_and_superseded_state_block_pending_delivery[superseded]",
+      "class": "tests.test_v3_push",
+      "seconds": 0.634,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_redis_publish_retains_attempt_and_deduplicates_durable_push",
+      "class": "tests.test_v3_push",
+      "seconds": 0.499,
+      "status": "passed"
+    },
+    {
+      "name": "test_fcm_adapter_uses_oauth_http_v1_and_classifies_unregistered",
+      "class": "tests.test_v3_push",
+      "seconds": 0.509,
+      "status": "passed"
+    },
+    {
+      "name": "test_apns_adapter_signs_es256_and_uses_fixed_http2_endpoint",
+      "class": "tests.test_v3_push",
+      "seconds": 0.283,
+      "status": "passed"
+    },
+    {
+      "name": "test_webpush_adapter_encrypts_payload_and_disables_redirects",
+      "class": "tests.test_v3_push",
+      "seconds": 0.332,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[1-10-False-expected_ids0-5-1]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.297,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[1-5-False-expected_ids1-5-2]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.273,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[1-3-False-expected_ids2-5-2]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 1.17,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[2-3-False-expected_ids3-5-2]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.356,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[3-3-False-expected_ids4-5-2]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.591,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[1-10-True-expected_ids5-0-1]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.312,
+      "status": "passed"
+    },
+    {
+      "name": "test_page_rows_keeps_exact_filtered_totals[2-10-True-expected_ids6-0-2]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.273,
+      "status": "passed"
+    },
+    {
+      "name": "test_partial_catalog_page_retains_fresh_authorization_and_business_scope",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.525,
+      "status": "passed"
+    },
+    {
+      "name": "test_empty_active_orders_page_still_checks_live_identity",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.561,
+      "status": "passed"
+    },
+    {
+      "name": "test_inferred_total_counts_sql_rows_without_implicit_orm_deduplication[False]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.377,
+      "status": "passed"
+    },
+    {
+      "name": "test_inferred_total_counts_sql_rows_without_implicit_orm_deduplication[True]",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.503,
+      "status": "passed"
+    },
+    {
+      "name": "test_inferred_total_keeps_null_and_zero_scalar_rows",
+      "class": "tests.test_v3_read_efficiency",
+      "seconds": 0.278,
+      "status": "passed"
+    },
+    {
+      "name": "test_socketio_wire_uses_websocket_handshake_and_filters_order_data",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.565,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[student-user:other-student:orders]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.766,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[student-business:business-1:orders]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.68,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[operator-business:business-2:orders]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.535,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[operator-room_user_student]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.564,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[operator-business:business-2]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.531,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[operator-business:business-2:products]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.522,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[admin-room_business_business-1]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.616,
+      "status": "passed"
+    },
+    {
+      "name": "test_private_rooms_cannot_cross_user_business_or_role[admin-user:student:orders]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.572,
+      "status": "passed"
+    },
+    {
+      "name": "test_authenticated_catalog_subscriptions_and_real_sql_outbox[student]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 3.568,
+      "status": "passed"
+    },
+    {
+      "name": "test_authenticated_catalog_subscriptions_and_real_sql_outbox[operator]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.625,
+      "status": "passed"
+    },
+    {
+      "name": "test_authenticated_catalog_subscriptions_and_real_sql_outbox[admin]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.558,
+      "status": "passed"
+    },
+    {
+      "name": "test_query_credentials_and_foreign_origins_are_rejected[&token=credential-in-url-http://testserver]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.341,
+      "status": "passed"
+    },
+    {
+      "name": "test_query_credentials_and_foreign_origins_are_rejected[&accessToken=credential-http://testserver]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.43,
+      "status": "passed"
+    },
+    {
+      "name": "test_query_credentials_and_foreign_origins_are_rejected[-https://other-origin.invalid]",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.33,
+      "status": "passed"
+    },
+    {
+      "name": "test_no_http_polling_transport_or_cookie_authentication",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.881,
+      "status": "passed"
+    },
+    {
+      "name": "test_expired_handshake_and_revoked_before_emit_fail_closed",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.699,
+      "status": "passed"
+    },
+    {
+      "name": "test_periodic_revocation_disconnects_an_idle_connection",
+      "class": "tests.test_v3_realtime",
+      "seconds": 1.57,
+      "status": "passed"
+    },
+    {
+      "name": "test_unauthenticated_socketio_connections_share_legacy_capacity",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.42,
+      "status": "passed"
+    },
+    {
+      "name": "test_socketio_auth_deadline_cannot_be_extended_by_unauthed_pongs",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.577,
+      "status": "passed"
+    },
+    {
+      "name": "test_redis_delivers_committed_event_to_socketio_clients_on_two_workers",
+      "class": "tests.test_v3_realtime",
+      "seconds": 0.739,
+      "status": "passed"
+    },
+    {
+      "name": "test_rating_preserves_academic_opinion_and_server_aggregates",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.803,
+      "status": "passed"
+    },
+    {
+      "name": "test_product_reviews_atomic_purchase_scope_and_privacy",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 1.129,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_owned_avatar_attachment_and_deletion",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.727,
+      "status": "passed"
+    },
+    {
+      "name": "test_media_purpose_scope_real_mime_and_limit",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.645,
+      "status": "passed"
+    },
+    {
+      "name": "test_unsupported_format_is_rejected_before_its_parser_runs",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.547,
+      "status": "passed"
+    },
+    {
+      "name": "test_supported_upload_formats_remain_usable[JPEG-image/jpeg]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.73,
+      "status": "passed"
+    },
+    {
+      "name": "test_supported_upload_formats_remain_usable[PNG-image/png]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.633,
+      "status": "passed"
+    },
+    {
+      "name": "test_supported_upload_formats_remain_usable[WEBP-image/webp]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.661,
+      "status": "passed"
+    },
+    {
+      "name": "test_exif_orientation_is_applied_and_private_metadata_is_removed",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.561,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_metadata_transaction_removes_staged_image",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.983,
+      "status": "passed"
+    },
+    {
+      "name": "test_failed_pickup_is_audited_after_order_rollback",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.598,
+      "status": "passed"
+    },
+    {
+      "name": "test_review_waiting_for_order_observes_session_revocation[rating]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.624,
+      "status": "passed"
+    },
+    {
+      "name": "test_review_waiting_for_order_observes_session_revocation[reviews]",
+      "class": "tests.test_v3_reviews_media",
+      "seconds": 0.746,
+      "status": "passed"
+    },
+    {
+      "name": "test_checked_in_prisma_reference_matches_the_authoritative_metadata",
+      "class": "tests.test_v3_schema_reference",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "name": "test_every_sql_table_column_foreign_key_and_check_is_represented",
+      "class": "tests.test_v3_schema_reference",
+      "seconds": 0.002,
+      "status": "passed"
+    },
+    {
+      "name": "test_reference_preserves_partial_uniqueness_snapshots_and_python_defaults",
+      "class": "tests.test_v3_schema_reference",
+      "seconds": 0.003,
+      "status": "passed"
+    }
+  ],
+  "exitCode": 0,
+  "connectionsClosedDuringCleanup": 0,
+  "counts": {
+    "passed": 640,
+    "failed": 0,
+    "skipped": 2
+  },
+  "elapsedSeconds": 270.312,
+  "finishedAt": "2026-12-07T20:38:51.648081+00:00",
+  "sourcesUnchangedDuringRun": true,
+  "principalFingerprintUnchanged": true,
+  "principalBefore": {
+    "tables": 30,
+    "rows": 586
+  },
+  "principalAfter": {
+    "tables": 30,
+    "rows": 586
+  },
+  "passedExecutedTests": true
+}

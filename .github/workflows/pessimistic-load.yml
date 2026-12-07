@@ -1,10 +1,18 @@
 name: Complete app pessimistic 2 CPU 2 GiB
 on:
   workflow_dispatch:
+    inputs:
+      workers:
+        description: 'API workers for isolated A/B comparison (2 is experimental)'
+        required: true
+        type: choice
+        default: '1'
+        options: ['1', '2']
   push:
     branches: [codex/integracion-local-completa]
     paths:
       - .github/workflows/pessimistic-load.yml
+      - backend/snackup/**
       - backend/load/phase_c/compose.pessimistic.yaml
       - backend/load/phase_c/pessimistic_suite.py
       - backend/load/phase_c/verify_pessimistic_limits.py
@@ -14,25 +22,30 @@ on:
       - backend/tests/test_pessimistic_limits.py
       - backend/tests/test_pessimistic_suite.py
       - backend/tests/test_pessimistic_probe.py
+      - backend/tests/test_load_error_evidence.py
 permissions:
   contents: read
-concurrency:
-  group: pessimistic-load-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   complete-app:
-    if: github.ref == 'refs/heads/codex/integracion-local-completa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load-2gib]'))
+    if: github.ref == 'refs/heads/codex/integracion-local-completa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load-2gib]') || contains(github.event.head_commit.message, '[load-2gib-ab]'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.workers || '1') || contains(github.event.head_commit.message, '[load-2gib-ab]') && '["1","2"]' || '["1"]') }}
+    concurrency:
+      group: pessimistic-load-${{ github.ref }}-${{ github.sha }}-workers-${{ matrix.workers }}
+      cancel-in-progress: true
     defaults:
       run:
         working-directory: backend
     env:
-      COMPOSE_PROJECT_NAME: snackup-pessimistic-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPOSE_PROJECT_NAME: snackup-pessimistic-${{ github.run_id }}-${{ github.run_attempt }}-workers-${{ matrix.workers }}
       COMPOSE_FILE: ${{ github.workspace }}/backend/load/phase_c/compose.yaml:${{ github.workspace }}/backend/load/phase_c/compose.realtime.yaml:${{ github.workspace }}/backend/load/phase_c/compose.pessimistic.yaml
-      SNACKUP_LOAD_IMAGE: snackup-pessimistic-ci:${{ github.run_id }}-${{ github.run_attempt }}
+      SNACKUP_LOAD_IMAGE: snackup-pessimistic-ci:${{ github.run_id }}-${{ github.run_attempt }}-workers-${{ matrix.workers }}
       SERVER_CPUS: 0-1
-      WORKERS: '1'
+      WORKERS: ${{ matrix.workers }}
       PASSWORD_CONCURRENCY: '2'
       APP_MEMORY: 1152m
       DB_MEMORY: 512m
@@ -65,7 +78,7 @@ jobs:
           echo "SNACKUP_LOAD_CA_FILE=$RUNNER_TEMP/snackup-pessimistic/ca.pem" >> "$GITHUB_ENV"
           echo "SNACKUP_PLAYWRIGHT=$RUNNER_TEMP/snackup-pessimistic-browsers/node_modules/playwright" >> "$GITHUB_ENV"
           python -m pip install -r requirements.lock
-          python -m pytest --noconftest -q tests/test_load_transport.py tests/test_pessimistic_limits.py tests/test_pessimistic_suite.py tests/test_pessimistic_probe.py
+          python -m pytest --noconftest -q tests/test_load_transport.py tests/test_load_error_evidence.py tests/test_pessimistic_limits.py tests/test_pessimistic_suite.py tests/test_pessimistic_probe.py
           npm install --prefix "$RUNNER_TEMP/snackup-pessimistic-browsers" --no-audit --no-fund --ignore-scripts playwright@1.62.1
           "$RUNNER_TEMP/snackup-pessimistic-browsers/node_modules/.bin/playwright" install --with-deps chromium webkit
           docker compose --env-file /dev/null config --quiet
@@ -74,7 +87,8 @@ jobs:
           python - <<'PY'
           import json, os, subprocess
           from pathlib import Path
-          from load.phase_c.verify_pessimistic_limits import BUDGET, RUNTIME, TLS_RUNTIME
+          from load.phase_c.verify_pessimistic_limits import BUDGET, TLS_RUNTIME, expected_runtime, selected_workers
+          runtime = expected_runtime(selected_workers())
           config = json.loads(subprocess.check_output(['docker', 'compose', '--env-file', '/dev/null', 'config', '--format', 'json']))
           services = config['services']
           assert set(services) == set(BUDGET)
@@ -86,7 +100,7 @@ jobs:
           app = services['app']
           assert Path(app['build']['context']).resolve() == Path('..').resolve()
           assert app['build']['dockerfile'] == 'backend/deploy/unified/Dockerfile'
-          assert {key: str(app['environment'][key]) for key in RUNTIME} == RUNTIME
+          assert {key: str(app['environment'][key]) for key in runtime} == runtime
           assert {key: str(services['tls']['environment'][key]) for key in TLS_RUNTIME} == TLS_RUNTIME
           assert len(app['volumes']) == 1
           assert app['volumes'][0]['target'] == '/app/deploy/unified/Caddyfile'
@@ -162,7 +176,8 @@ jobs:
           import json
           from pathlib import Path
           from load.phase_c.pessimistic_suite import SCENARIOS
-          from load.phase_c.verify_pessimistic_limits import validate_history
+          from load.phase_c.verify_pessimistic_limits import selected_workers, validate_history
+          expected_workers = selected_workers()
           directory = Path('reports/pessimistic')
           checks, errors = {}, {}
           samples = []
@@ -174,6 +189,7 @@ jobs:
                       assert isinstance(report['samples'], list)
                       samples.extend(report['samples'])
                   if filename == 'summary':
+                      checks['selectedWorkersRecorded'] = report.get('expectedApiWorkers') == expected_workers
                       checks['allScenariosRecorded'] = report['scenarioOrder'] == list(SCENARIOS) and [row['scenario'] for row in report['results']] == list(SCENARIOS)
                       checks['allScenariosExecuted'] = checks['allScenariosRecorded'] and all(row.get('executionState') == 'executed' for row in report['results'])
                       checks['allMeasurementsValid'] = checks['allScenariosRecorded'] and all(row.get('measurementValid') is True for row in report['results'])
@@ -189,8 +205,9 @@ jobs:
               except Exception as error:
                   checks[filename] = False
                   errors[filename] = type(error).__name__
-          checks['beforeAndAfterSameConstrainedContainers'] = len(samples) == 2 and validate_history(samples)['success']
+          checks['beforeAndAfterSameConstrainedContainers'] = len(samples) == 2 and validate_history(samples, expected_workers=expected_workers)['success']
           result = {'success': bool(checks) and all(checks.values()), 'checks': checks, 'errors': errors,
+                    'expectedApiWorkers': expected_workers,
                     'browserTlsLimitation': 'Playwright accepts the ephemeral self-signed certificate; HTTP smoke and load generators validate this CA and hostname.'}
           directory.mkdir(parents=True, exist_ok=True)
           (directory / 'ci-validation.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -263,7 +280,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pessimistic-2cpu-2gib-${{ github.run_id }}-${{ github.run_attempt }}
+          name: pessimistic-2cpu-2gib-workers-${{ env.WORKERS }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             backend/reports/pessimistic/*.json
             backend/reports/pessimistic/resources-samples.jsonl

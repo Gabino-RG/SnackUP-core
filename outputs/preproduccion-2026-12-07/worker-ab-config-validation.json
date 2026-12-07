@@ -1,0 +1,55 @@
+{
+  "success": true,
+  "scope": "read-only workflow and Compose configuration; no containers or CI launched",
+  "profiles": [
+    {
+      "selection": "unset",
+      "expectedApiWorkers": 1,
+      "runtime": {
+        "SNACKUP_WORKERS": "1",
+        "SNACKUP_WRITE_CONCURRENCY": "1",
+        "SNACKUP_PASSWORD_CONCURRENCY": "2",
+        "SNACKUP_POOL_SIZE": "10",
+        "SNACKUP_MAX_OVERFLOW": "5"
+      },
+      "configuredTotalBytes": 2147483648,
+      "sharedCpuSet": "0-1",
+      "success": true
+    },
+    {
+      "selection": "1",
+      "expectedApiWorkers": 1,
+      "runtime": {
+        "SNACKUP_WORKERS": "1",
+        "SNACKUP_WRITE_CONCURRENCY": "1",
+        "SNACKUP_PASSWORD_CONCURRENCY": "2",
+        "SNACKUP_POOL_SIZE": "10",
+        "SNACKUP_MAX_OVERFLOW": "5"
+      },
+      "configuredTotalBytes": 2147483648,
+      "sharedCpuSet": "0-1",
+      "success": true
+    },
+    {
+      "selection": "2",
+      "expectedApiWorkers": 2,
+      "runtime": {
+        "SNACKUP_WORKERS": "2",
+        "SNACKUP_WRITE_CONCURRENCY": "1",
+        "SNACKUP_PASSWORD_CONCURRENCY": "2",
+        "SNACKUP_POOL_SIZE": "10",
+        "SNACKUP_MAX_OVERFLOW": "5"
+      },
+      "configuredTotalBytes": 2147483648,
+      "sharedCpuSet": "0-1",
+      "success": true
+    }
+  ],
+  "selectionFourRejected": true,
+  "pythonWorkflowBlocksParsed": 5,
+  "yamlParsed": true,
+  "matrixPolicyInspected": true,
+  "limitations": [
+    "GitHub expression execution and worker capacity require the future CI run."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "commit": "0cfe499de050721459659a250eeb0706cbbea0c8",
+  "branch": "codex/integracion-local-completa",
+  "event": "push",
+  "checkedAt": "2026-12-07 20:20:17 UTC",
+  "conclusion": "required-functional-jobs-passed",
+  "jobs": [
+    {
+      "name": "students",
+      "runId": 47908956811,
+      "jobId": 146940914817,
+      "conclusion": "success",
+      "attempt": 1,
+      "analysis": "passed",
+      "standardTests": 79,
+      "realBrowserWebLockTests": 4,
+      "webLockBrowser": "Google Chrome 158.0.8127.88",
+      "releaseBuild": "passed"
+    },
+    {
+      "name": "backend-postgres",
+      "runId": 47908956986,
+      "jobId": 146940917475,
+      "conclusion": "success",
+      "attempt": 1,
+      "passedTests": 551,
+      "skippedTests": 13,
+      "skipReason": "Windows-only local mailbox control; complementary Windows validation is documented separately",
+      "elapsedSeconds": 195.39,
+      "dependencyAudit": {
+        "exactPackageVersions": 209,
+        "findings": 0,
+        "scope": "Known OSV advisories for locked PyPI/Pub dependencies; excludes SDK/OS/container packages and unknown vulnerabilities"
+      }
+    },
+    {
+      "name": "unified",
+      "runId": 47908956986,
+      "jobId": 146940916886,
+      "conclusion": "success",
+      "attempt": 1,
+      "portalsBuilt": 3,
+      "linuxSupervisorTests": 2,
+      "httpWebsocketChecksBefore": 42,
+      "httpWebsocketChecksAfterRestart": 42,
+      "browserChecks": 12,
+      "browserPasses": 12,
+      "browsers": [
+        "Chromium 151.0.7922.34",
+        "WebKit 26.5"
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "cleanup": "success"
+    },
+    {
+      "name": "pessimistic",
+      "runId": 47908956313,
+      "conclusion": "skipped",
+      "reason": "No [load-2gib] marker; performance backend unchanged. Not a passing load test.",
+      "retainedMeasuredRun": 47898410764,
+      "retainedMeasuredCommit": "0d4721c8c6126037d28bc1184b873e597d8a37a3",
+      "retainedMeasuredConclusion": "failure"
+    }
+  ],
+  "limitations": [
+    "The anonymous browser smoke checks forms, auth options and empty-form validation; it does not authenticate or place orders.",
+    "CI browser HTTPS accepts an ephemeral self-signed certificate; it does not certify institutional TLS.",
+    "The Web Locks fix has independent browser regression evidence; the prior c5c103a timeout remains unattributed.",
+    "No claim of 1000 simultaneous students on 2 CPU/2 GiB; the retained measured run failed.",
+    "Physical Android and institutional resources require their own acceptance evidence."
+  ],
+  "evidence": [
+    "artifact-manifest.json",
+    "backend.xml",
+    "dependency-audit.json",
+    "browsers.json",
+    "smoke.json",
+    "smoke-after-restart.json"
+  ]
+}

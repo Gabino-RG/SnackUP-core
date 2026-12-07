@@ -82,8 +82,8 @@ def test_scenario_failure_and_exception_do_not_skip_later_workloads():
 def preflight(monkeypatch):
     from load.phase_c import verify_pessimistic_limits as limits
     # Resource/cgroup parsing itself is covered in test_pessimistic_limits.
-    monkeypatch.setattr(limits, 'scenario_preflight', lambda sample: {'success': sample['healthy']})
-    monkeypatch.setattr(limits, 'validate_history', lambda rows: {
+    monkeypatch.setattr(limits, 'scenario_preflight', lambda sample, expected_workers: {'success': sample['healthy']})
+    monkeypatch.setattr(limits, 'validate_history', lambda rows, expected_workers: {
         'success': all(row['healthy'] for row in rows) and rows[0]['id'] == rows[-1]['id']})
 
 
@@ -138,6 +138,7 @@ def test_missing_measurements_do_not_pass_even_if_infrastructure_stays_healthy(p
 
 def bare_run(scenario='reads', memory='2GiB / 2GiB'):
     run = object.__new__(PessimisticRun)
+    run.expected_workers = 1
     run.args = argparse.Namespace(scenario=scenario)
     run.failures, run.details = [], {}
     run.worker_samples = [
@@ -161,6 +162,57 @@ def test_one_worker_does_not_require_multiworker_cpu_balance():
     assert result['peakContainersMiB'] == 2048
     assert not run.failures
     assert result['workerBalanceCriterion'] == 'not applicable: one worker'
+
+
+def test_selected_two_workers_require_two_stable_observed_processes():
+    run = bare_run()
+    run.expected_workers = 2
+    for row in run.worker_samples:
+        row['workers'].append({**row['workers'][0], 'pid': 2})
+    result = run.resource_summary()
+    assert result['expectedApiWorkers'] == 2 and len(result['workers']) == 2
+    assert not run.failures
+    assert result['workerBalanceCriterion'] == 'observed only: this profile has no CPU balance SLO'
+
+
+@pytest.mark.parametrize('selected,observed', [(1, 2), (2, 1), (2, 4)])
+def test_observed_worker_count_cannot_override_selected_profile(selected, observed):
+    run = bare_run()
+    run.expected_workers = selected
+    for row in run.worker_samples:
+        row['workers'] = [{**row['workers'][0], 'pid': pid} for pid in range(1, observed + 1)]
+    run.resource_summary()
+    assert 'API worker count differs from selected profile' in run.failures
+
+
+def test_two_worker_restart_does_not_pass_even_when_each_sample_has_two_processes():
+    run = bare_run()
+    run.expected_workers = 2
+    for row in run.worker_samples:
+        row['workers'].append({**row['workers'][0], 'pid': 2})
+    run.worker_samples[-1]['workers'][-1]['pid'] = 3
+    run.resource_summary()
+    assert 'API worker restarted or monitoring differs from selected profile' in run.failures
+
+
+def test_measurement_passes_explicit_worker_selection_to_every_preflight(monkeypatch):
+    from load.phase_c import verify_pessimistic_limits as limits
+    calls = []
+    def preflight(sample, expected_workers):
+        calls.append(('preflight', expected_workers))
+        return {'success': expected_workers == 2}
+    def validate(samples, expected_workers):
+        calls.append(('history', expected_workers))
+        return {'success': expected_workers == 2}
+    monkeypatch.setattr(limits, 'scenario_preflight', preflight)
+    monkeypatch.setattr(limits, 'validate_history', validate)
+    async def inspect():
+        return {}
+    async def execute(name):
+        return {'metrics': {'read': {'count': 1}}, 'success': True}
+    report = asyncio.run(execute_measured('reads', execute, inspect, expected_workers=2))
+    assert report['measurementValid'] is True and report['success'] is True
+    assert calls == [('preflight', 2), ('preflight', 2), ('history', 2)]
 
 
 def test_read_cpu_uses_only_steady_window_and_two_shared_cpus():

@@ -1,0 +1,41 @@
+{
+  "baseCommit": "0cfe499",
+  "scope": "Local uncommitted admission reservation; no principal configuration/data changed; not a load run",
+  "passed": 119,
+  "skipped": [
+    {
+      "test": "test_silent_redis_subscription_survives_past_old_timeout",
+      "reason": "Real isolated Redis required"
+    },
+    {
+      "test": "test_login_waiting_on_actor_observes_business_disabled_during_wait",
+      "reason": "Real PostgreSQL row-lock snapshot required"
+    },
+    {
+      "test": "test_two_students_last_unit_remains_atomic",
+      "reason": "PostgreSQL required for real row-lock concurrency"
+    },
+    {
+      "test": "test_simultaneous_refresh_cannot_issue_two_live_sessions",
+      "reason": "PostgreSQL row locking test"
+    },
+    {
+      "test": "test_approval_waits_for_user_before_locking_access_request",
+      "reason": "PostgreSQL row locking test"
+    },
+    {
+      "test": "test_roster_import_waits_for_user_before_locking_academic_record",
+      "reason": "PostgreSQL row locking test"
+    },
+    {
+      "test": "test_v3_logout_winning_user_lock_prevents_a_waiting_profile_write",
+      "reason": "Real PostgreSQL is required to verify revocation while waiting on a row lock"
+    }
+  ],
+  "newAdmissionCases": 16,
+  "files": {
+    "backend/snackup/admission.py": "cd8bed9ff28578852ff7875d5e9887979bb39056520417188a4a8a035b7613e2",
+    "backend/tests/test_admission_fairness.py": "f8cde7424765e2e2f26e17f1f86e99d7b1fb9b95d23b1cfb5a17d87f83b95702"
+  },
+  "pending": "Combined PostgreSQL+Redis regression and real constrained load after root review."
+}
