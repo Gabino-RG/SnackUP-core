@@ -1,0 +1,152 @@
+{
+  "baseCommit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "startedAt": "2026-12-07T14:50:08.303926-06:00",
+  "scope": "Local restart and preservation/HTTP health checks; no functional flow or capacity test.",
+  "shell": "Windows PowerShell 5.1 (same launcher as INICIAR_SNACKUP.cmd)",
+  "candidateFixSha256": "a6f7dd5a5dd6eef0efbad83c2cab28bde085939930d0d8ca5f61dbbaaedee0d8",
+  "candidateFix": "Accept only final ASCII spaces/tabs in Mailpit command ownership; all other checks unchanged.",
+  "seedRequested": false,
+  "buildRequested": false,
+  "stopPostgresRequested": false,
+  "operationScripts": [
+    "tools/stop_integrated_local.ps1",
+    "tools/start_integrated_local.ps1"
+  ],
+  "healthBefore": {
+    "/health/ready": {
+      "httpStatus": 200,
+      "status": "ready"
+    },
+    "/health/integration": {
+      "httpStatus": 200,
+      "status": "ready"
+    }
+  },
+  "stopExitCode": 0,
+  "postgresAfterStopStillReady": true,
+  "startExitCode": 0,
+  "healthAfter": {
+    "/health/ready": {
+      "httpStatus": 200,
+      "status": "ready"
+    },
+    "/health/integration": {
+      "httpStatus": 200,
+      "status": "ready"
+    }
+  },
+  "portals": [
+    {
+      "portal": "users",
+      "origin": "http://localhost:18080",
+      "checks": [
+        {
+          "asset": "index.html",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "flutter_bootstrap.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "main.dart.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        }
+      ]
+    },
+    {
+      "portal": "kitchen",
+      "origin": "http://cocina.localhost:18080",
+      "checks": [
+        {
+          "asset": "index.html",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "flutter_bootstrap.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "main.dart.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        }
+      ]
+    },
+    {
+      "portal": "administration",
+      "origin": "http://administracion.localhost:18080",
+      "checks": [
+        {
+          "asset": "index.html",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "flutter_bootstrap.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "main.dart.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        }
+      ]
+    }
+  ],
+  "databaseFingerprintUnchanged": true,
+  "databaseTables": 30,
+  "databaseRows": 586,
+  "changedTables": [],
+  "configFilesUnchanged": true,
+  "configFilesChecked": 3,
+  "mediaUnchanged": true,
+  "mediaFiles": 1,
+  "mailboxRecordsUnchanged": true,
+  "mailboxTables": 7,
+  "mailboxTableRowsBefore": {
+    "mailbox": 16,
+    "mailbox_data": 16,
+    "message_tags": 0,
+    "schemas": 11,
+    "settings": 2,
+    "sqlite_sequence": 1,
+    "tags": 0
+  },
+  "mailboxTableRowsAfter": {
+    "mailbox": 16,
+    "mailbox_data": 16,
+    "message_tags": 0,
+    "schemas": 11,
+    "settings": 2,
+    "sqlite_sequence": 1,
+    "tags": 0
+  },
+  "postgresNotRestarted": true,
+  "migrationBefore": "0003_v32",
+  "migrationAfter": "0003_v32",
+  "sourcesUnchanged": true,
+  "buildsUnchanged": true,
+  "builds": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a",
+    "sourceSha256": "20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf"
+  },
+  "applicationProcessReplaced": true,
+  "runtimeFingerprintChanged": true,
+  "passed": true,
+  "finishedAt": "2026-12-07T14:50:23.474875-06:00",
+  "mailpitOwnedProcessHasFinalAsciiWhitespace": true
+}

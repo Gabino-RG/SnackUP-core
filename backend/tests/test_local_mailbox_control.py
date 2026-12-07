@@ -1,6 +1,7 @@
-"""Exercise Windows mailbox ownership without starting or stopping a process."""
+"""Exercise mailbox ownership; only the native argument probe spawns a sleeper."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -8,6 +9,7 @@ import pytest
 
 
 POWERSHELL = Path('C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe')
+POWERSHELL7 = shutil.which('pwsh')
 HELPER = Path(__file__).resolve().parents[2] / 'tools/manage_local_mailbox.ps1'
 pytestmark = pytest.mark.skipif(sys.platform != 'win32' or not POWERSHELL.is_file(), reason='Windows control script')
 
@@ -40,6 +42,7 @@ $global:MailboxTestSpawnCalls = 0
 $global:MailboxTestEnvironmentAtSpawn = -1
 $global:MailboxTestForeignPort = $false
 $global:MailboxTestSpawnFailure = $false
+$global:MailboxTestCommandSuffix = ''
 function Get-NetTCPConnection {
     [CmdletBinding()] param([string]$State)
     if ($global:MailboxTestForeignPort) {
@@ -63,7 +66,7 @@ function Start-Process {
     if ($global:MailboxTestSpawnFailure) { throw 'test-spawn-failure' }
     $global:MailboxTestStarted = $true
     $global:MailboxTestFakeProcess = [pscustomobject]@{ProcessId=555555;ExecutablePath=$FilePath;
-        CommandLine=('"' + $FilePath + '" ' + $ArgumentList);CreationDate=[DateTime]::UtcNow}
+        CommandLine=('"' + $FilePath + '" ' + $ArgumentList + $global:MailboxTestCommandSuffix);CreationDate=[DateTime]::UtcNow}
     return [pscustomobject]@{Id=555555}
 }
 function Stop-Process {
@@ -83,14 +86,14 @@ function Write-Host { param([Parameter(ValueFromRemainingArguments=$true)]$Messa
 '''
 
 
-def run_control(tmp_path, config, code):
+def run_control(tmp_path, config, code, powershell=POWERSHELL):
     runner = tmp_path / 'control-check.ps1'
     runner.write_text(
         "$ErrorActionPreference = 'Stop'\n" + MOCKS + '\n'
         + '$helper = ' + ps_literal(HELPER) + '\n'
         + '$config = ' + ps_literal(config) + '\n' + code,
         encoding='utf-8-sig')
-    result = subprocess.run([str(POWERSHELL), '-NoProfile', '-NonInteractive', '-File', str(runner)],
+    result = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-File', str(runner)],
                             capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
@@ -125,6 +128,91 @@ catch { $message=$_.Exception.Message }
 @{refused=$message.Contains('ocupados sin registro propio');starts=$global:MailboxTestSpawnCalls;stops=$global:MailboxTestStopCalls} | ConvertTo-Json
 ''')
     assert result == {'refused': True, 'starts': 0, 'stops': 0}
+
+
+@pytest.fixture(params=[pytest.param(POWERSHELL, id='powershell51'), pytest.param(POWERSHELL7, id='powershell7')])
+def control_shell(request):
+    if not request.param:
+        pytest.skip('PowerShell 7 is not installed')
+    return request.param
+
+
+@pytest.mark.parametrize('suffix', [' ', '\t', ' \t '])
+def test_trailing_ascii_whitespace_keeps_owned_lifecycle(tmp_path, mailbox_fixture, control_shell, suffix):
+    runtime, _, config = mailbox_fixture
+    mailbox = runtime / 'mailbox'
+    mailbox.mkdir()
+    database = mailbox / 'mailpit.db'
+    database.write_bytes(b'existing captured mail')
+    code = '$global:MailboxTestCommandSuffix=' + ps_literal(suffix) + '\n' + r'''
+& $helper -Action Start -ConfigPath $config
+$recordPath=Join-Path (Split-Path -Parent $config) 'mailbox-owned.json'
+$recordBefore=[IO.File]::ReadAllText($recordPath)
+$status=(& $helper -Action Status -ConfigPath $config | ConvertFrom-Json)
+& $helper -Action Start -ConfigPath $config
+$recordPreserved=([IO.File]::ReadAllText($recordPath) -ceq $recordBefore)
+& $helper -Action Stop -ConfigPath $config
+@{ready=($status.status -eq 'ready');recordPreserved=$recordPreserved;
+  starts=$global:MailboxTestSpawnCalls;stops=$global:MailboxTestStopCalls} | ConvertTo-Json
+'''
+    assert run_control(tmp_path, config, code, control_shell) == {
+        'ready': True, 'recordPreserved': True, 'starts': 1, 'stops': 1,
+    }
+    assert database.read_bytes() == b'existing captured mail'
+    assert not (runtime / 'mailbox-owned.json').exists()
+
+
+@pytest.mark.parametrize('suffix', [' --smtp-relay-all=true ', '\t--max 1\t', ' "" ', '\n', '\r\n', '\u00a0'])
+def test_extra_arguments_or_non_ascii_padding_never_authorize_stop(tmp_path, mailbox_fixture, control_shell, suffix):
+    runtime, _, config = mailbox_fixture
+    code = r'''
+& $helper -Action Start -ConfigPath $config
+$suffix = ''' + ps_literal(suffix) + r'''
+$global:MailboxTestFakeProcess.CommandLine += $suffix
+$refused=$false
+try { & $helper -Action Stop -ConfigPath $config }
+catch { $refused=$_.Exception.Message.Contains('PID del buzon fue reutilizado') }
+@{refused=$refused;stops=$global:MailboxTestStopCalls} | ConvertTo-Json
+'''
+    assert run_control(tmp_path, config, code, control_shell) == {'refused': True, 'stops': 0}
+    assert (runtime / 'mailbox-owned.json').is_file()
+
+
+def test_native_start_process_commandline_is_recognized(tmp_path, control_shell):
+    """Use the actual Windows argument formatter, without starting Mailpit/ports."""
+    runner = tmp_path / 'native-commandline.ps1'
+    runner.write_text(r'''
+$ErrorActionPreference='Stop'
+$helper=''' + ps_literal(HELPER) + r'''
+$shell=''' + ps_literal(control_shell) + r'''
+$tokens=$null; $errors=$null
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($helper,[ref]$tokens,[ref]$errors)
+$definition=$ast.Find({param($node)
+  $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-MailCommand'
+},$true)
+Invoke-Expression $definition.Extent.Text
+$mailArguments='-NoProfile -NonInteractive -Command "Start-Sleep -Seconds 15"'
+$child=$null
+try {
+    $child=Start-Process -FilePath $shell -ArgumentList $mailArguments -WindowStyle Hidden -PassThru
+    $observed=Get-CimInstance Win32_Process -Filter "ProcessId=$($child.Id)"
+    if (-not $observed -or $observed.ExecutablePath -ne [IO.Path]::GetFullPath($shell)) {
+        throw 'Native probe did not find its own child.'
+    }
+    @{accepted=[bool](Test-MailCommand $observed);
+      trailingAsciiWhitespace=($observed.CommandLine -match '[ \t]+$');
+      powershellMajor=$PSVersionTable.PSVersion.Major} | ConvertTo-Json
+} finally {
+    # Kill only the retained process handle created above; never select by port.
+    if ($child -and -not $child.HasExited) { $child.Kill(); $child.WaitForExit() }
+    if ($child) { $child.Dispose() }
+}
+''', encoding='utf-8-sig')
+    completed = subprocess.run([str(control_shell), '-NoProfile', '-NonInteractive', '-File', str(runner)],
+                               capture_output=True, text=True, timeout=25)
+    assert completed.returncode == 0, completed.stderr
+    result = json.loads(completed.stdout)
+    assert result['accepted'] is True, result
 
 
 def test_spawn_removes_relay_environment_and_restores_it_even_on_failure(tmp_path, mailbox_fixture):

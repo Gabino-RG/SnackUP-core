@@ -1,0 +1,115 @@
+{
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "scope": "Local restart using canonical scripts; HTTP requests use loopback transport and each canonical Host header. No login, seed, rebuild or capacity test.",
+  "startedAt": "2026-12-07T20:43:00.613810+00:00",
+  "health": {
+    "/health/ready": {
+      "httpStatus": 200,
+      "status": "ready"
+    },
+    "/health/integration": {
+      "httpStatus": 200,
+      "status": "ready"
+    }
+  },
+  "restoredUsingPowerShell": "7",
+  "initialLaunchIssue": "Windows PowerShell 5.1 Start-Process added trailing space; strict Mailpit ownership matching rejected the new child. Only this verified child was stopped before canonical PowerShell 7 restart.",
+  "portals": [
+    {
+      "portal": "users",
+      "origin": "http://localhost:18080",
+      "ready": true,
+      "assets": [
+        {
+          "asset": "index.html",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "flutter_bootstrap.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "main.dart.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        }
+      ]
+    },
+    {
+      "portal": "kitchen",
+      "origin": "http://cocina.localhost:18080",
+      "ready": true,
+      "assets": [
+        {
+          "asset": "index.html",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "flutter_bootstrap.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "main.dart.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        }
+      ]
+    },
+    {
+      "portal": "administration",
+      "origin": "http://administracion.localhost:18080",
+      "ready": true,
+      "assets": [
+        {
+          "asset": "index.html",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "flutter_bootstrap.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        },
+        {
+          "asset": "main.dart.js",
+          "httpStatus": 200,
+          "matchesVerifiedBuild": true
+        }
+      ]
+    }
+  ],
+  "databaseFingerprintUnchanged": true,
+  "databaseTables": 30,
+  "databaseRows": 586,
+  "changedTables": [],
+  "configFilesUnchanged": true,
+  "configFilesChecked": 3,
+  "mediaUnchanged": true,
+  "mediaFiles": 1,
+  "mailboxRecordsUnchanged": true,
+  "postgresNotRestarted": true,
+  "migrationBefore": "0003_v32",
+  "migrationAfter": "0003_v32",
+  "sourcesUnchanged": true,
+  "buildsUnchanged": true,
+  "builds": {
+    "status": "passed",
+    "scope": "local-consistency-only",
+    "portals": [
+      "users",
+      "kitchen",
+      "administration"
+    ],
+    "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a",
+    "sourceSha256": "20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf"
+  },
+  "seedRequested": false,
+  "buildRequested": false,
+  "stopPostgresRequested": false,
+  "passed": true,
+  "finishedAt": "2026-12-07T20:46:07.565665+00:00"
+}

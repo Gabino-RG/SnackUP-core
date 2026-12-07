@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="8" time="5.539" timestamp="2026-12-07T14:47:49.295801-06:00" hostname="JCs"><testcase classname="tests.test_local_mailbox_control" name="test_trailing_ascii_whitespace_keeps_owned_lifecycle[powershell51- ]" time="0.736"><failure message="AssertionError: Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.&#10;  En C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1: 201 &#10;  CarÃ¡cter: 9&#10;  +         throw 'Mailpit termino o no coincide con su comando antes del ...&#10;  +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~&#10;      + CategoryInfo          : OperationStopped: (Mailpit termino... logs privados.:String) [], RuntimeException&#10;      + FullyQualifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado &#10;     s.&#10;   &#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractiv...lifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado \n   s.\n \n&quot;).returncode">tests\test_local_mailbox_control.py:158: in test_trailing_ascii_whitespace_keeps_owned_lifecycle
+    assert run_control(tmp_path, config, code, control_shell) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_local_mailbox_control.py:98: in run_control
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.
+E     En C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1: 201 
+E     CarÃ¡cter: 9
+E     +         throw 'Mailpit termino o no coincide con su comando antes del ...
+E     +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E         + CategoryInfo          : OperationStopped: (Mailpit termino... logs privados.:String) [], RuntimeException
+E         + FullyQualifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado 
+E        s.
+E      
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractiv...lifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado \n   s.\n \n").returncode</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_trailing_ascii_whitespace_keeps_owned_lifecycle[powershell51-\t]" time="0.588"><failure message="AssertionError: Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.&#10;  En C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1: 201 &#10;  CarÃ¡cter: 9&#10;  +         throw 'Mailpit termino o no coincide con su comando antes del ...&#10;  +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~&#10;      + CategoryInfo          : OperationStopped: (Mailpit termino... logs privados.:String) [], RuntimeException&#10;      + FullyQualifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado &#10;     s.&#10;   &#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractiv...lifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado \n   s.\n \n&quot;).returncode">tests\test_local_mailbox_control.py:158: in test_trailing_ascii_whitespace_keeps_owned_lifecycle
+    assert run_control(tmp_path, config, code, control_shell) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_local_mailbox_control.py:98: in run_control
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.
+E     En C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1: 201 
+E     CarÃ¡cter: 9
+E     +         throw 'Mailpit termino o no coincide con su comando antes del ...
+E     +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E         + CategoryInfo          : OperationStopped: (Mailpit termino... logs privados.:String) [], RuntimeException
+E         + FullyQualifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado 
+E        s.
+E      
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractiv...lifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado \n   s.\n \n").returncode</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_trailing_ascii_whitespace_keeps_owned_lifecycle[powershell51- \t ]" time="0.526"><failure message="AssertionError: Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.&#10;  En C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1: 201 &#10;  CarÃ¡cter: 9&#10;  +         throw 'Mailpit termino o no coincide con su comando antes del ...&#10;  +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~&#10;      + CategoryInfo          : OperationStopped: (Mailpit termino... logs privados.:String) [], RuntimeException&#10;      + FullyQualifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado &#10;     s.&#10;   &#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractiv...lifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado \n   s.\n \n&quot;).returncode">tests\test_local_mailbox_control.py:158: in test_trailing_ascii_whitespace_keeps_owned_lifecycle
+    assert run_control(tmp_path, config, code, control_shell) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_local_mailbox_control.py:98: in run_control
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.
+E     En C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1: 201 
+E     CarÃ¡cter: 9
+E     +         throw 'Mailpit termino o no coincide con su comando antes del ...
+E     +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E         + CategoryInfo          : OperationStopped: (Mailpit termino... logs privados.:String) [], RuntimeException
+E         + FullyQualifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado 
+E        s.
+E      
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-NoProfile', '-NonInteractiv...lifiedErrorId : Mailpit termino o no coincide con su comando antes del registro; revisa los logs privado \n   s.\n \n").returncode</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_trailing_ascii_whitespace_keeps_owned_lifecycle[powershell7- ]" time="0.677"><failure message="AssertionError: Exception: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1:201&#10;  Line |&#10;   201 |          throw 'Mailpit termino o no coincide con su comando antes del â€¦&#10;       |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~&#10;       | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-1369-0_26.1205.1369.0_x64_...~~~~~~~~~~~~~~~~\n     | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.\n&quot;).returncode">tests\test_local_mailbox_control.py:158: in test_trailing_ascii_whitespace_keeps_owned_lifecycle
+    assert run_control(tmp_path, config, code, control_shell) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_local_mailbox_control.py:98: in run_control
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Exception: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1:201
+E     Line |
+E      201 |          throw 'Mailpit termino o no coincide con su comando antes del â€¦
+E          |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E          | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-1369-0_26.1205.1369.0_x64_...~~~~~~~~~~~~~~~~\n     | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.\n").returncode</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_trailing_ascii_whitespace_keeps_owned_lifecycle[powershell7-\t]" time="0.625"><failure message="AssertionError: Exception: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1:201&#10;  Line |&#10;   201 |          throw 'Mailpit termino o no coincide con su comando antes del â€¦&#10;       |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~&#10;       | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-1369-0_26.1205.1369.0_x64_...~~~~~~~~~~~~~~~~\n     | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.\n&quot;).returncode">tests\test_local_mailbox_control.py:158: in test_trailing_ascii_whitespace_keeps_owned_lifecycle
+    assert run_control(tmp_path, config, code, control_shell) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_local_mailbox_control.py:98: in run_control
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Exception: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1:201
+E     Line |
+E      201 |          throw 'Mailpit termino o no coincide con su comando antes del â€¦
+E          |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E          | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-1369-0_26.1205.1369.0_x64_...~~~~~~~~~~~~~~~~\n     | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.\n").returncode</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_trailing_ascii_whitespace_keeps_owned_lifecycle[powershell7- \t ]" time="0.568"><failure message="AssertionError: Exception: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1:201&#10;  Line |&#10;   201 |          throw 'Mailpit termino o no coincide con su comando antes del â€¦&#10;       |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~&#10;       | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-1369-0_26.1205.1369.0_x64_...~~~~~~~~~~~~~~~~\n     | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.\n&quot;).returncode">tests\test_local_mailbox_control.py:158: in test_trailing_ascii_whitespace_keeps_owned_lifecycle
+    assert run_control(tmp_path, config, code, control_shell) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_local_mailbox_control.py:98: in run_control
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Exception: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\tools\manage_local_mailbox.ps1:201
+E     Line |
+E      201 |          throw 'Mailpit termino o no coincide con su comando antes del â€¦
+E          |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E          | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-1369-0_26.1205.1369.0_x64_...~~~~~~~~~~~~~~~~\n     | Mailpit termino o no coincide con su comando antes del registro; revisa los logs privados.\n").returncode</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_native_start_process_commandline_is_recognized[powershell51]" time="0.880"><failure message="AssertionError: {'trailingAsciiWhitespace': True, 'accepted': False, 'powershellMajor': 5}&#10;assert False is True">tests\test_local_mailbox_control.py:215: in test_native_start_process_commandline_is_recognized
+    assert result['accepted'] is True, result
+E   AssertionError: {'trailingAsciiWhitespace': True, 'accepted': False, 'powershellMajor': 5}
+E   assert False is True</failure></testcase><testcase classname="tests.test_local_mailbox_control" name="test_native_start_process_commandline_is_recognized[powershell7]" time="0.714" /></testsuite></testsuites>

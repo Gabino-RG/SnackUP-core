@@ -1,0 +1,69 @@
+{
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "branch": "codex/integracion-local-completa",
+  "event": "push",
+  "runId": 47914014489,
+  "runUrl": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/47914014489",
+  "attempt": 1,
+  "checkedAt": "2026-12-07 20:47:00 UTC",
+  "conclusion": "required-functional-jobs-passed",
+  "jobs": [
+    {
+      "name": "backend-postgres",
+      "jobId": 146958856810,
+      "conclusion": "success",
+      "passedTests": 629,
+      "skippedTests": 13,
+      "skipReason": "Windows-only local mailbox control; complementary Windows validation is documented separately",
+      "elapsedSeconds": 249.15,
+      "dependencyAudit": {
+        "exactPackageVersions": 209,
+        "findings": 0,
+        "scope": "Known OSV advisories for locked PyPI/Pub dependencies; excludes SDK/OS/container packages and unknown vulnerabilities"
+      }
+    },
+    {
+      "name": "unified",
+      "jobId": 146958856131,
+      "conclusion": "success",
+      "portalsBuilt": 3,
+      "linuxSupervisorTests": 2,
+      "httpWebsocketChecksBefore": 42,
+      "httpWebsocketChecksAfterRestart": 42,
+      "browserChecks": 12,
+      "browserPasses": 12,
+      "browsers": [
+        "Chromium 151.0.7922.34",
+        "WebKit 26.5"
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "cleanup": "success"
+    }
+  ],
+  "limitations": [
+    "This report covers only functional CI for this commit; load A/B results are separate.",
+    "The anonymous browser smoke checks forms, auth options and empty-form validation; it does not authenticate or place orders.",
+    "CI browser HTTPS accepts an ephemeral self-signed certificate; it does not certify institutional TLS.",
+    "Physical Android and institutional resources require separate acceptance evidence."
+  ],
+  "evidence": [
+    "artifact-manifest.json",
+    "backend.xml",
+    "dependency-audit.json",
+    "browsers.json",
+    "smoke.json",
+    "smoke-after-restart.json",
+    "backend-log-extract.txt",
+    "unified-log-extract.txt",
+    "history.json"
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "event": "push",
+  "runId": 47914014489,
+  "observations": [
+    {
+      "checkedAt": "2026-12-07 20:40:47 UTC",
+      "runId": 47914014489,
+      "jobs": [
+        {
+          "id": 146958856131,
+          "name": "unified",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Build the server and all three REST access points from this checkout"
+        },
+        {
+          "id": 146958856810,
+          "name": "backend-postgres",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Install locked dependencies and the deployment proxy"
+        }
+      ]
+    },
+    {
+      "checkedAt": "2026-12-07 20:42:16 UTC",
+      "runId": 47914014489,
+      "jobs": [
+        {
+          "id": 146958856131,
+          "name": "unified",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Build the server and all three REST access points from this checkout",
+          "failedSteps": []
+        },
+        {
+          "id": 146958856810,
+          "name": "backend-postgres",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Run the complete suite against disposable services",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "checkedAt": "2026-12-07 20:43:24 UTC",
+      "runId": 47914014489,
+      "jobs": [
+        {
+          "id": 146958856131,
+          "name": "unified",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Check all three sign-in screens in Chromium and WebKit",
+          "failedSteps": []
+        },
+        {
+          "id": 146958856810,
+          "name": "backend-postgres",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Run the complete suite against disposable services",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "checkedAt": "2026-12-07 20:44:23 UTC",
+      "runId": 47914014489,
+      "jobs": [
+        {
+          "id": 146958856131,
+          "name": "unified",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Check all three sign-in screens in Chromium and WebKit",
+          "failedSteps": []
+        },
+        {
+          "id": 146958856810,
+          "name": "backend-postgres",
+          "status": "in_progress",
+          "conclusion": null,
+          "activeStep": "Run the complete suite against disposable services",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "checkedAt": "2026-12-07 20:45:36 UTC",
+      "runId": 47914014489,
+      "jobs": [
+        {
+          "id": 146958856131,
+          "name": "unified",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 146958856810,
+          "name": "backend-postgres",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        }
+      ]
+    }
+  ],
+  "finalJobs": [
+    {
+      "id": 146958856131,
+      "name": "unified",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47914014489,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run docker/setup-compose-action@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run docker/setup-buildx-action@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Prepare ephemeral credentials",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Validate exactly one application container plus PostgreSQL",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build the server and all three REST access points from this checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify Linux supervisor shutdown inside the release image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Start all components and run HTTP and Socket.IO smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Check all three sign-in screens in Chromium and WebKit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Verify a child failure restarts the complete application",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Collect redacted diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Remove only this disposable CI project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run docker/setup-buildx-action@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Post Run docker/setup-compose-action@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        }
+      ]
+    },
+    {
+      "id": 146958856810,
+      "name": "backend-postgres",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47914014489,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Initialize containers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install locked dependencies and the deployment proxy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Check known advisories against the exact dependency locks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run the complete suite against disposable services",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Stop containers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    }
+  ]
+}

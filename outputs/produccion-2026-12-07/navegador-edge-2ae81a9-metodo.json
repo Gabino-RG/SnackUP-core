@@ -1,0 +1,37 @@
+{
+  "scope": "Anonymous browser forms and evidence capture, not authenticated or physical-phone acceptance",
+  "commit": "2ae81a9e342d35546ec5f165d0348a3aef485207",
+  "firstPass": {
+    "report": "navegador-edge-2ae81a9.json",
+    "passed": 6,
+    "failed": 0,
+    "captureLimitation": "Some error text captured mid-animation."
+  },
+  "captureToolError": {
+    "report": "navegador-edge-2ae81a9-estable.json",
+    "passed": 0,
+    "failed": 6,
+    "cause": "A local copy script read UTF-8 source with the Windows default encoding. Accented selector labels were corrupted. The application and HTTP options were available. This does not identify an application defect.",
+    "corruptedPasswordSelectorVerified": true
+  },
+  "correctedCapture": {
+    "report": "navegador-edge-2ae81a9-utf8.json",
+    "passed": 6,
+    "failed": 0,
+    "change": "Read and write source with explicit UTF-8; wait 1200 ms only before screenshot to let Flutter validation animation finish. Application source and test assertions unchanged."
+  },
+  "sources": [
+    {
+      "path": "outputs/preproduccion-2026-12-07/smoke-edge-lock-fix.cjs",
+      "sha256": "12a58f23f19d0b82e798d8336f408a47c53e304b83e91f241942d265587fcce0"
+    },
+    {
+      "path": "outputs/preproduccion-2026-12-07/smoke-edge-2ae81a9.cjs",
+      "sha256": "6b60ef810ad28c2da6d50c52afc19a39f785a444c8001dcd4da1fd512fa6b5b1"
+    },
+    {
+      "path": "outputs/preproduccion-2026-12-07/smoke-edge-2ae81a9-utf8.cjs",
+      "sha256": "e03750feb684654d7693dfd863481fc7981107183444360c59a18b3382efbbfa"
+    }
+  ]
+}

@@ -42,8 +42,12 @@ function Test-MailCommand($Process) {
     if (-not $Process -or -not $Process.CommandLine -or -not $Process.ExecutablePath) { return $false }
     $prefix = '"' + $Process.ExecutablePath + '" '
     $barePrefix = $Process.ExecutablePath + ' '
-    return $Process.CommandLine -eq ($prefix + $mailArguments) -or
-        $Process.CommandLine -eq ($barePrefix + $mailArguments)
+    # Windows PowerShell 5.1 can append ASCII whitespace after ArgumentList.
+    # Keep the executable and all arguments exact; do not normalize anything
+    # before the end or accept extra arguments, line breaks or Unicode padding.
+    $command = $Process.CommandLine.TrimEnd([char[]]" `t")
+    return $command -eq ($prefix + $mailArguments) -or
+        $command -eq ($barePrefix + $mailArguments)
 }
 function Get-OwnedMailbox($Record) {
     foreach ($field in @('repo', 'config', 'database', 'executable', 'process_id', 'created_utc', 'smtp_port', 'web_port')) {

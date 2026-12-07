@@ -1,0 +1,4 @@
+Exact relevant GitHub Actions log lines for commit 2ae81a9e342d35546ec5f165d0348a3aef485207. Excludes environment and installation output.
+2026-12-07T20:40:44.5975222Z {"complete": true, "packages": 209, "findings": 0, "errorType": null}
+2026-12-07T20:45:01.9223306Z 629 passed, 13 skipped, 1 warning in 249.15s (0:04:09)
+

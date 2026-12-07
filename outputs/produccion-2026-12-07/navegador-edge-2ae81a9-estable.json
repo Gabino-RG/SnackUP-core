@@ -1,0 +1,758 @@
+[
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "portal": "alumnos",
+    "origin": "http://localhost:18080",
+    "path": "/",
+    "ok": false,
+    "viewport": "pc",
+    "width": 1440,
+    "height": 1000,
+    "ignoreHTTPSErrors": false,
+    "phase": "form",
+    "navigationStatus": 200,
+    "optionsStatus": 200,
+    "diagnostics": {
+      "pageErrors": [],
+      "pageErrorCount": 0,
+      "crashed": false,
+      "network": [
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 149,
+          "event": "request"
+        },
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 156,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 175,
+          "event": "request"
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 187,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 191,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 193,
+          "event": "request"
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 193,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 201,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 212,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 338,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 901,
+          "event": "request"
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 908,
+          "event": "response",
+          "status": 401
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 1077,
+          "event": "request"
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 1081,
+          "event": "response",
+          "status": 200
+        }
+      ],
+      "state": {
+        "readyState": "complete",
+        "secureContext": true,
+        "flutterViews": 1,
+        "canvases": 0,
+        "webLocksAvailable": true,
+        "webLocks": {
+          "held": 0,
+          "pending": 0
+        }
+      },
+      "screenshot": "edge-alumnos-pc-fallo.png"
+    },
+    "errorType": "TimeoutError"
+  },
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "portal": "alumnos",
+    "origin": "http://localhost:18080",
+    "path": "/",
+    "ok": false,
+    "viewport": "movil",
+    "width": 390,
+    "height": 844,
+    "ignoreHTTPSErrors": false,
+    "phase": "form",
+    "navigationStatus": 200,
+    "optionsStatus": 200,
+    "diagnostics": {
+      "pageErrors": [],
+      "pageErrorCount": 0,
+      "crashed": false,
+      "network": [
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 215,
+          "event": "request"
+        },
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 226,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 245,
+          "event": "request"
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 261,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 265,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 266,
+          "event": "request"
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 266,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 277,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 283,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 405,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 996,
+          "event": "request"
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 1003,
+          "event": "response",
+          "status": 401
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 1152,
+          "event": "request"
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 1157,
+          "event": "response",
+          "status": 200
+        }
+      ],
+      "state": {
+        "readyState": "complete",
+        "secureContext": true,
+        "flutterViews": 1,
+        "canvases": 0,
+        "webLocksAvailable": true,
+        "webLocks": {
+          "held": 0,
+          "pending": 0
+        }
+      },
+      "screenshot": "edge-alumnos-movil-fallo.png"
+    },
+    "errorType": "TimeoutError"
+  },
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "portal": "cocina",
+    "origin": "http://cocina.localhost:18080",
+    "path": "/",
+    "ok": false,
+    "viewport": "pc",
+    "width": 1440,
+    "height": 1000,
+    "ignoreHTTPSErrors": false,
+    "phase": "form",
+    "navigationStatus": 200,
+    "optionsStatus": 200,
+    "diagnostics": {
+      "pageErrors": [],
+      "pageErrorCount": 0,
+      "crashed": false,
+      "network": [
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 122,
+          "event": "request"
+        },
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 133,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 149,
+          "event": "request"
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 163,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 166,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 166,
+          "event": "request"
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 167,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 174,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 182,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 278,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 607,
+          "event": "request"
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 704,
+          "event": "response",
+          "status": 401
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 846,
+          "event": "request"
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 868,
+          "event": "response",
+          "status": 200
+        }
+      ],
+      "state": {
+        "readyState": "complete",
+        "secureContext": true,
+        "flutterViews": 1,
+        "canvases": 0,
+        "webLocksAvailable": true,
+        "webLocks": {
+          "held": 0,
+          "pending": 0
+        }
+      },
+      "screenshot": "edge-cocina-pc-fallo.png"
+    },
+    "errorType": "TimeoutError"
+  },
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "portal": "cocina",
+    "origin": "http://cocina.localhost:18080",
+    "path": "/",
+    "ok": false,
+    "viewport": "movil",
+    "width": 390,
+    "height": 844,
+    "ignoreHTTPSErrors": false,
+    "phase": "form",
+    "navigationStatus": 200,
+    "optionsStatus": 200,
+    "diagnostics": {
+      "pageErrors": [],
+      "pageErrorCount": 0,
+      "crashed": false,
+      "network": [
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 110,
+          "event": "request"
+        },
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 119,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 134,
+          "event": "request"
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 145,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 148,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 148,
+          "event": "request"
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 149,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 154,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 163,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 258,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 546,
+          "event": "request"
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 629,
+          "event": "response",
+          "status": 401
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 743,
+          "event": "request"
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 759,
+          "event": "response",
+          "status": 200
+        }
+      ],
+      "state": {
+        "readyState": "complete",
+        "secureContext": true,
+        "flutterViews": 1,
+        "canvases": 0,
+        "webLocksAvailable": true,
+        "webLocks": {
+          "held": 0,
+          "pending": 0
+        }
+      },
+      "screenshot": "edge-cocina-movil-fallo.png"
+    },
+    "errorType": "TimeoutError"
+  },
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "portal": "administracion",
+    "origin": "http://administracion.localhost:18080",
+    "path": "/",
+    "ok": false,
+    "viewport": "pc",
+    "width": 1440,
+    "height": 1000,
+    "ignoreHTTPSErrors": false,
+    "phase": "form",
+    "navigationStatus": 200,
+    "optionsStatus": 200,
+    "diagnostics": {
+      "pageErrors": [],
+      "pageErrorCount": 0,
+      "crashed": false,
+      "network": [
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 125,
+          "event": "request"
+        },
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 133,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 151,
+          "event": "request"
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 166,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 170,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 170,
+          "event": "request"
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 170,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 180,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 190,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 328,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 675,
+          "event": "request"
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 767,
+          "event": "response",
+          "status": 401
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 885,
+          "event": "request"
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 903,
+          "event": "response",
+          "status": 200
+        }
+      ],
+      "state": {
+        "readyState": "complete",
+        "secureContext": true,
+        "flutterViews": 1,
+        "canvases": 0,
+        "webLocksAvailable": true,
+        "webLocks": {
+          "held": 0,
+          "pending": 0
+        }
+      },
+      "screenshot": "edge-administracion-pc-fallo.png"
+    },
+    "errorType": "TimeoutError"
+  },
+  {
+    "browser": "edge",
+    "version": "158.0.4370.61",
+    "portal": "administracion",
+    "origin": "http://administracion.localhost:18080",
+    "path": "/",
+    "ok": false,
+    "viewport": "movil",
+    "width": 390,
+    "height": 844,
+    "ignoreHTTPSErrors": false,
+    "phase": "form",
+    "navigationStatus": 200,
+    "optionsStatus": 200,
+    "diagnostics": {
+      "pageErrors": [],
+      "pageErrorCount": 0,
+      "crashed": false,
+      "network": [
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 101,
+          "event": "request"
+        },
+        {
+          "kind": "document",
+          "method": "GET",
+          "elapsedMs": 109,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 122,
+          "event": "request"
+        },
+        {
+          "kind": "bootstrap",
+          "method": "GET",
+          "elapsedMs": 136,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 138,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 138,
+          "event": "request"
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 138,
+          "event": "request"
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 143,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "renderer",
+          "method": "GET",
+          "elapsedMs": 151,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "application",
+          "method": "GET",
+          "elapsedMs": 252,
+          "event": "response",
+          "status": 200
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 541,
+          "event": "request"
+        },
+        {
+          "kind": "auth-refresh",
+          "method": "POST",
+          "elapsedMs": 627,
+          "event": "response",
+          "status": 401
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 741,
+          "event": "request"
+        },
+        {
+          "kind": "auth-options",
+          "method": "GET",
+          "elapsedMs": 755,
+          "event": "response",
+          "status": 200
+        }
+      ],
+      "state": {
+        "readyState": "complete",
+        "secureContext": true,
+        "flutterViews": 1,
+        "canvases": 0,
+        "webLocksAvailable": true,
+        "webLocks": {
+          "held": 0,
+          "pending": 0
+        }
+      },
+      "screenshot": "edge-administracion-movil-fallo.png"
+    },
+    "errorType": "TimeoutError"
+  }
+]
