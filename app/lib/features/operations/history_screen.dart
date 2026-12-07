@@ -46,23 +46,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
           dayKey(_from),
           dayKey(_day),
         );
-        if (mounted && revision == _revision)
+        if (mounted && revision == _revision) {
           setState(() => _summary = summary);
+        }
       } else {
         final history = await widget.repository.history(
           widget.businessId,
           dayKey(_day),
           number: _page,
         );
-        if (mounted && revision == _revision)
+        if (mounted && revision == _revision) {
           setState(() {
             _history = history;
             _summary = history.summary;
           });
+        }
       }
     } catch (e) {
-      if (mounted && revision == _revision)
+      if (mounted && revision == _revision) {
         setState(() => _error = operationsMessage(e));
+      }
     } finally {
       if (mounted && revision == _revision) setState(() => _busy = false);
     }

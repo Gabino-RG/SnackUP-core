@@ -1,175 +1,93 @@
-# Frontend de alumnos conectado a FastAPI
+# Alumnos REST dentro de SnackUP integrado
 
-## Revisión pendiente de calificaciones
+Guía vigente desde el **7 de diciembre de 2026**. Alumnos, Cocina, Administración y backend forman parte de la misma versión local de trabajo. El procedimiento de instalación, compilación y conservación de datos está en [INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md).
 
-Queda pendiente reproducir el reporte de una valoración de platillo que terminó
-en la cafetería. En la comprobación local se encontró una valoración de negocio
-en `/rating`, sin reseña de producto. Esta versión conserva la implementación
-actual; no cambia esa valoración ni considera resuelto el reporte.
+## Arranque actual
 
-Este cambio corresponde al equipo de alumnos. Usa el contrato canónico `/api/v1` del backend existente. No modifica `backend/`, sus modelos, migraciones, reglas de negocio ni las pantallas `lib/features/business/`.
+Abrir `INICIAR_SNACKUP.cmd` desde la raíz y entrar en `http://localhost:18080/`. Cocina utiliza `http://cocina.localhost:18080/` y Administración `http://administracion.localhost:18080/`. Los tres portales se conectan a la API y PostgreSQL de la instalación integrada.
 
-Base: `feature/migracion-postgresql`, commit `f26ca222021c92b09f46873a41add42bc1d01b92`. Rama local de implementación: `codex/conectar-alumnos-api`.
+`tools/iniciar_backend.ps1` y `tools/abrir_alumnos.ps1` son accesos de compatibilidad al mismo arranque. Ya no inician el proxy de Alumnos en 8000 ni la API separada en 8001. La opción `-SinCompilar` no modifica el comportamiento: las compilaciones se hacen explícitamente con `COMPILAR_SNACKUP.cmd` y los servicios detenidos.
 
-## Funciones conectadas
+El integrado utiliza configuración privada exterior al repositorio, no `backend/.env`. Los datos de otros entornos Docker, Firebase o ensayos anteriores no se trasladan automáticamente.
 
-Se recuperó también el catálogo de `codex/cliente-firebase`: tres negocios y
-seis productos, con sus datos originales. Las funciones de reseñas de platillos,
-lectura de opiniones y acceso al historial desde Perfil ya utilizan la API.
-Consulta `CATALOGO_Y_FUNCIONES.md` para ver la procedencia, el alcance y la carga.
+## Rutas y funciones activas
 
-El modo actual usa exclusivamente `@utsjr.edu.mx`. Consulta
-`REGISTRO_INSTITUCIONAL.md`: el padrón y SMTP institucionales siguen pendientes;
-el filtro de dominio no sustituye la confirmación del correo.
+La entrada `lib/main.dart` utiliza `AuthWrapper`, las pantallas de `lib/student/auth_screens.dart` y `StudentApi`. El contrato de Alumnos es `/api/v1`. Los archivos antiguos de pantallas de negocio y Firebase que permanezcan en el árbol no definen el acceso activo del alumno.
 
-- Inicio y cierre de sesión, renovación, registro institucional, reenvío de verificación, recuperación y cambio de contraseña.
-- Registro con los documentos de protección de datos y privacidad, y casilla de aceptación obligatoria antes de habilitar **Crear cuenta**. La comprobación ocurre en el formulario; se conserva el contrato de cuatro campos del backend.
-- Acceso exclusivo de ALUMNO; las cuentas COCINA/ADMIN utilizan el portal de los compañeros.
-- Locales, destacados, menú, búsqueda, detalle, disponibilidad e imágenes.
-- Favoritos con notas y carrito persistido por el servidor.
-- Compra por negocio, cuatro métodos de pago admitidos, notas y recogida programada opcional.
-- Pedidos activos, historial paginado, cancelación pendiente, volver a pedir, calificación del negocio de 0 a 5 y código privado de recogida.
-- Actualizaciones Socket.IO por WebSocket y reconciliación REST al reconectar. No hay un temporizador que consulte periódicamente los pedidos.
+Funciones implementadas:
 
-La aplicación de alumnos ya no inicia Firebase ni carga sus scripts en el HTML. Se conservan las dependencias necesarias para que el código anterior de Cocina permanezca sin modificaciones; ese código no es una ruta del portal de alumnos.
+- Inicio y cierre de sesión, renovación, registro con padrón, reenvío de confirmación y recuperación de contraseña.
+- Documentos de protección de datos y privacidad en el registro, con aceptación requerida por el formulario antes de habilitar Crear cuenta.
+- Acceso de rol `ALUMNO`; las cuentas de Cocina y Administración utilizan sus propios portales y permisos.
+- Locales, menú, búsqueda, productos, disponibilidad, imágenes y reseñas.
+- Favoritos con notas y carrito persistido por el backend.
+- Compra explícita por local, notas, medio de pago previsto y recogida programada cuando corresponde.
+- Pedidos activos, historial, cancelación permitida por el estado, volver a pedir y código privado de recogida.
+- Calificación de cafetería con aspectos separados, reseñas individuales de platillos y lectura de opiniones.
+- Chat con Cocina y controles de suscripción a notificaciones.
+- Actualizaciones Socket.IO y reconciliación REST al recuperar la conexión.
 
-## Requisitos
+La presencia de una función en el código no acredita todas sus variantes. Los ensayos y sus límites están relacionados al final de esta guía.
 
-Flutter 3.32.x con Dart 3.8 o compatible, como el SDK usado en la imagen del equipo. Para el servidor de desarrollo incluido: Node.js 18 o posterior. Python 3.12 es necesario solo para la comprobación opcional del backend aislado.
+## Identidad y correo de desarrollo
+
+El dominio permitido de Alumnos es `utsjr.edu.mx`. Además se requiere coincidencia activa de correo y matrícula en el padrón y confirmación del correo. Carrera y grupo se obtienen del registro académico. Un correo con el dominio correcto no autoriza por sí solo el alta.
+
+El correo local se captura en Mailpit, `http://localhost:8025/`; no se transmite a Internet. Registro, confirmación, recuperación y posterior acceso deben comprobarse desde las pantallas y sus mensajes correspondientes. El acuse genérico de registro no significa que una cuenta se haya creado.
+
+La preparación actual del ensayo usa un clon temporal y un registro QA exclusivo de ese clon para conservar la base principal. No se cambian contraseñas de cuentas existentes ni se crean autorizaciones en la base principal para fabricar el recorrido. Véanse [REGISTRO_LOCAL.md](REGISTRO_LOCAL.md) y [REGISTRO_INSTITUCIONAL.md](REGISTRO_INSTITUCIONAL.md).
+
+El modo de captura local y los proveedores SMTP usan configuraciones distintas. Incorporar el bloque SMTP local al archivo privado sin reemplazar push ni regenerar la clave VAPID. El diagnóstico de configuración y las consultas de salud no prueban recepción de correos ni de notificaciones.
+
+## Sesión y dirección de la API
+
+En web, `StudentApi` utiliza por defecto el mismo origen de la página más `/api/v1`. Al abrir `http://localhost:18080/`, las solicitudes se dirigen a `http://localhost:18080/api/v1`. No iniciar únicamente `flutter run` en un puerto aleatorio y asumir que ese servidor también ejecuta FastAPI.
+
+El access token se mantiene en memoria y la renovación utiliza la cookie HttpOnly del backend. Web Locks coordina operaciones de sesión entre pestañas. Las contraseñas y los tokens no se guardan como preferencias de interfaz. Las identidades de los tres portales permanecen separadas por hostname.
+
+Para dos alumnos diferentes, usar perfiles o contextos de navegador independientes: dos pestañas del mismo hostname comparten la sesión de ese perfil. El ensayo de un rol tampoco acredita los permisos de otro.
+
+La distribución nativa Android/iOS y una instalación pública HTTPS requieren sus correspondientes SDK, configuración y pruebas. Esta guía describe la versión web local integrada.
+
+## Compilaciones y pruebas de código
+
+`COMPILAR_SNACKUP.cmd` prepara Alumnos, Cocina y Administración desde el mismo estado de fuentes, verifica sus manifiestos y conserva los builds previos antes de publicar el conjunto. El inicio rechaza una compilación ausente u obsoleta. La configuración privada no debe apuntar a builds de otra copia.
+
+Para preparar paquetes o ejecutar pruebas de Alumnos desde la raíz:
 
 ```powershell
 flutter pub get --enforce-lockfile
 flutter test --no-pub
-flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none
 ```
 
-Se fija `socket_io_client` en 3.0.2 para compatibilidad con las dependencias antiguas conservadas. El archivo `pubspec.lock` forma parte de la entrega. No se necesita configurar Firebase para entrar al portal de alumnos.
+Los paneles tienen sus propias dependencias y pruebas en `app/`. Las pruebas unitarias y de widgets se reportan por separado del recorrido real del navegador. No es necesario configurar Firebase para los accesos REST actuales.
 
-## Dirección de la API y sesión
+## Reglas del pedido y las calificaciones
 
-En web, la dirección predeterminada es el mismo origen de la página, más `/api/v1`. Ejemplo: abrir `https://snackup.ejemplo.edu` utiliza `https://snackup.ejemplo.edu/api/v1`. La aplicación y la API deben compartir esquema, dominio y puerto: el backend actual no publica CORS entre orígenes.
+- El carrito puede contener varios locales; cada compra confirma explícitamente uno.
+- El backend valida identidad, precio, cantidad, disponibilidad y total; la interfaz no confirma un importe inventado.
+- La clave de idempotencia conserva la identidad de la compra al recuperar una respuesta perdida. El intento debe resolverse antes de crear otro del mismo local.
+- Los cambios concurrentes del carrito o de un producto requieren reconciliación; no se debe presentar un segundo pedido como solución a una respuesta perdida.
+- El código de recogida pertenece al pedido y se valida desde Cocina. La matrícula no sustituye ese código.
+- Efectivo, Tarjeta, Transferencia y ValeComida registran el método previsto. La aplicación no ejecuta cargos bancarios ni acredita transferencias por seleccionar una opción.
+- La valoración de cafetería y las reseñas de platillos son operaciones distintas. El dashboard administrativo recibe las opiniones de cafetería; no debe interpretarse una reseña de producto como si alimentara ese mismo agregado.
 
-El access token queda en memoria. El navegador renueva con la cookie HttpOnly creada por el backend; Web Locks coordina login, refresh, logout y cambio de contraseña entre pestañas. Usar HTTPS en operación real o `localhost` durante desarrollo, con un navegador compatible con Web Locks. No se guardan contraseñas ni tokens en SharedPreferences/localStorage.
+El ensayo posterior del 7 de diciembre comprobó desde las pantallas ambas acciones y sus peticiones: dos reseñas de platillos no modificaron las opiniones administrativas; las valoraciones de cafetería sí aparecieron con sus aspectos y filtros académicos. Se aclararon los textos, se separaron los borradores por producto y el detalle del pedido ahora recuerda los productos reseñados al reabrirlo. [Resultados y capturas](docs/qa-calificaciones-registro-2026-12-07.md).
 
-En nativo, los tokens se mantienen en memoria y la petición omite Origin para activar el modo nativo previsto por V3. Al cerrar completamente la aplicación habrá que iniciar sesión otra vez. Configurar el endpoint al compilar:
+El backend conserva por compatibilidad V3.2 el cuerpo `{stars, comment}` en `/orders/{id}/reviews` como alias de valoración de cafetería. La UI actual envía las reseñas de productos con `{reviews: [...]}` y usa `/rating` para la cafetería. El síntoma histórico no se reprodujo en este recorrido; no se atribuye una causa al incidente antiguo ni se modificaron sus datos.
 
-```powershell
-flutter run --dart-define=SNACKUP_API_BASE_URL=https://snackup.ejemplo.edu/api/v1
-```
+## Ensayos aislados e instrucciones antiguas
 
-Android tiene permiso de Internet y macOS tiene permiso de conexiones salientes. Esta entrega verifica la PWA; la compilación y distribución Android/iOS/macOS requieren sus SDK y configuración de plataforma.
+`tools/run_student_fixture.py` y `tools/serve_students.mjs` pertenecen a procedimientos de desarrollo o ensayos anteriores. No son el inicio de la base PostgreSQL conservada y no deben ejecutarse sobre los puertos de la instalación integrada para aparentar que se está probando esa misma base. Una prueba aislada debe identificar explícitamente su configuración, base y puertos y conservarse separada de los datos principales.
 
-## Desarrollo web sin cambiar el backend
+Se retiraron de esta guía los comandos antiguos que reutilizaban 18080 con un fixture SQLite y las credenciales ficticias que pertenecían a otros entornos. Las fuentes y evidencias históricas se conservan en el repositorio; no se borran sus registros para sustituir resultados.
 
-### Arranque local preparado en este equipo
+## Evidencia y alcance
 
-Docker tiene `snackup-postgres` y Windows también tiene un servicio PostgreSQL
-en el puerto 5432. La configuración privada de esta instalación apunta directamente
-al PostgreSQL de Docker para evitar ese conflicto. No se detuvo ni sustituyó el
-contenedor original. El usuario de desarrollo y las tablas de las migraciones ya
-se crearon con autorización del usuario. Posteriormente se habilitó una prueba
-de registro con dos alumnos ficticios y un buzón Mailpit local en el puerto 8025.
+- [Pruebas de catálogo, navegación, mensajes y paginación](docs/qa-catalogo-alumnos-cocina-2026-11-06.json).
+- [Recorridos integrados, QR y Android](docs/qa-integracion-2026-11-06.md).
+- [Privacidad y sesiones](docs/qa-privacidad-2026-11-06.json).
+- [Correo en el ensayo del 6 de noviembre](docs/qa-correo-2026-11-06.json).
+- [Accesos separados por rol](docs/ACCESOS_SEPARADOS.md).
 
-Con Docker Desktop abierto y `snackup-postgres` iniciado, desde la raíz del proyecto:
-
-```powershell
-# Terminal 1: API. Comprueba y actualiza la dirección interna de Docker si cambió.
-.\tools\iniciar_backend.ps1
-```
-
-```powershell
-# Terminal 2: frontend y proxy. Con la compilación ya generada:
-.\tools\abrir_alumnos.ps1 -SinCompilar
-```
-
-Abre `http://localhost:8000`. Conserva `backend/.env` privado y no lo subas a GitHub.
-La prueba permite registrar `alumno.demo@students.example.edu`, matrícula
-`DEMO-001`, y confirmar el correo capturado en `http://localhost:8025`. No se envían
-correos reales. El registro institucional real requiere los datos del equipo.
-
-La compilación `--dart-define=SNACKUP_LOCAL_DEMO=true` muestra estas instrucciones
-solo en la prueba local. Se puede generar con `tools/abrir_alumnos.ps1 -DemoLocal`.
-El contenedor `snackup-correo-local` debe estar iniciado junto con PostgreSQL.
-
-`flutter run` por sí solo inicia el servidor de Flutter; no inicia FastAPI ni
-conecta automáticamente PostgreSQL. Un error 404 en `/api/v1/auth/refresh` desde
-el puerto aleatorio de Flutter indica que se está llamando al servidor equivocado.
-
-En Windows, con FastAPI ya disponible en el puerto 8001 y su origen público
-configurado como `http://localhost:8000`, puedes abrir el frontend con:
-
-```powershell
-.\tools\abrir_alumnos.ps1
-```
-
-El script comprueba primero `/health/ready`, compila y sirve la página en
-`http://localhost:8000`. Si solo está encendido PostgreSQL, indicará que todavía
-falta iniciar FastAPI. No configura ni modifica el backend.
-
-`tools/serve_students.mjs` sirve `build/web` y reenvía `/api`, `/socket.io`, `/media` y `/health` a un backend local. Solo escucha en loopback, conserva Host/Origin y rechaza peticiones de otros orígenes. No deshabilita las comprobaciones de seguridad del servidor.
-
-Para trabajar con el backend del equipo:
-
-1. Preparar PostgreSQL, migraciones y cuentas según `backend/README.md`, usando el entorno privado acordado por los compañeros.
-2. El origen público de desarrollo del backend debe coincidir con la página: por ejemplo `http://localhost:8000`.
-3. Arrancar la API en un puerto interno distinto. Desde `backend/`, con su entorno Python activo:
-
-   ```powershell
-   python -m uvicorn snackup.main:create_app --factory --host 127.0.0.1 --port 8001
-   ```
-
-4. Desde la raíz del proyecto, compilar y servir:
-
-   ```powershell
-   flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none
-   node tools/serve_students.mjs --port 8000 --backend http://127.0.0.1:8001
-   ```
-
-5. Abrir `http://localhost:8000` e iniciar sesión con una cuenta ALUMNO autorizada por el backend.
-
-El proxy no configura la base, cambia contraseñas ni crea cuentas. `db:5432` pertenece a la red de Docker; el contenedor `snackup-postgres` del chat anterior es una instalación local distinta hasta comprobar lo contrario.
-
-## Incluir esta interfaz en el contenedor existente
-
-El Compose de los compañeros permite sustituir solo el contexto de fuentes de alumnos mediante `SNACKUP_USERS_CONTEXT`. Para construir usando esta copia local, desde la raíz:
-
-```powershell
-$env:SNACKUP_USERS_CONTEXT = (Get-Location).Path
-Set-Location backend
-docker compose -f compose.unified.yaml build app
-```
-
-El resto de variables privadas y el arranque siguen las instrucciones del equipo. No se cambia el contexto de paneles. El frontend incluye `deploy/check_web_build.py`, que el Dockerfile existente espera copiar. Su argumento heredado `--mode firebase` es aceptado por compatibilidad con ese Dockerfile; la validación comprueba el frontend REST actual.
-
-Al publicar fuentes en GitHub, el equipo puede fijar `SNACKUP_USERS_CONTEXT` al commit aprobado. Este cambio local no actualiza automáticamente el SHA de alumnos fijado actualmente en Compose.
-
-## Comprobación con datos ficticios
-
-`tools/run_student_fixture.py` importa el backend sin modificarlo y crea una base SQLite temporal con cuentas y productos de prueba. Ignora `.env` y variables SNACKUP heredadas y nunca se conecta al PostgreSQL del usuario. No certifica concurrencia PostgreSQL ni capacidad de producción.
-
-Con Python 3.12 y las dependencias de `backend/requirements.lock` instaladas en un entorno de pruebas separado:
-
-```powershell
-python tools/run_student_fixture.py
-python tools/run_student_fixture.py --serve
-```
-
-En otra terminal, después de compilar la PWA:
-
-```powershell
-node tools/serve_students.mjs --port 18080 --backend http://127.0.0.1:18081
-```
-
-Abrir `http://localhost:18080`. Cuenta ficticia: `alumno@students.example.edu`. Contraseña pública de pruebas: `Student-Fixture-Only-2026!`. Estas credenciales solo pertenecen a la base efímera del fixture; no son cuentas del equipo ni deben usarse en producción.
-
-## Casos de compra y operación
-
-- El carrito puede contener varios negocios. Cada compra confirma un negocio de forma explícita.
-- El servidor recibe IDs, cantidades, notas, método de pago y total esperado; valida precios, stock e identidad.
-- Una clave de idempotencia estable permite recuperar el mismo pedido si se pierde la respuesta. El intento pendiente se conserva por cuenta y negocio, sin guardar el código de recogida ni tokens. El usuario debe resolver ese intento antes de crear otro del mismo negocio.
-- Tras confirmar el pedido, se comparan las filas actuales antes de limpiar el carrito; los cambios detectados se conservan. La comparación es del cliente, no una precondición transaccional añadida al backend.
-- Un cambio de precio o disponibilidad requiere revisar el carrito. El cliente no sustituye el importe silenciosamente.
-- El código de recogida corresponde al pedido privado y se valida en el servidor de Cocina. La matrícula ya no funciona como secreto de entrega.
-- Transferencia, Tarjeta y ValeComida son métodos registrados por el backend. La aplicación no cobra tarjetas ni confirma transferencias bancarias.
-
-El registro y la recuperación dependen del padrón autorizado y SMTP del servidor. El acuse genérico de registro no confirma la existencia de una cuenta ni inicia sesión. Las funciones nuevas sin pantalla heredada, como chat y administración de Cocina, quedan fuera de este cambio de integración del alumnado.
+Cada archivo acredita únicamente el entorno, revisión y casos que describe. La guía actual no anuncia como aprobada una comprobación de UI que todavía no tenga su evidencia correspondiente.

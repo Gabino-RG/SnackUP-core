@@ -298,6 +298,17 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
                       label: const Text('Calificar cafetería'),
                     ),
                   ),
+                if (order['isRated'] == true)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Chip(
+                        label: Text('Cafetería calificada'),
+                        avatar: Icon(Icons.star, size: 16),
+                      ),
+                    ),
+                  ),
                 if (status == 'completed')
                   Padding(
                     padding: const EdgeInsets.only(top: 12),

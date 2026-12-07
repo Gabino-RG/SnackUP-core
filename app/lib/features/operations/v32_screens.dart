@@ -70,18 +70,20 @@ class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
         date: _history ? dayKey(_day) : null,
         page: _page,
       );
-      if (mounted)
+      if (mounted) {
         setState(() {
           _orders = (result['data'] as List).map(object).toList();
           _pages = integer(object(result['pagination']), 'totalPages');
           _timeout = integer(business, 'pickupTimeoutMinutes', minimum: 5);
         });
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = v32Message(e);
           _orders = [];
         });
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -128,7 +130,7 @@ class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     await _load();
-    if (mounted)
+    if (mounted) {
       setState(() {
         _error = error ?? _error;
         _notice = error == null && _error == null
@@ -137,6 +139,7 @@ class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
                   : 'Pedido cancelado porque no se recogió.')
             : null;
       });
+    }
   }
 
   @override
@@ -318,11 +321,12 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
       );
       if (mounted) setState(() => _data = result);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = v32Message(e);
           _data = null;
         });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -569,12 +573,13 @@ class _ClosingScreenState extends State<ClosingScreen> {
         _business = b;
       });
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = v32Message(e);
           _notice = null;
           _business = null;
         });
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -602,13 +607,14 @@ class _ClosingScreenState extends State<ClosingScreen> {
     }
     if (!mounted) return;
     await _load();
-    if (mounted)
+    if (mounted) {
       setState(() {
         _error = error ?? _error;
         _notice = error == null && _error == null
             ? 'Configuración guardada.'
             : null;
       });
+    }
   }
 
   Future<void> _postpone() async {
@@ -635,13 +641,15 @@ class _ClosingScreenState extends State<ClosingScreen> {
       context,
       'Posponer cierre de hoy',
       'Cerrar a las ${chosen.hour.toString().padLeft(2, '0')}:${chosen.minute.toString().padLeft(2, '0')} (America/Mexico_City). Esto no reabre un local cerrado.',
-    ))
+    )) {
       return;
-    if (mounted)
+    }
+    if (mounted) {
       await _save(
         (version) =>
             widget.repository.postpone(widget.businessId, version, until),
       );
+    }
   }
 
   @override
@@ -900,24 +908,26 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
     try {
       if (selected == null) {
         final data = await widget.repository.chats(widget.businessId, _page);
-        if (mounted && revision == _revision)
+        if (mounted && revision == _revision) {
           setState(() {
             if (_loadFailed) _error = null;
             _loadFailed = false;
             _chats = (data['data'] as List).map(object).toList();
             _pages = integer(object(data['pagination']), 'totalPages');
           });
+        }
       } else {
         final messages = await widget.repository.messages(selected);
-        if (mounted && revision == _revision)
+        if (mounted && revision == _revision) {
           setState(() {
             if (_loadFailed) _error = null;
             _loadFailed = false;
             _messages = messages;
           });
+        }
       }
     } catch (e) {
-      if (mounted && revision == _revision)
+      if (mounted && revision == _revision) {
         setState(() {
           _loadFailed = true;
           _error = v32Message(e);
@@ -928,6 +938,7 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
             _draft.clear();
           }
         });
+      }
     } finally {
       if (mounted && revision == _revision) setState(() => _loading = false);
     }
@@ -953,8 +964,9 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
         _loading ||
         selected == null ||
         text.isEmpty ||
-        text.length > 1000)
+        text.length > 1000) {
       return;
+    }
     setState(() {
       _writing = true;
       _loadFailed = false;
@@ -965,11 +977,12 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
       if (mounted) _draft.clear();
       await Future<void>.delayed(const Duration(seconds: 1));
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error =
               '${v32Message(e)} Comprueba los mensajes antes de repetir el envío.',
         );
+      }
     } finally {
       if (mounted) {
         setState(() => _writing = false);
@@ -985,8 +998,9 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
       context,
       'Cerrar y borrar conversación',
       'Se borrarán la conversación y sus mensajes del servidor para ambos participantes. No podrás recuperar este historial.',
-    ))
+    )) {
       return;
+    }
     if (!mounted) return;
     setState(() {
       _revision++;
@@ -996,12 +1010,13 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
     });
     try {
       await widget.repository.closeChat(selected);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _chat = null;
           _messages = [];
           _draft.clear();
         });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = v32Message(e));
     } finally {
@@ -1018,8 +1033,9 @@ class _KitchenChatScreenState extends State<KitchenChatScreen>
       final compact =
           constraints.maxHeight < 600 ||
           MediaQuery.textScalerOf(context).scale(14) > 18;
-      if (compact)
+      if (compact) {
         return SingleChildScrollView(child: _content(context, compact: true));
+      }
       return _content(context, compact: false);
     },
   );

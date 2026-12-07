@@ -113,7 +113,7 @@ void main() {
         baseUri: base,
         now: () => now,
         client: MockClient((r) async {
-          if (r.url.path.endsWith('auth/login'))
+          if (r.url.path.endsWith('auth/login')) {
             return json({
               'tokens': {
                 'accessToken': 'token',
@@ -122,13 +122,15 @@ void main() {
                     .toIso8601String(),
               },
             });
-          if (r.url.path.endsWith('users/me'))
+          }
+          if (r.url.path.endsWith('users/me')) {
             return json({
               'id': 'staff',
               'role': 'business',
               'displayName': 'Cocina',
               'businessId': 'local',
             });
+          }
           if (r.url.path.endsWith('auth/refresh')) {
             refreshes++;
             return pending.future;

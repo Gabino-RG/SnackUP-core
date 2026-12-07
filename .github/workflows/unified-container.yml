@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [codex/integracion-local-completa]
-    paths: ['backend/**', 'lib/**', 'assets/**', 'web/**', 'pubspec.*', 'app/**', 'deploy/check_web_build.py', 'tools/integrated_server.py', '.github/workflows/unified-container.yml']
+    paths: ['backend/**', 'lib/**', 'assets/**', 'web/**', 'pubspec.*', 'app/**', 'deploy/check_web_build.py', 'tools/integrated_server.py', 'tools/audit_locked_dependencies.py', '.github/workflows/unified-container.yml']
 permissions:
   contents: read
 concurrency:
@@ -48,6 +48,8 @@ jobs:
           chmod +x "$RUNNER_TEMP/caddy"
           "$RUNNER_TEMP/caddy" version
           echo "CADDY_BIN=$RUNNER_TEMP/caddy" >> "$GITHUB_ENV"
+      - name: Check known advisories against the exact dependency locks
+        run: python ../tools/audit_locked_dependencies.py --report reports/dependency-audit.json
       - name: Run the complete suite against disposable services
         run: |
           export SNACKUP_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
@@ -56,7 +58,9 @@ jobs:
         if: always()
         with:
           name: backend-postgres-${{ github.run_id }}-${{ github.run_attempt }}
-          path: backend/reports/backend.xml
+          path: |
+            backend/reports/backend.xml
+            backend/reports/dependency-audit.json
           retention-days: 14
   unified:
     runs-on: ubuntu-latest

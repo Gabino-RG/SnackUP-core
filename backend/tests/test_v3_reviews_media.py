@@ -120,6 +120,54 @@ def test_media_purpose_scope_real_mime_and_limit(client, tokens, app):
         assert db.scalar(select(func.count()).select_from(MediaFile)) == 2
 
 
+def test_unsupported_format_is_rejected_before_its_parser_runs(client, tokens, app, monkeypatch):
+    from PIL import GifImagePlugin
+    data = io.BytesIO()
+    Image.new('RGB', (8, 8), 'green').save(data, 'GIF')
+    attempts = []
+    original = GifImagePlugin.GifImageFile._open
+    def observe_gif_parser(self):
+        attempts.append('GIF')
+        return original(self)
+    monkeypatch.setattr(GifImagePlugin.GifImageFile, '_open', observe_gif_parser)
+    result = client.post('/api/v1/media', headers=tokens['student'], data={'purpose': 'avatar'},
+                         files={'file': ('disguised.png', data.getvalue(), 'image/png')})
+    assert result.status_code == 422
+    assert attempts == []  # MIME spoofing must not reach an unsupported decoder first.
+    with app.state.db.sessions() as db:
+        assert db.scalar(select(func.count()).select_from(MediaFile)) == 0
+    assert list(app.state.settings.media_dir.iterdir()) == []
+
+
+@pytest.mark.parametrize('format,mime', [('JPEG', 'image/jpeg'), ('PNG', 'image/png'), ('WEBP', 'image/webp')])
+def test_supported_upload_formats_remain_usable(client, tokens, format, mime):
+    data = io.BytesIO()
+    Image.new('RGB', (32, 24), 'blue').save(data, format)
+    response = client.post('/api/v1/media', headers=tokens['student'], data={'purpose': 'avatar'},
+                           files={'file': ('photo', data.getvalue(), mime)})
+    assert response.status_code == 201
+    assert (response.json()['width'], response.json()['height']) == (32, 24)
+    published = client.get(response.json()['url'])
+    assert published.headers['content-type'] == 'image/webp'
+    with Image.open(io.BytesIO(published.content)) as processed:
+        assert processed.format == 'WEBP'
+
+
+def test_exif_orientation_is_applied_and_private_metadata_is_removed(client, tokens):
+    data = io.BytesIO()
+    exif = Image.Exif()
+    exif[274] = 6  # A camera photo rotated clockwise for display.
+    exif[315] = 'private photographer'
+    Image.new('RGB', (40, 20), 'green').save(data, 'JPEG', exif=exif)
+    response = client.post('/api/v1/media', headers=tokens['student'], data={'purpose': 'avatar'},
+                           files={'file': ('camera.jpg', data.getvalue(), 'image/jpeg')})
+    assert response.status_code == 201
+    assert (response.json()['width'], response.json()['height']) == (20, 40)
+    with Image.open(io.BytesIO(client.get(response.json()['url']).content)) as processed:
+        assert processed.size == (20, 40)
+        assert not processed.getexif()
+
+
 def test_failed_metadata_transaction_removes_staged_image(client, tokens, app, monkeypatch):
     from snackup.errors import ApiError
     def reject_metadata(*args, **kwargs):

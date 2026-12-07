@@ -87,7 +87,8 @@ def upload_media(request: Request, db: DB, user: Authenticated,
     try:
         with warnings.catch_warnings():
             warnings.simplefilter('error', Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(data)) as source:
+            # MIME is supplied by the client: restrict decoders before parsing too.
+            with Image.open(io.BytesIO(data), formats=tuple(FORMATS)) as source:
                 require(source.format in FORMATS and FORMATS[source.format] == file.content_type,
                         422, 'INVALID_IMAGE', 'El contenido no coincide con el tipo declarado.')
                 require(source.width * source.height <= 20_000_000, 422, 'INVALID_IMAGE', 'La imagen es demasiado grande.')

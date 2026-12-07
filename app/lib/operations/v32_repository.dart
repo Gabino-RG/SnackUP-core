@@ -44,8 +44,9 @@ class V32Repository {
     final result = object(
       await api.json('GET', 'businesses/${id(businessId)}'),
     );
-    if (result['id'] != businessId)
+    if (result['id'] != businessId) {
       throw const ApiException('El servidor devolvió otro local.');
+    }
     integer(result, 'version', minimum: 1);
     return result;
   }
@@ -117,8 +118,9 @@ class V32Repository {
         ),
       );
       rows.addAll((result['data'] as List).map(object));
-      if (page >= integer(object(result['pagination']), 'totalPages'))
+      if (page >= integer(object(result['pagination']), 'totalPages')) {
         return rows;
+      }
     }
     throw const ApiException('La conversación excede el límite de mensajes.');
   }
@@ -189,8 +191,9 @@ class V32Repository {
 }
 
 String v32Message(Object error) {
-  if (error is! ApiException)
+  if (error is! ApiException) {
     return 'No se pudo completar la operación. Actualiza antes de repetir.';
+  }
   return switch (error.code) {
     'CHAT_NOT_FOUND' =>
       'La conversación terminó o venció. Su contenido ya no está disponible.',

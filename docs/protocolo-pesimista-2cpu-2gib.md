@@ -2,6 +2,8 @@
 
 Solicitada el 13 de noviembre de 2026 para anticipar una asignación de TI menor a la prevista. El resultado debe describir los límites encontrados, aunque haya fallos; no acredita por sí solo la capacidad de un servidor aún desconocido.
 
+**Perfil de repetición actualizado el 7 de diciembre de 2026, pendiente de medición.** La ejecución del 13 de noviembre agotó los 128 MiB individuales de TLS; su resultado fallido se conserva en [el informe histórico](qa-pesimista-2cpu-2gib-2026-11-13.md). Esta revisión reasigna 256 MiB de PostgreSQL al proxy, mantiene el total y no cambia los objetivos ni atribuye una mejora de capacidad que todavía no se ha medido.
+
 ## Entorno y aislamiento
 
 Se ejecuta en Linux mediante `.github/workflows/pessimistic-load.yml`, exclusivamente desde `codex/integracion-local-completa`. Usa la imagen unificada real: aplicaciones compiladas de Alumnos y Paneles, API, Caddy, Redis y scheduler. PostgreSQL y el terminador TLS de prueba son servicios separados del mismo proyecto Compose desechable.
@@ -9,11 +11,13 @@ Se ejecuta en Linux mediante `.github/workflows/pessimistic-load.yml`, exclusiva
 | Servicio | Memoria máxima | CPU permitidas |
 |---|---:|---|
 | Aplicación, API, Redis, Caddy y scheduler | 1,152 MiB | 0–1 |
-| PostgreSQL | 768 MiB | 0–1 |
-| Terminador TLS | 128 MiB | 0–1 |
+| PostgreSQL | 512 MiB | 0–1 |
+| Terminador TLS | 384 MiB | 0–1 |
 | **Total servicios** | **2,048 MiB (2 GiB)** | **Las mismas dos CPU lógicas** |
 
 Cada contenedor tiene `MemorySwap == Memory`: no se amplía su presupuesto mediante swap. Se verifican los límites efectivos y se registran reinicios y señales de OOM. La API utiliza un worker, una mutación simultánea, dos verificaciones Argon2 simultáneas y pool SQL 10 + 5. Se conservan los parámetros criptográficos; no se abaratan para mejorar el resultado.
+
+TLS configura `GOMEMLIMIT=256MiB` como objetivo de gestión de memoria de Go y `GOMAXPROCS=2`. El objetivo de Go no sustituye el límite duro de 384 MiB de cgroups; se verifican ambos. El pico observado de PostgreSQL en el ensayo anterior fue aproximadamente 151 MiB, pero la nueva asignación de 512 MiB necesita validación en toda la secuencia. La saturación de CPU observada con 500 lectores permanece pendiente: reasignar RAM no la demuestra corregida.
 
 El generador, los monitores y las comprobaciones de navegador usan las CPU 2–3 del runner. El sistema operativo, Docker y el generador quedan **fuera** de los 2 GiB asignados a los contenedores. Esta medición no equivale a una máquina virtual completa de 2 GiB, que también tendría que alojar esos componentes. Las dos CPU lógicas del runner tampoco garantizan equivalencia con dos núcleos físicos de otro procesador.
 
@@ -24,6 +28,8 @@ El cliente HTTP y WSS verifica el certificado y el nombre del servidor usando ú
 ## Secuencia de medición
 
 Las etapas se ejecutan secuencialmente sobre el mismo entorno limitado. Las pruebas de carga reinician únicamente los pedidos y datos asociados de la base desechable. Fallar un umbral de rendimiento no debe ocultar las etapas posteriores.
+
+Antes de cada escenario se comprueban salud, identidad, límites, reinicios y OOM de los tres servicios. Si falla la infraestructura, el escenario queda registrado como `blocked_infrastructure`, con `success=false` y `measurementValid=false`, sin enviar carga ni reiniciar contenedores para ocultar el fallo. Si la caída sucede durante el escenario, se conservan sus muestras y se marca la medición inválida. Los escenarios lentos sobre infraestructura sana siguen siendo mediciones válidas con resultado fallido. CI exige por separado que toda la matriz esté registrada, ejecutada y medida válidamente.
 
 | Etapa | Carga | Qué debe observarse |
 |---|---|---|

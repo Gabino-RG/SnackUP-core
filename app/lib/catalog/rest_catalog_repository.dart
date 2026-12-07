@@ -84,7 +84,9 @@ class RestCatalogRepository extends CatalogRepository {
         final error = data is Map ? data['error'] : null;
         final code = error is Map ? error['code']?.toString() ?? 'HTTP_ERROR' : 'HTTP_ERROR';
         if (response.statusCode == 401 && code == 'TOKEN_EXPIRED' &&
-            attempt == 0 && await _refresh()) continue;
+            attempt == 0 && await _refresh()) {
+          continue;
+        }
         if (code == 'FEATURED_LIMIT_REACHED') {
           throw CatalogException('El local admite hasta tres productos destacados. Quita uno antes de destacar otro.', code: code);
         }

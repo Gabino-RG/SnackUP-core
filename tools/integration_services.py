@@ -2,6 +2,7 @@
 
 This module never connects to a provider. Disabled services do not read their
 credentials. Error messages contain setting names only, never supplied values.
+Unencrypted SMTP is restricted to an explicitly enabled local capture mode.
 """
 from __future__ import annotations
 
@@ -69,7 +70,7 @@ def _host(value: str, field: str) -> None:
         _fail(field, 'indica un nombre de servidor o IP, sin URL, puerto ni credenciales.')
 
 
-def service_settings(config: dict, repo: Path) -> dict:
+def service_settings(config: dict, repo: Path, *, allow_local_capture: bool = False) -> dict:
     """Return explicit Settings keyword arguments; no networking or database I/O."""
     result = {
         'smtp_host': '', 'smtp_from': '', 'smtp_user': '', 'smtp_password': '',
@@ -94,11 +95,20 @@ def service_settings(config: dict, repo: Path) -> dict:
         _fail('schema_version', 'debe ser 1.')
 
     smtp = _object(services.get('smtp', {}), 'smtp', {
-        'enabled', 'host', 'port', 'starttls', 'from', 'user', 'password_file',
+        'enabled', 'mode', 'host', 'port', 'starttls', 'from', 'user', 'password_file',
     })
     if _boolean(smtp, 'enabled', 'smtp.enabled'):
+        mode = _text(smtp, 'mode', 'smtp.mode') or 'provider'
+        if mode not in {'provider', 'local_capture'}:
+            _fail('smtp.mode', 'usa provider o local_capture.')
+        local_capture = mode == 'local_capture'
+        if local_capture and not allow_local_capture:
+            _fail('smtp.mode', 'la captura local requiere el lanzador de desarrollo autorizado.')
         host = _text(smtp, 'host', 'smtp.host', required=True)
         _host(host, 'smtp.host')
+        if local_capture and host not in {'127.0.0.1', '::1'}:
+            # Literal loopback only: do not resolve names or accept LAN hosts.
+            _fail('smtp.host', 'local_capture solo admite 127.0.0.1 o ::1.')
         sender = _text(smtp, 'from', 'smtp.from', required=True)
         _, address = parseaddr(sender)
         if not re.fullmatch(r'[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+', address):
@@ -107,9 +117,13 @@ def service_settings(config: dict, repo: Path) -> dict:
         if type(port) is not int or not 1 <= port <= 65535:
             _fail('smtp.port', 'debe ser un número de puerto válido.')
         starttls = _boolean(smtp, 'starttls', 'smtp.starttls', True)
-        if port != 465 and not starttls:
+        if local_capture and (starttls or port == 465):
+            _fail('smtp.starttls', 'local_capture usa SMTP local sin TLS; para TLS usa provider.')
+        if not local_capture and port != 465 and not starttls:
             _fail('smtp.starttls', 'usa STARTTLS o el puerto 465 con TLS; no se admite correo sin cifrar.')
         user = _text(smtp, 'user', 'smtp.user')
+        if local_capture and (user or smtp.get('password_file')):
+            _fail('smtp.user', 'local_capture no admite credenciales de un proveedor.')
         password = ''
         if user:
             password_path = _private_file(smtp.get('password_file'), 'smtp.password_file', repo)
@@ -174,10 +188,14 @@ def service_settings(config: dict, repo: Path) -> dict:
 def service_status(settings) -> dict:
     """Safe local diagnostic: describes configuration, not delivery success."""
     from snackup.push import webpush_public_key
+    local_capture = (settings.environment == 'development'
+                     and settings.smtp_host in {'127.0.0.1', '::1'}
+                     and settings.smtp_port != 465 and not settings.smtp_starttls)
     return {
         'email': {
             'configured': bool(settings.smtp_host and settings.smtp_from),
-            'encryptedTransportRequired': True,
+            'mode': 'local_capture' if local_capture else 'provider',
+            'encryptedTransportRequired': not local_capture,
             'deliveryVerified': False,
         },
         'push': {

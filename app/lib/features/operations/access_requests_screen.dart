@@ -38,8 +38,9 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
         ),
       );
       final p = object(d['pagination']);
-      if (d['data'] is! List || p['page'] != _page)
+      if (d['data'] is! List || p['page'] != _page) {
         throw const ApiException('La lista está incompleta.');
+      }
       final rows = (d['data'] as List).map((value) {
         final r = object(value);
         requiredText(r, 'id');
@@ -49,12 +50,13 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
         return r;
       }).toList();
       final pages = integer(p, 'totalPages'), total = integer(p, 'total');
-      if (mounted)
+      if (mounted) {
         setState(() {
           _rows = rows;
           _pages = pages;
           _total = total;
         });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = operationsMessage(e));
     } finally {
@@ -73,8 +75,9 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
           if (b.isActive) options[b.id] = b.name;
         }
         if (n >= data.totalPages) break;
-        if (n == 100)
+        if (n == 100) {
           throw const ApiException('La lista de locales es demasiado grande.');
+        }
       }
       if (!mounted) return;
       final result = await showDialog<bool>(
@@ -133,16 +136,18 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
             'note': '',
           },
           save: (d) async {
-            if (d['decision'] == 'approve' && d['identityConfirmed'] != 'true')
+            if (d['decision'] == 'approve' && d['identityConfirmed'] != 'true') {
               throw const ApiException(
                 'Confirma que verificaste la identidad de la persona.',
               );
+            }
             if (d['decision'] == 'approve' &&
                 d['role'] == 'business' &&
-                d['businessId'] == '')
+                d['businessId'] == '') {
               throw const ApiException(
                 'Crea y selecciona el local antes de autorizar.',
               );
+            }
             await widget.repository.api.json(
               'POST',
               'admin/access-requests/${Uri.encodeComponent(r['id'] as String)}/decision',
@@ -160,10 +165,11 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
         _page = 1;
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(operationsMessage(e))));
+      }
     } finally {
       if (mounted) {
         setState(() => _busy = false);

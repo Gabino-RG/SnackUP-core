@@ -104,10 +104,11 @@ class KitchenController extends ChangeNotifier {
     String? notes,
   }) async {
     if (closed || busy.contains(order.id)) return;
-    if (stale)
+    if (stale) {
       throw const ApiException(
         'Actualiza el tablero antes de modificar un pedido.',
       );
+    }
     _revision++;
     busy.add(order.id);
     notifyListeners();
@@ -134,8 +135,9 @@ class KitchenController extends ChangeNotifier {
         'INVALID_STATUS_TRANSITION',
         'TIMEOUT',
         'NETWORK',
-      ].contains(e.code))
+      ].contains(e.code)) {
         await refresh();
+      }
       rethrow;
     } finally {
       if (!closed) {
@@ -153,7 +155,7 @@ class KitchenController extends ChangeNotifier {
 }
 
 String operationsMessage(Object e) {
-  if (e is ApiException)
+  if (e is ApiException) {
     return switch (e.code) {
       'VERIFICATION_FAILED' =>
         'El código no coincide. Pide al cliente su código de este pedido.',
@@ -180,5 +182,6 @@ String operationsMessage(Object e) {
         'Termina los pedidos activos antes de desactivar el local.',
       _ => e.message,
     };
+  }
   return 'No se pudo completar la operación. Actualiza para comprobar el resultado antes de repetir.';
 }

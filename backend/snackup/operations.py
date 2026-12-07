@@ -265,7 +265,8 @@ def upload_product_image(request: Request, db: DB, user: Operator,
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(content)) as source:
+            # Reject unaccepted formats before their parsers process untrusted bytes.
+            with Image.open(io.BytesIO(content), formats=("JPEG", "PNG", "WEBP")) as source:
                 require(source.format in ("JPEG", "PNG", "WEBP"), 422, "INVALID_IMAGE", "Usa JPEG, PNG o WebP.")
                 require(source.width * source.height <= 20_000_000 and max(source.size) <= 8192,
                         422, "INVALID_IMAGE", "La imagen excede las dimensiones permitidas.")

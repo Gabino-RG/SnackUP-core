@@ -771,7 +771,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                   ),
                 if (order['isRated'] == true)
                   const Chip(
-                    label: Text('Calificado'),
+                    label: Text('Cafetería calificada'),
                     avatar: Icon(Icons.star, size: 16),
                   ),
               ],
@@ -917,10 +917,8 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
               Text(
                 'Número de control: ${user['numeroDeControl']?.toString() ?? 'No disponible'}',
               ),
-              if (career != null && career.isNotEmpty)
-                Text('Carrera: $career'),
-              if (group != null && group.isNotEmpty)
-                Text('Grupo: $group'),
+              if (career != null && career.isNotEmpty) Text('Carrera: $career'),
+              if (group != null && group.isNotEmpty) Text('Grupo: $group'),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,

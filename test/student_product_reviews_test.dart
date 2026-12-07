@@ -10,6 +10,11 @@ class ReviewApi extends StudentApi {
   String owner = 'student';
   String status = 'completed';
   bool duplicate = false;
+  List<String>? reviewedProductIds;
+  final items = <Map<String, dynamic>>[
+    {'productId': 'food', 'name': 'Taco'},
+    {'productId': 'food', 'name': 'Taco'},
+  ];
   int _version = 0;
   final posts = <Map<String, dynamic>>[];
   final pages = <String>[];
@@ -17,8 +22,8 @@ class ReviewApi extends StudentApi {
   Map<String, dynamic> get user => {'id': account, 'role': 'ALUMNO'};
   @override
   int get revision => _version;
-  void switchAccount() {
-    account = 'another';
+  void switchAccount([String next = 'another']) {
+    account = next;
     _version++;
     notifyListeners();
   }
@@ -36,10 +41,9 @@ class ReviewApi extends StudentApi {
         'status': status,
         'orderNumber': 9,
         'isRated': true,
-        'items': [
-          {'productId': 'food', 'name': 'Taco'},
-          {'productId': 'food', 'name': 'Taco'},
-        ],
+        'items': items,
+        if (reviewedProductIds != null)
+          'reviewedProductIds': reviewedProductIds,
       };
     }
     if (path == '/products/food/reviews') {
@@ -150,6 +154,112 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
       expect(api.posts, isEmpty);
+    },
+  );
+
+  testWidgets('product drafts stay separate and switching never submits', (
+    tester,
+  ) async {
+    final api = ReviewApi()..items.add({'productId': 'drink', 'name': 'Agua'});
+    await open(tester, api, const RateProductScreen(orderId: 'order'));
+    await choose(tester);
+    await tester.enterText(find.byType(TextField), 'Opinión solo del taco');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    Future<void> select(String name) async {
+      final selector = find.byType(DropdownButtonFormField<String>);
+      await tester.ensureVisible(selector);
+      await tester.tap(selector);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    await select('Agua');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const ValueKey('product-rating-0')))
+          .selected,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('submit-product-review')),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(api.posts, isEmpty);
+
+    await select('Taco');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Opinión solo del taco',
+    );
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const ValueKey('product-rating-0')))
+          .selected,
+      isTrue,
+    );
+    await select('Agua');
+    await tester.tap(find.byKey(const ValueKey('product-rating-4')));
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const ValueKey('submit-product-review'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(api.posts.single['body'], {
+      'reviews': [
+        {'productId': 'drink', 'rating': 4, 'comment': ''},
+      ],
+    });
+    await select('Taco');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Opinión solo del taco',
+    );
+    expect(api.posts, hasLength(1));
+    api.switchAccount();
+    await tester.pumpAndSettle();
+    api.switchAccount('student');
+    await tester.pumpAndSettle();
+    await select('Taco');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const ValueKey('product-rating-0')))
+          .selected,
+      isFalse,
+    );
+    expect(api.posts, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'reopening an order excludes products already reviewed on the server',
+    (tester) async {
+      final api = ReviewApi()
+        ..reviewedProductIds = ['food']
+        ..items.add({'productId': 'drink', 'name': 'Agua'});
+      await open(tester, api, const RateProductScreen(orderId: 'order'));
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      expect(find.text('Taco'), findsNothing);
+      expect(find.text('Agua'), findsOneWidget);
+      expect(api.posts, isEmpty);
+      await tester.tap(find.text('Agua'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 

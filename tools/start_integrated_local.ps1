@@ -6,8 +6,8 @@ Demo data is added only when -SeedDemoData is explicitly supplied.
 #>
 [CmdletBinding()]
 param(
-    [string]$ConfigPath = 'C:/Users/video/Documents/JC/SnackUP-Integracion-Local/config.json',
-    [string]$PythonPath = 'C:/Users/video/Documents/Codex/2026-10-14/h/work/SnackUP-core/backend/.venv/Scripts/python.exe',
+    [string]$ConfigPath = (Join-Path $env:USERPROFILE 'Documents/JC/SnackUP-Integracion-Local/config.json'),
+    [string]$PythonPath,
     [ValidateRange(15, 180)][int]$StartupTimeoutSeconds = 60,
     [switch]$SeedDemoData
 )
@@ -15,7 +15,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $ConfigPath = [IO.Path]::GetFullPath($ConfigPath)
-$PythonPath = [IO.Path]::GetFullPath($PythonPath)
+. (Join-Path $PSScriptRoot 'local_runtime.ps1')
+$PythonPath = Resolve-SnackUpPython -ConfigPath $ConfigPath -PythonPath $PythonPath -Repo $repo
 $runtime = Split-Path -Parent $ConfigPath
 $server = Join-Path $PSScriptRoot 'integrated_server.py'
 $ownership = Join-Path $runtime 'server-owned.json'
@@ -46,6 +47,7 @@ function Save-Ownership($Process, $Launcher) {
         executable = $Process.ExecutablePath
         launcher_id = [int]$Launcher.Id
         repo = $repo; script = $server; config = $ConfigPath; port = 18080
+        runtime_fingerprint = $runtimeFingerprint
     }
     [IO.File]::WriteAllText($ownership, ($record | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
 }
@@ -64,8 +66,9 @@ try {
         $runtime.StartsWith($repo + '\', [StringComparison]::OrdinalIgnoreCase) -or $runtime -eq $repo) {
         throw 'ConfigPath debe ser config.json y estar fuera del repositorio.'
     }
-    if (-not (Test-Path -LiteralPath $PythonPath -PathType Leaf)) {
-        throw 'Falta Python con las dependencias del backend. Indica -PythonPath; no se instala automaticamente.'
+    if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf) -or
+        -not (Test-Path -LiteralPath (Join-Path $runtime 'postgres-data/PG_VERSION') -PathType Leaf)) {
+        throw 'Falta la instalacion local existente. No se crea una base vacia automaticamente; restaura o prepara su configuracion segun INTEGRACION_LOCAL.md.'
     }
     $students = Join-Path $repo 'build/web'
     $kitchen = Join-Path $repo 'app/build/kitchen/web'
@@ -85,6 +88,11 @@ try {
             throw ('Falta el build Flutter con base ' + $build[1] + '. Consulta INTEGRACION_LOCAL.md.')
         }
     }
+    & $PythonPath (Join-Path $PSScriptRoot 'verify_local_builds.py') check --repo $repo --config $ConfigPath
+    if ($LASTEXITCODE -ne 0) { throw 'Los builds no corresponden a esta version. Ejecuta tools/build_integrated_local.ps1 antes de iniciar.' }
+    & $PythonPath (Join-Path $PSScriptRoot 'check_integrated_services.py') --config $ConfigPath | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'La configuracion de los servicios locales no es valida.' }
+    $runtimeFingerprint = Get-SnackUpRuntimeFingerprint -ConfigPath $ConfigPath -Repo $repo -PythonPath $PythonPath
     New-Item -ItemType Directory -Path $runtime -Force | Out-Null
     try { $lock = [IO.File]::Open((Join-Path $runtime 'control.lock'), 'OpenOrCreate', 'ReadWrite', 'None') }
     catch { throw 'Otro inicio o parada de esta integracion esta en curso.' }
@@ -93,8 +101,13 @@ try {
         catch { throw 'El registro de propiedad no es valido; no se detuvo ningun proceso.' }
         $existing = Get-RecordedServer $record
         if ($existing) {
+            if (-not ($record.PSObject.Properties.Name -contains 'runtime_fingerprint') -or
+                $record.runtime_fingerprint -ne $runtimeFingerprint) {
+                throw 'El servidor activo usa otra revision o configuracion. Ejecuta stop_integrated_local.ps1 y vuelve a iniciar para aplicar los cambios.'
+            }
             $listeners = Get-Listeners
             if ($listeners.Count -gt 0 -and @($listeners | Where-Object OwningProcess -ne $existing.ProcessId).Count -eq 0 -and (Test-Ready)) {
+                & (Join-Path $PSScriptRoot 'manage_local_mailbox.ps1') -Action Start -ConfigPath $ConfigPath
                 Write-Host 'SnackUP ya esta listo: http://localhost:18080/ | http://cocina.localhost:18080/ | http://administracion.localhost:18080/'
                 return
             }
@@ -103,6 +116,7 @@ try {
         Remove-Item -LiteralPath $ownership
     }
     if ((Get-Listeners).Count -gt 0) { throw 'El puerto 18080 pertenece a un proceso sin registro propio. Se conserva sin cambios.' }
+    & (Join-Path $PSScriptRoot 'manage_local_mailbox.ps1') -Action Start -ConfigPath $ConfigPath
     $logs = Join-Path $runtime 'logs'
     New-Item -ItemType Directory -Path $logs -Force | Out-Null
     & $PythonPath (Join-Path $PSScriptRoot 'setup_local_postgres.py') --root $runtime

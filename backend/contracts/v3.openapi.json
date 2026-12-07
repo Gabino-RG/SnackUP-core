@@ -2342,6 +2342,14 @@
             ],
             "title": "Readyat"
           },
+          "reviewedProductIds": {
+            "description": "Products already reviewed by this order's owner. Present only in the owner's GET /orders/{id} detail; omitted from other responses.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewedproductids",
+            "type": "array"
+          },
           "scheduledPickupTime": {
             "anyOf": [
               {

@@ -1,4 +1,5 @@
 import re
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
@@ -71,19 +72,31 @@ class Settings(BaseSettings):
     # Microsoft's notify.windows.com namespace; no configured wildcards.
     push_webpush_allowed_hosts: str = 'fcm.googleapis.com,updates.push.services.mozilla.com,web.push.apple.com'
 
-    @field_validator('kitchen_public_origin', 'administration_public_origin', mode='before')
+    @field_validator('public_origin', 'kitchen_public_origin', 'administration_public_origin', mode='before')
     @classmethod
-    def optional_staff_origin(cls, value):
-        if not value:
+    def normalize_public_origin(cls, value, info: ValidationInfo):
+        if not value and info.field_name != 'public_origin':
             return None
         if not isinstance(value, str):
-            raise ValueError('Staff public origins must be URL strings.')
+            raise ValueError('Public origins must be URL strings.')
+        if value != value.strip() or any(ord(character) <= 32 or ord(character) == 127 for character in value):
+            raise ValueError('Public origins must not contain whitespace or control characters.')
         origin = urlsplit(value)
         if (origin.scheme not in {'http', 'https'} or not origin.hostname or origin.username is not None
                 or origin.path not in {'', '/'} or origin.query or origin.fragment
-                or origin.hostname.endswith('.') or origin.port == 0):
-            raise ValueError('Staff public origins must be HTTP(S) origins without credentials or paths.')
+                or origin.hostname.endswith('.') or origin.port == 0 or '\\' in value):
+            raise ValueError('Public origins must be HTTP(S) origins without credentials or paths.')
         hostname = origin.hostname.lower()
+        try:
+            hostname = ip_address(hostname).compressed
+        except ValueError:
+            try:
+                hostname = hostname.encode('idna').decode('ascii')
+            except UnicodeError as error:
+                raise ValueError('Public origins require a valid hostname.') from error
+            if (len(hostname) > 253 or not all(re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', label)
+                                               for label in hostname.split('.'))):
+                raise ValueError('Public origins require a valid hostname.')
         authority = '[' + hostname + ']' if ':' in hostname else hostname
         if origin.port is not None and origin.port != (443 if origin.scheme == 'https' else 80):
             authority += ':' + str(origin.port)
@@ -131,10 +144,6 @@ class Settings(BaseSettings):
     def validate_configuration(self):
         if len(self.secret_key) < 32:
             raise ValueError('SNACKUP_SECRET_KEY must contain at least 32 random characters.')
-        origin = urlsplit(self.public_origin)
-        if origin.scheme not in {'http', 'https'} or not origin.hostname or origin.path not in {'', '/'} or origin.query or origin.fragment or origin.username:
-            raise ValueError('SNACKUP_PUBLIC_ORIGIN must be an HTTP(S) origin without credentials or path.')
-        self.public_origin = self.public_origin.rstrip('/')
         hosts = [urlsplit(value).hostname for value in self.public_origins()]
         if len(set(hosts)) != len(hosts):
             raise ValueError('Student, kitchen and administration origins must use distinct hostnames; cookies are not isolated by port.')

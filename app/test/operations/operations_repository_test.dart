@@ -153,13 +153,14 @@ void main() {
       final mutation = Completer<http.Response>();
       var lists = 0, writes = 0;
       final r = repo((request) async {
-        if (request.url.path.endsWith('/businesses/b1'))
+        if (request.url.path.endsWith('/businesses/b1')) {
           return reply({
             'id': 'b1',
             'name': 'Central',
             'isOpen': true,
             'version': 1,
           });
+        }
         if (request.method == 'POST') {
           writes++;
           return mutation.future;

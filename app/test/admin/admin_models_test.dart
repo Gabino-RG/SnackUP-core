@@ -4,6 +4,115 @@ import 'package:snackup/features/admin/domain/admin_models.dart';
 import 'package:snackup/features/admin/data/demo_admin_repository.dart';
 
 void main() {
+  test('identified academic filters reject legacy homonyms without IDs', () {
+    const legacy = AdminReview(
+      id: 'legacy',
+      businessId: 'b',
+      career: 'Software',
+      group: 'Grupo 1',
+    );
+    for (final filter in const [
+      AdminFilter(careerId: 'c1', period: AdminPeriod.all),
+      AdminFilter(careerId: 'c1', career: 'Software', period: AdminPeriod.all),
+      AdminFilter(groupId: 'g1', period: AdminPeriod.all),
+      AdminFilter(groupId: 'g1', group: 'Grupo 1', period: AdminPeriod.all),
+    ]) {
+      expect(filter.matches(legacy, DateTime.utc(2026)), isFalse);
+    }
+  });
+  test(
+    'matching career identity cannot substitute a missing group identity',
+    () {
+      const filter = AdminFilter(
+        careerId: 'c1',
+        career: 'Software',
+        groupId: 'g1',
+        group: 'Grupo 1',
+        period: AdminPeriod.all,
+      );
+      expect(
+        filter.matches(
+          const AdminReview(
+            id: 'r',
+            businessId: 'b',
+            careerId: 'c1',
+            career: 'Software',
+            group: 'Grupo 1',
+          ),
+          DateTime.utc(2026),
+        ),
+        isFalse,
+      );
+    },
+  );
+  test('academic IDs separate homonyms and preserve renamed snapshots', () {
+    const filter = AdminFilter(
+      careerId: 'c1',
+      career: 'Software',
+      groupId: 'g1',
+      group: 'Grupo 1',
+      period: AdminPeriod.all,
+    );
+    expect(
+      filter.matches(
+        const AdminReview(
+          id: 'other',
+          businessId: 'b',
+          careerId: 'c2',
+          career: 'Software',
+          groupId: 'g2',
+          group: 'Grupo 1',
+        ),
+        DateTime.utc(2026),
+      ),
+      isFalse,
+    );
+    expect(
+      filter.matches(
+        const AdminReview(
+          id: 'renamed',
+          businessId: 'b',
+          careerId: 'c1',
+          career: 'Nombre anterior',
+          groupId: 'g1',
+          group: 'Grupo anterior',
+        ),
+        DateTime.utc(2026),
+      ),
+      isTrue,
+    );
+  });
+  test('explicit name-only filters still support the legacy application', () {
+    const filter = AdminFilter(
+      career: 'Software',
+      group: 'Grupo 1',
+      period: AdminPeriod.all,
+    );
+    expect(
+      filter.matches(
+        const AdminReview(
+          id: 'legacy',
+          businessId: 'b',
+          career: 'Software',
+          group: 'Grupo 1',
+        ),
+        DateTime.utc(2026),
+      ),
+      isTrue,
+    );
+    expect(
+      filter.matches(
+        const AdminReview(
+          id: 'other',
+          businessId: 'b',
+          career: 'Administración',
+          group: 'Grupo 1',
+        ),
+        DateTime.utc(2026),
+      ),
+      isFalse,
+    );
+  });
   test(
     'per-local ratings keep zero, missing dimensions and unequal samples distinct',
     () {

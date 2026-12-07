@@ -23,11 +23,12 @@ class AccessOptions {
   factory AccessOptions.fromJson(dynamic value) {
     final d = object(value);
     for (final key in ['passwordLogin', 'selfRegistration', 'googleEnabled']) {
-      if (d[key] is! bool)
+      if (d[key] is! bool) {
         throw const ApiException(
           'La configuración de acceso está incompleta.',
           code: 'INVALID_RESPONSE',
         );
+      }
     }
     return AccessOptions(
       passwordLogin: d['passwordLogin'],
@@ -62,11 +63,12 @@ class AccessRepository {
         },
       ),
     );
-    if (d['status'] != 'received')
+    if (d['status'] != 'received') {
       throw const ApiException(
         'No se pudo confirmar la recepción de la solicitud.',
         code: 'INVALID_RESPONSE',
       );
+    }
   }
 
   // Fixed backend-owned route: no tokens, role or arbitrary redirect in the URL.

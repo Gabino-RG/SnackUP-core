@@ -1,4 +1,5 @@
-// ignore: deprecated_member_use
+// Browser-only implementation selected by realtime.dart's conditional import.
+// ignore: deprecated_member_use, avoid_web_libraries_in_flutter
 import 'dart:html' as html;
 import 'dart:async';
 import 'dart:convert';
@@ -66,8 +67,9 @@ class OperationsRealtime {
             if (data['type'] == 'subscribed') {
               final topics = data['topics'];
               if (topics is! List ||
-                  !topics.contains('business:$businessId:orders'))
+                  !topics.contains('business:$businessId:orders')) {
                 return;
+              }
               _deadline?.cancel();
               _failures = 0;
               connected(true);
@@ -76,10 +78,11 @@ class OperationsRealtime {
               _refresh = Timer.periodic(const Duration(minutes: 1), (_) async {
                 try {
                   final access = await token();
-                  if (!_closed && identical(_socket, socket))
+                  if (!_closed && identical(_socket, socket)) {
                     socket.send(
                       jsonEncode({'action': 'auth', 'token': access}),
                     );
+                  }
                 } catch (_) {
                   _disconnect();
                 }
@@ -93,14 +96,16 @@ class OperationsRealtime {
             if (![
               'business:$businessId:orders',
               'business:$businessId',
-            ].contains(data['topic']))
+            ].contains(data['topic'])) {
               return;
+            }
             if (![
               'order.created',
               'order.updated',
               'business.updated',
-            ].contains(data['type']))
+            ].contains(data['type'])) {
               return;
+            }
             final id = data['id'];
             if (id is! String || !_seen.add(id)) return;
             if (_seen.length > 1000) _seen.remove(_seen.first);

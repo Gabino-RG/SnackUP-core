@@ -9,10 +9,11 @@ import subprocess
 import time
 
 MIB = 2**20
-BUDGET = {'app': 1152 * MIB, 'db': 768 * MIB, 'tls': 128 * MIB}
+BUDGET = {'app': 1152 * MIB, 'db': 512 * MIB, 'tls': 384 * MIB}
 TOTAL = 2 * 2**30
 RUNTIME = {'SNACKUP_WORKERS': '1', 'SNACKUP_WRITE_CONCURRENCY': '1',
            'SNACKUP_PASSWORD_CONCURRENCY': '2', 'SNACKUP_POOL_SIZE': '10', 'SNACKUP_MAX_OVERFLOW': '5'}
+TLS_RUNTIME = {'GOMEMLIMIT': '256MiB', 'GOMAXPROCS': '2'}
 
 
 def cpus(value):
@@ -87,10 +88,11 @@ def sample_limits():
                       'configuredMemorySwapBytes': config['MemorySwap'], 'configuredCpuSet': config['CpusetCpus'],
                       'configuredCpuQuota': config['CpuQuota'], 'configuredCpuPeriod': config['CpuPeriod']}
             sample['services'][service] = result
-            if service == 'app':
+            public_runtime = {'app': RUNTIME, 'tls': TLS_RUNTIME}.get(service)
+            if public_runtime:
                 # Explicit public numeric settings only: never serialize credentials or the full environment.
                 result['runtimeSettings'] = {key: value for item in container['Config'].get('Env', [])
-                                             for key, _, value in [item.partition('=')] if key in RUNTIME}
+                                             for key, _, value in [item.partition('=')] if key in public_runtime}
             group = cgroup_for_pid(state['Pid'])
             result['cgroup'] = {
                 'memoryMax': (group / 'memory.max').read_text().strip(),
@@ -115,7 +117,7 @@ def validate_history(samples):
               'configuredBudgetIsExactlyTwoGiB': bool(samples), 'effectiveCgroupLimitsApplied': bool(samples),
               'sharedTwoCpuSet': bool(samples), 'noAdditionalSwap': bool(samples),
               'noOomOrRestart': bool(samples), 'allServicesRunning': bool(samples), 'containerIdentityStable': bool(samples),
-              'singleWorkerRuntimeSettings': bool(samples)}
+              'singleWorkerRuntimeSettings': bool(samples), 'tlsRuntimeSettings': bool(samples)}
     peaks = {service: 0 for service in BUDGET}
     maximum_total = 0
     initial_ids = {service: samples[0].get('services', {}).get(service, {}).get('id') for service in BUDGET} if samples else {}
@@ -126,6 +128,7 @@ def validate_history(samples):
         checks['generatorOnSeparateCpuSet'] &= sample.get('generatorAffinity') == [2, 3]
         checks['configuredBudgetIsExactlyTwoGiB'] &= sum(row.get('configuredMemoryBytes', 0) for row in services.values()) == TOTAL
         checks['singleWorkerRuntimeSettings'] &= services.get('app', {}).get('runtimeSettings') == RUNTIME
+        checks['tlsRuntimeSettings'] &= services.get('tls', {}).get('runtimeSettings') == TLS_RUNTIME
         total = 0
         for service, budget in BUDGET.items():
             row = services.get(service, {})
@@ -152,6 +155,22 @@ def validate_history(samples):
             'limits': ['The 2 GiB budget covers app, PostgreSQL and TLS containers together; it excludes the host OS, Docker daemon, build and generator.',
                        'All service processes share logical CPUs 0-1. The generator is restricted to CPUs 2-3.',
                        'This is not proof that a complete 2 GiB virtual machine has enough RAM for its operating system and services.']}
+
+
+def scenario_preflight(sample):
+    """Do not benchmark a dead/restarted service as a fast HTTP failure.
+
+    Keep the failed scenario in the matrix, with public diagnostics only. The
+    runner must not restart containers or erase their OOM history to pass here.
+    """
+    validation = validate_history([sample])
+    services = sample.get('services', {})
+    checks = dict(validation['checks'])
+    checks['allServicesHealthy'] = all(services.get(name, {}).get('health') == 'healthy' for name in BUDGET)
+    return {'success': all(checks.values()), 'checks': checks,
+            'services': {name: {key: row.get(key) for key in ('state', 'health', 'oomKilled', 'restarts')}
+                         for name, row in services.items() if name in BUDGET},
+            'errors': sample.get('errors', [])}
 
 
 def main():

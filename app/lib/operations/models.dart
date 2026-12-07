@@ -1,11 +1,12 @@
 import '../api/api_client.dart';
 
 Map<String, dynamic> object(dynamic value) {
-  if (value is! Map)
+  if (value is! Map) {
     throw const ApiException(
       'El servidor devolvió datos incompletos.',
       code: 'INVALID_RESPONSE',
     );
+  }
   return Map<String, dynamic>.from(value);
 }
 
@@ -16,24 +17,27 @@ Map<String, dynamic> resource(dynamic value) {
 
 String requiredText(Map<String, dynamic> data, String key) {
   final value = data[key];
-  if (value is! String || value.trim().isEmpty)
+  if (value is! String || value.trim().isEmpty) {
     throw ApiException('Falta el campo $key.', code: 'INVALID_RESPONSE');
+  }
   return value;
 }
 
 int integer(Map<String, dynamic> data, String key, {int minimum = 0}) {
   final value = data[key];
-  if (value is! int || value < minimum)
+  if (value is! int || value < minimum) {
     throw ApiException('El campo $key no es válido.', code: 'INVALID_RESPONSE');
+  }
   return value;
 }
 
 int cents(dynamic value) {
-  if (value is! num || !value.isFinite || value < 0)
+  if (value is! num || !value.isFinite || value < 0) {
     throw const ApiException(
       'El importe no es válido.',
       code: 'INVALID_RESPONSE',
     );
+  }
   return (value * 100).round();
 }
 
@@ -59,11 +63,12 @@ class BusinessRecord {
     cafeteriaName = d['cafeteriaName'] as String? ?? 'Cafetería universitaria';
     cafeteriaId = d['cafeteriaId'] as String?;
     version = integer(d, 'version', minimum: 1);
-    if (d['isOpen'] is! bool)
+    if (d['isOpen'] is! bool) {
       throw const ApiException(
         'Falta el estado del local.',
         code: 'INVALID_RESPONSE',
       );
+    }
     isOpen = d['isOpen'] as bool;
     isActive = d['isActive'] != false;
   }
@@ -136,29 +141,32 @@ class KitchenOrder {
     number = integer(d, 'orderNumber', minimum: 1);
     version = integer(d, 'version', minimum: 1);
     final code = d['status'];
-    if (!KitchenStatus.values.any((s) => s.name == code))
+    if (!KitchenStatus.values.any((s) => s.name == code)) {
       throw const ApiException(
         'Estado de pedido desconocido.',
         code: 'INVALID_RESPONSE',
       );
+    }
     status = KitchenStatus.values.firstWhere((s) => s.name == code);
     customer = d['customerName'] as String? ?? 'Cliente';
     payment = d['paymentMethod'] as String? ?? '';
     totalCents = cents(d['total']);
-    if (d['items'] is! List || (d['items'] as List).isEmpty)
+    if (d['items'] is! List || (d['items'] as List).isEmpty) {
       throw const ApiException(
         'El pedido no tiene productos.',
         code: 'INVALID_RESPONSE',
       );
+    }
     items = (d['items'] as List)
         .map(KitchenItem.fromJson)
         .toList(growable: false);
     createdAt = DateTime.tryParse(requiredText(d, 'createdAt'))?.toUtc();
-    if (createdAt == null)
+    if (createdAt == null) {
       throw const ApiException(
         'La fecha del pedido no es válida.',
         code: 'INVALID_RESPONSE',
       );
+    }
     scheduledAt = DateTime.tryParse(d['scheduledPickupTime'] as String? ?? '');
     cancelReason = d['cancelReason'] as String?;
     cancelNotes = d['cancelNotes'] as String?;

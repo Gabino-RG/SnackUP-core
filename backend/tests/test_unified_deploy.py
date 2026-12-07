@@ -42,6 +42,24 @@ def test_readiness_wait_observes_stop_signal():
         runner.wait_for(lambda: False, processes)
 
 
+def test_shutdown_drains_upstream_before_removing_redis(monkeypatch):
+    events = []
+
+    class Child:
+        def __init__(self, pid):
+            self.pid = pid
+
+        def wait(self, timeout):
+            events.append(('drained', self.pid))
+
+    monkeypatch.setattr(runner.os, 'killpg', lambda pid, signal: events.append(('signal', pid)), raising=False)
+    processes = runner.Processes()
+    processes.children = [(name, Child(pid)) for pid, name in enumerate(['redis', 'jobs', 'api', 'proxy'])]
+    processes.stop()
+    assert events == [('signal', 3), ('drained', 3), ('signal', 2), ('drained', 2),
+                      ('signal', 1), ('drained', 1), ('signal', 0), ('drained', 0)]
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None

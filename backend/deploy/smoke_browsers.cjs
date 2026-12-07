@@ -17,6 +17,10 @@ const screens = [
   { portal: 'cocina', origin: staffOrigin('cocina'), path: '/', options: '/api/legacy/v1/auth/options', email: 'Correo electrónico', submit: 'Entrar', heading: 'Acceso a Cocina' },
   { portal: 'administracion', origin: staffOrigin('administracion'), path: '/', options: '/api/legacy/v1/auth/options', email: 'Correo electrónico', submit: 'Entrar', heading: 'Acceso a Administración' },
 ];
+const viewports = [
+  { name: 'pc', width: 1440, height: 1000 },
+  { name: 'movil', width: 390, height: 844 },
+];
 
 function semanticLine(page, label) {
   // Flutter may merge static text into one multiline aria-label.
@@ -25,8 +29,10 @@ function semanticLine(page, label) {
     .or(page.getByLabel(new RegExp('(?:^|\\n)' + escaped + '(?:\\n|$)'))).first();
 }
 
-async function checkScreen(browser, screen, result) {
-  const context = await browser.newContext({ locale: 'es-MX', ignoreHTTPSErrors: origin.startsWith('https:') });
+async function checkScreen(browser, screen, viewport, result) {
+  const context = await browser.newContext({ locale: 'es-MX',
+    viewport: { width: viewport.width, height: viewport.height },
+    ignoreHTTPSErrors: origin.startsWith('https:') });
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
@@ -58,6 +64,11 @@ async function checkScreen(browser, screen, result) {
     const errorText = 'Escribe tu contraseña.';
     await page.getByText(errorText).or(page.getByLabel(errorText)).first().waitFor();
     assert.equal(pageErrors.length, 0);
+    const screenshotDirectory = path.join(path.dirname(reportPath), path.basename(reportPath, '.json') + '-capturas');
+    fs.mkdirSync(screenshotDirectory, { recursive: true });
+    result.screenshot = `${result.browser}-${screen.portal}-${viewport.name}.png`;
+    // Only the anonymous sign-in form is captured; this check never enters credentials.
+    await page.screenshot({ path: path.join(screenshotDirectory, result.screenshot), animations: 'disabled' });
     result.phase = 'complete';
     result.ok = true;
   } finally {
@@ -72,15 +83,18 @@ async function main() {
     try {
       browser = await engine.launch();
       for (const screen of screens) {
+        for (const viewport of viewports) {
         const result = { browser: name, version: browser.version(), portal: screen.portal, origin: screen.origin, path: screen.path, ok: false,
+          viewport: viewport.name, width: viewport.width, height: viewport.height,
           ignoreHTTPSErrors: origin.startsWith('https:') };
         results.push(result);
         try {
-          await checkScreen(browser, screen, result);
+          await checkScreen(browser, screen, viewport, result);
         } catch (error) {
           result.errorType = error.name;
         }
         console.log(JSON.stringify(result));
+        }
       }
     } catch (error) {
       results.push({ browser: name, phase: 'launch', errorType: error.name, ok: false });
@@ -88,7 +102,7 @@ async function main() {
       if (browser) await browser.close();
     }
   }
-  // Restrict artifacts to known paths, status codes and phases. Never collect cookies, frames or response bodies.
+  // Restrict JSON to known paths, status codes and phases. Never collect cookies or response bodies.
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });
   fs.writeFileSync(reportPath, JSON.stringify(results, null, 2) + '\n');
   if (results.some(result => !result.ok)) process.exitCode = 1;

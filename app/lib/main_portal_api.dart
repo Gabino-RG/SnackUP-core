@@ -6,6 +6,7 @@ import 'api/platform_http_client.dart';
 import 'api/rest_session.dart';
 import 'api/preferences_session_intent.dart';
 import 'api/portal_audience.dart';
+import 'api/reset_location.dart';
 import 'features/portal/rest_portal_app.dart';
 
 void main() => runApiPortal();
@@ -36,10 +37,7 @@ class _PortalLauncherState extends State<_PortalLauncher> {
       MobileScannerPlatform.instance.setBarcodeLibraryScriptUrl(
         Uri.base.resolve('vendor/zxing-0.21.3.min.js').toString(),
       );
-      final fragment = Uri.tryParse(Uri.base.fragment);
-      if (fragment?.path == '/reset-password') {
-        _resetToken = fragment!.queryParameters['token'];
-      }
+      _resetToken = resetTokenFromLocation(Uri.base);
       final audience = PortalAudience.forLocation(
         Uri.base,
         configured: const String.fromEnvironment('PORTAL_AUDIENCE'),

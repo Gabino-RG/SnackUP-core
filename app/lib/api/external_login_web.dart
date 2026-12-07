@@ -1,4 +1,6 @@
-// ignore: deprecated_member_use
-import 'dart:html' as html;
+import 'dart:js_interop';
 
-void beginExternalLogin(Uri uri) => html.window.location.assign(uri.toString());
+@JS('window.location.assign')
+external void _assignLocation(JSString url);
+
+void beginExternalLogin(Uri uri) => _assignLocation(uri.toString().toJS);

@@ -35,7 +35,7 @@ jobs:
       WORKERS: '1'
       PASSWORD_CONCURRENCY: '2'
       APP_MEMORY: 1152m
-      DB_MEMORY: 768m
+      DB_MEMORY: 512m
       ALLOW_LOAD: 'YES'
       SNACKUP_ENVIRONMENT: test
       SNACKUP_DATABASE_URL: postgresql+psycopg://loadtest:isolated-loadtest-password@127.0.0.1:15432/snackup_loadtest
@@ -74,7 +74,7 @@ jobs:
           python - <<'PY'
           import json, os, subprocess
           from pathlib import Path
-          from load.phase_c.verify_pessimistic_limits import BUDGET, RUNTIME
+          from load.phase_c.verify_pessimistic_limits import BUDGET, RUNTIME, TLS_RUNTIME
           config = json.loads(subprocess.check_output(['docker', 'compose', '--env-file', '/dev/null', 'config', '--format', 'json']))
           services = config['services']
           assert set(services) == set(BUDGET)
@@ -87,6 +87,7 @@ jobs:
           assert Path(app['build']['context']).resolve() == Path('..').resolve()
           assert app['build']['dockerfile'] == 'backend/deploy/unified/Dockerfile'
           assert {key: str(app['environment'][key]) for key in RUNTIME} == RUNTIME
+          assert {key: str(services['tls']['environment'][key]) for key in TLS_RUNTIME} == TLS_RUNTIME
           assert len(app['volumes']) == 1
           assert app['volumes'][0]['target'] == '/app/deploy/unified/Caddyfile'
           assert app['volumes'][0]['read_only'] is True
@@ -173,7 +174,9 @@ jobs:
                       assert isinstance(report['samples'], list)
                       samples.extend(report['samples'])
                   if filename == 'summary':
-                      checks['allScenariosExecuted'] = report['scenarioOrder'] == list(SCENARIOS) and [row['scenario'] for row in report['results']] == list(SCENARIOS)
+                      checks['allScenariosRecorded'] = report['scenarioOrder'] == list(SCENARIOS) and [row['scenario'] for row in report['results']] == list(SCENARIOS)
+                      checks['allScenariosExecuted'] = checks['allScenariosRecorded'] and all(row.get('executionState') == 'executed' for row in report['results'])
+                      checks['allMeasurementsValid'] = checks['allScenariosRecorded'] and all(row.get('measurementValid') is True for row in report['results'])
               except Exception as error:
                   checks[filename] = False
                   errors[filename] = type(error).__name__
@@ -181,8 +184,8 @@ jobs:
               filename = 'browsers-' + phase
               try:
                   rows = json.loads((directory / (filename + '.json')).read_text())
-                  checks[filename] = (len(rows) == 6 and all(row.get('ok') is True for row in rows)
-                                      and {(row['browser'], row['portal']) for row in rows} == {(browser, portal) for browser in ('chromium', 'webkit') for portal in ('alumnos', 'cocina', 'administracion')})
+                  checks[filename] = (len(rows) == 12 and all(row.get('ok') is True for row in rows)
+                                      and {(row['browser'], row['portal'], row['viewport']) for row in rows} == {(browser, portal, viewport) for browser in ('chromium', 'webkit') for portal in ('alumnos', 'cocina', 'administracion') for viewport in ('pc', 'movil')})
               except Exception as error:
                   checks[filename] = False
                   errors[filename] = type(error).__name__

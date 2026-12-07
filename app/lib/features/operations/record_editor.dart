@@ -104,13 +104,14 @@ class _RecordEditorState extends State<RecordEditor> {
       });
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = operationsMessage(e);
           _conflict =
               e is ApiException &&
               ['VERSION_CONFLICT', 'TIMEOUT', 'NETWORK'].contains(e.code);
         });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -185,15 +186,18 @@ class _RecordEditorState extends State<RecordEditor> {
                               final s = f.secret
                                   ? (v ?? '')
                                   : (v?.trim() ?? '');
-                              if (f.required && s.isEmpty)
+                              if (f.required && s.isEmpty) {
                                 return 'Completa este campo.';
-                              if (s.length < f.minimum)
+                              }
+                              if (s.length < f.minimum) {
                                 return 'Utiliza al menos ${f.minimum} caracteres.';
+                              }
                               if (f.keyName == 'email' &&
                                   !RegExp(
                                     r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                                  ).hasMatch(s))
+                                  ).hasMatch(s)) {
                                 return 'Escribe un correo válido.';
+                              }
                               return null;
                             },
                           ),

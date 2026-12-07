@@ -5,7 +5,7 @@ Stops the recorded local integration process; PostgreSQL stays up unless selecte
 #>
 [CmdletBinding()]
 param(
-    [string]$ConfigPath = 'C:/Users/video/Documents/JC/SnackUP-Integracion-Local/config.json',
+    [string]$ConfigPath = (Join-Path $env:USERPROFILE 'Documents/JC/SnackUP-Integracion-Local/config.json'),
     [switch]$StopPostgres
 )
 Set-StrictMode -Version Latest
@@ -56,6 +56,7 @@ try {
     } else {
         Write-Host 'No hay un proceso propio registrado. No se detiene ningun servidor por numero de puerto.'
     }
+    & (Join-Path $PSScriptRoot 'manage_local_mailbox.ps1') -Action Stop -ConfigPath $ConfigPath
     if ($StopPostgres) {
         $cluster = [IO.Path]::GetFullPath((Join-Path $runtime 'postgres-data'))
         $binaries = Join-Path $runtime 'runtime/pgsql/bin'

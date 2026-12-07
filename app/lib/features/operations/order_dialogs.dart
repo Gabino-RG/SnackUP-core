@@ -47,7 +47,7 @@ class _OrderActionDialogState extends State<OrderActionDialog> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = operationsMessage(e);
           // Keep the code/note, but never replay an action on a stale card.
@@ -69,6 +69,7 @@ class _OrderActionDialogState extends State<OrderActionDialog> {
                 '$_error Vuelve al tablero y actualiza para comprobar el resultado antes de repetir.';
           }
         });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -78,11 +79,12 @@ class _OrderActionDialogState extends State<OrderActionDialog> {
     final code = await Navigator.of(
       context,
     ).push<String>(MaterialPageRoute(builder: (_) => const DeliveryScanner()));
-    if (mounted && code != null)
+    if (mounted && code != null) {
       setState(() {
         _text.text = code;
         _method = 'qr';
       });
+    }
   }
 
   @override

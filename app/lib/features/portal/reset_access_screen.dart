@@ -40,14 +40,15 @@ class _ResetAccessScreenState extends State<ResetAccessScreen> {
         'auth/reset-password',
         body: {'token': widget.token, 'newPassword': _password.text},
       );
-      if (mounted)
+      if (mounted) {
         setState(() {
           _done = true;
           _password.clear();
           _confirmation.clear();
         });
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error = e is ApiException && e.status == 422
               ? 'El enlace expiró o ya fue utilizado. Solicita uno nuevo desde el acceso.'
@@ -55,6 +56,7 @@ class _ResetAccessScreenState extends State<ResetAccessScreen> {
               ? e.message
               : 'No se pudo cambiar la contraseña.',
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

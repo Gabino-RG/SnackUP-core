@@ -101,7 +101,7 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gracias por tu calificación.')),
+        const SnackBar(content: Text('Gracias por calificar la cafetería.')),
       );
       Navigator.pop(context, true);
     } catch (error) {
@@ -128,7 +128,7 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
     }
     if (order['isRated'] == true) {
       return _message(
-        'Este pedido ya tiene una calificación. Gracias por compartir tu experiencia.',
+        'Ya calificaste la cafetería para este pedido. Las reseñas de platillos se envían por separado.',
         Icons.star,
       );
     }
@@ -152,7 +152,7 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        '¿Cómo fue tu experiencia?',
+                        '¿Cómo fue tu experiencia en la cafetería?',
                         style: AppText.h3,
                         textAlign: TextAlign.center,
                       ),
@@ -166,7 +166,10 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text('Calificación de 0 a 5 estrellas', style: AppText.h3),
+              const Text(
+                'Calificación de la cafetería: de 0 a 5 estrellas',
+                style: AppText.h3,
+              ),
               const SizedBox(height: 8),
               const Text(
                 'Cero también es una calificación válida. Selecciona el valor que represente tu experiencia.',
@@ -189,12 +192,12 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
               ),
               const SizedBox(height: 24),
               const Text(
-                'Aspectos del servicio (opcionales)',
+                'Aspectos de la cafetería (opcionales)',
                 style: AppText.h3,
               ),
               const SizedBox(height: 8),
               const Text(
-                'Califica solo los aspectos que pudiste valorar. Dejar uno sin seleccionar no equivale a darle cero estrellas.',
+                'Alimentos y servicio valoran tu experiencia general en la cafetería. Para opinar sobre un platillo específico, vuelve al pedido y elige «Calificar platillos». Dejar un aspecto sin seleccionar no equivale a darle cero estrellas.',
                 style: AppText.notes,
               ),
               const SizedBox(height: 16),
@@ -216,8 +219,8 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
                 maxLength: 1000,
                 maxLines: 5,
                 decoration: const InputDecoration(
-                  labelText: 'Comentario opcional',
-                  hintText: 'Cuéntanos cómo estuvo tu pedido',
+                  labelText: 'Comentario sobre la cafetería (opcional)',
+                  hintText: 'Cuéntanos cómo fue tu experiencia en este local',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -325,7 +328,7 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.componentBase,
     appBar: AppBar(
-      title: const Text('Calificar pedido'),
+      title: const Text('Calificar cafetería'),
       backgroundColor: AppColors.background,
     ),
     body: FutureBuilder<Map<String, dynamic>>(

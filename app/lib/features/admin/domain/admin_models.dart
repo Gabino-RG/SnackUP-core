@@ -124,12 +124,12 @@ class AdminFilter {
 
   bool matches(AdminReview review, DateTime now) {
     if (businessId != null && review.businessId != businessId) return false;
-    if (careerId != null && review.careerId != null) {
+    if (careerId != null) {
       if (review.careerId != careerId) return false;
     } else if (career != null && review.career != career) {
       return false;
     }
-    if (groupId != null && review.groupId != null) {
+    if (groupId != null) {
       if (review.groupId != groupId) return false;
     } else if (group != null && review.group != group) {
       return false;

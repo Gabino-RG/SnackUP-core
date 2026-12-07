@@ -251,6 +251,24 @@ def test_history_uses_local_completion_day_and_full_summary(operations_env):
     assert empty.json() == {"completed": 0, "cancelled": 0, "totalSold": 0}
 
 
+def test_legacy_media_rejects_unsupported_format_before_decoder(operations_env, monkeypatch):
+    from PIL import GifImagePlugin
+    env = operations_env
+    data = io.BytesIO()
+    Image.new('RGB', (8, 8), 'green').save(data, 'GIF')
+    attempts = []
+    original = GifImagePlugin.GifImageFile._open
+    def observe_gif_parser(self):
+        attempts.append('GIF')
+        return original(self)
+    monkeypatch.setattr(GifImagePlugin.GifImageFile, '_open', observe_gif_parser)
+    response = env.client.post('/api/legacy/v1/media', headers={'x-user': 'operator'}, data={'purpose': 'product'},
+                               files={'file': ('disguised.png', data.getvalue(), 'image/png')})
+    assert response.status_code == 422
+    assert attempts == []
+    assert not list(env.app.state.settings.media_dir.glob('*.webp'))
+
+
 def test_media_real_image_is_reencoded_and_mime_spoof_rejected(operations_env):
     env = operations_env
     buffer = io.BytesIO()

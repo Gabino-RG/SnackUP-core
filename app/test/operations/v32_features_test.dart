@@ -46,8 +46,9 @@ class FakeV32 extends V32Repository {
   ) async => {'id': 'chat'};
   @override
   Future<List<Map<String, dynamic>>> messages(String chatId) async {
-    if (closed)
+    if (closed) {
       throw const ApiException('closed', code: 'CHAT_NOT_FOUND', status: 404);
+    }
     return [
       {
         'id': 'm',

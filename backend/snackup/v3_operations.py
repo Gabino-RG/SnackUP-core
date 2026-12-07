@@ -292,6 +292,10 @@ class OrderResponse(ResponseModel):
     userId: str | None = None
     customerNumeroDeControl: str | None = None
     pickupCode: str | None = None
+    reviewedProductIds: list[str] = Field(
+        default_factory=list,
+        description="Products already reviewed by this order's owner. Present only in the owner's GET /orders/{id} detail; omitted from other responses.",
+    )
 
 
 class OrderPageResponse(ResponseModel):
@@ -673,7 +677,17 @@ def create_order(body: CreateOrderInput, request: Request, db: DB, actor: Studen
             response_model=OrderResponse, response_model_exclude_unset=True)
 def get_order(id: str, db: DB, actor: Authenticated):
     require(actor.role in ("user", "business"), 403, "FORBIDDEN")
-    return order_dto(_order(db, actor, id, student=actor.role == "user"), db, actor)
+    order = _order(db, actor, id, student=actor.role == "user")
+    result = order_dto(order, db, actor)
+    if actor.role == "user" and order.student_id == actor.id:
+        # Detail-only: list/history serialization does not add per-order queries.
+        # A product review never changes the separate business rating/isRated.
+        result["reviewedProductIds"] = list(db.scalars(
+            select(ProductReview.product_id)
+            .where(ProductReview.order_id == order.id, ProductReview.user_id == actor.id)
+            .order_by(ProductReview.product_id)
+        )) if order.status == "completed" else []
+    return result
 
 
 def _updated_since(value: datetime | None):

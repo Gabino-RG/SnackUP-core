@@ -1,60 +1,57 @@
-# Crear una cuenta de alumno en la prueba local
+# Registro y recuperación en SnackUP local
 
-> Esta guía corresponde a la prueba anterior. El modo actual usa `@utsjr.edu.mx`
-> y las dos identidades ficticias se han desactivado. Consulta
-> `REGISTRO_INSTITUCIONAL.md` para ver la configuración y lo que falta.
+Guía vigente desde el **7 de diciembre de 2026**. El punto de entrada es la instalación integrada descrita en [INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md), con PostgreSQL existente y correo capturado en Mailpit. Los procedimientos anteriores de Alumnos en 8000/8001 quedan como antecedentes y no son el arranque habitual.
 
-Abre **http://localhost:8000**, actualiza la página y pulsa **Crear cuenta de alumno**.
+## Abrir la instalación
 
-Usa el registro ficticio preparado para ti:
+1. Desde la raíz del repositorio, abrir `INICIAR_SNACKUP.cmd`.
+2. Abrir Alumnos en `http://localhost:18080/`.
+3. Abrir el buzón local en `http://localhost:8025/` cuando corresponda leer un mensaje de verificación o recuperación.
 
-| Campo | Dato de prueba |
-|---|---|
-| Nombre | Alumno de demostración |
-| Correo | alumno.demo@students.example.edu |
-| Matrícula | DEMO-001 |
-| Contraseña | Elige una de entre 12 y 128 caracteres. |
+Mailpit captura mensajes emitidos por el backend real. No los entrega a Internet ni a la cuenta universitaria. No reenviar ni publicar sus enlaces: contienen tokens de confirmación o recuperación.
 
-1. Abre y lee **Protección de Datos** y **Política de Privacidad**.
-2. Marca la casilla de aceptación. **Crear cuenta** permanece deshabilitado hasta que la marques.
-3. Pulsa **Crear cuenta**.
-4. Abre **http://localhost:8025**, el buzón de correo de prueba.
-5. Busca el correo dirigido a `alumno.demo@students.example.edu` y abre su enlace de confirmación.
-6. Pulsa **Confirmar correo** en la página que abre el enlace.
-7. Vuelve a **http://localhost:8000** e inicia sesión con ese correo y la contraseña que elegiste.
+## Requisitos de una cuenta
 
-El correo se captura únicamente en tu PC: no se envía a Internet. Solo los datos
-incluidos en el padrón ficticio permiten completar esta prueba. Usar otro correo
-puede devolver el acuse genérico sin crear una cuenta, tal como establece el backend.
+El formulario de Alumnos acepta `@utsjr.edu.mx`. El backend exige además una coincidencia activa entre correo y matrícula en el padrón de la instalación y la confirmación del correo. La carrera y el grupo proceden de ese registro; no se deducen del dominio.
 
-Se comprobó el recorrido completo con una segunda cuenta ficticia de control:
-registro 202, recepción SMTP local, confirmación 204, login 200 con rol ALUMNO y
-cierre de sesión 204. No se omitieron el padrón ni la verificación.
+El mensaje genérico de solicitud recibida no confirma que se haya creado una cuenta. Si el correo o la matrícula no están autorizados, no debe aparecer una cuenta nueva ni iniciarse una sesión. No se inventan registros académicos ni se deshabilita su comprobación para que un ensayo pase.
 
-La nueva paleta del frontend de alumnos utiliza azul marino `#092E53`, verde lima
-`#D9F129`, turquesa `#249CC0`, tarjetas blancas y fondo `#F6F8FA`. Se conservaron
-intactos el código del backend, las pantallas de Cocina y sus archivos de tema.
+Las credenciales y los datos personales de cuentas existentes no forman parte de esta guía. Las cuentas del antiguo entorno Docker no se transfieren automáticamente a la instalación integrada.
 
-La navegación ahora muestra Inicio, Pedidos, Favoritos y Perfil; Buscar y Carrito
-están en la cabecera. No se añadieron saldos, descuentos, pagos confirmados ni
-información nutricional que no provenga de la API.
+## Ensayo de registro sin cambiar la base principal
 
-Para arrancar otra vez, inicia Docker Desktop, `snackup-postgres` y
-`snackup-correo-local`. Desde la carpeta raíz del proyecto, en terminales separadas:
+Para comprobar alta y recuperación se utiliza un **clon temporal identificado de la base** y un registro QA preparado exclusivamente en ese clon. Antes de empezar, verificar que la ejecución usa el clon y no la configuración principal. La preparación técnica y su respaldo se registran aparte; estas instrucciones no autorizan crear cuentas de prueba en la base principal.
 
-```powershell
-.\tools\iniciar_backend.ps1
-```
+Con el entorno de ensayo activo:
 
-```powershell
-.\tools\abrir_alumnos.ps1 -SinCompilar
-```
+1. En Alumnos, pulsar **Crear cuenta de alumno**.
+2. Introducir el correo y la matrícula del registro QA autorizado para ese clon y elegir la contraseña del ensayo.
+3. Leer los documentos del formulario, marcar su aceptación y pulsar **Crear cuenta**.
+4. Abrir Mailpit y localizar el mensaje de esa cuenta.
+5. Abrir su enlace, completar **Confirmar correo** y volver al portal de Alumnos.
+6. Iniciar sesión y comprobar que el perfil contiene la identidad, carrera y grupo esperados.
+7. Comprobar por separado el rechazo de un enlace ya utilizado y la imposibilidad de registrar una identidad fuera del padrón.
 
-Si necesitas recompilar conservando las indicaciones de prueba del formulario:
+El resultado debe distinguir solicitud recibida, mensaje capturado, correo confirmado y acceso correcto. Ninguno de esos pasos acredita por sí solo los demás.
 
-```powershell
-.\tools\abrir_alumnos.ps1 -DemoLocal
-```
+## Recuperación de contraseña
 
-Para usar personas reales se necesita el padrón autorizado y el SMTP del equipo.
-Esta configuración de demostración no habilita el registro institucional real.
+Usar únicamente las cuentas autorizadas del clon para evitar cambiar contraseñas o revocar sesiones de la base principal.
+
+1. Abrir el acceso del rol que se quiere probar: Alumnos, Cocina o Administración.
+2. Pulsar **Olvidé mi contraseña**, escribir el correo correspondiente y solicitar el enlace.
+3. Localizar el mensaje en Mailpit y abrir su enlace en la misma laptop.
+4. Comprobar que conduce al portal correcto del rol.
+5. Guardar una contraseña nueva desde la pantalla y volver a iniciar sesión con ella.
+6. Verificar que la contraseña anterior y el segundo uso del mismo enlace son rechazados.
+7. Registrar el comportamiento de las sesiones anteriores y de los enlaces inválidos o vencidos según el caso probado.
+
+La contraseña cambia mediante el flujo de la aplicación. No se sustituyen hashes ni se marcan cuentas como verificadas por SQL para completar la prueba.
+
+## Reinicio y conservación
+
+`DETENER_SNACKUP.cmd` detiene los servicios propios y conserva la base, los medios y el buzón persistente. `INICIAR_SNACKUP.cmd` los vuelve a abrir sin semillas. Tras un cambio de fuentes, detener, ejecutar `COMPILAR_SNACKUP.cmd` e iniciar otra vez.
+
+La configuración integrada utiliza el `config.json` privado y su `services_file`; **no utiliza `backend/.env`**. El archivo [tools/integration-services.local.example.json](tools/integration-services.local.example.json) ilustra SMTP de captura local. Al adaptar una configuración existente, conservar su bloque push y sus claves.
+
+Esta guía describe el procedimiento vigente. La aprobación del ensayo actual debe quedar en su informe de evidencia; la existencia de los formularios o del buzón no se presenta como una prueba funcional aprobada.

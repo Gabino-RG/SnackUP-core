@@ -150,12 +150,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   }
 
   List<AdminReview> get _filtered {
+    // IDs come only from an authoritative catalog. The legacy/demo directory
+    // derives local selector keys from names, so that mode filters by names.
+    final useAcademicIds = _repository is AdminReferenceSource;
     final filter = AdminFilter(
       businessId: _businessId,
       career: _academics.name(_career),
       group: _academics.name(_group),
-      careerId: _career,
-      groupId: _group,
+      careerId: useAcademicIds ? _career : null,
+      groupId: useAcademicIds ? _group : null,
       period: _period,
       timeOfDay: _timeOfDay,
       negativeOnly: _negativeOnly,

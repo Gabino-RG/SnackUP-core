@@ -43,8 +43,9 @@ class _AdminManagementState extends State<AdminManagement> {
       if (mounted &&
           _error == null &&
           widget.createAccountOnOpen &&
-          widget.canManageAccounts)
+          widget.canManageAccounts) {
         _user();
+      }
     });
   }
 
@@ -70,8 +71,9 @@ class _AdminManagementState extends State<AdminManagement> {
           number: _page,
           search: _search.text,
         );
-        if (mounted && revision == _revision)
+        if (mounted && revision == _revision) {
           setState(() => _businesses = data);
+        }
       } else {
         final data = await widget.repository.users(
           number: _page,
@@ -80,8 +82,9 @@ class _AdminManagementState extends State<AdminManagement> {
         if (mounted && revision == _revision) setState(() => _users = data);
       }
     } catch (e) {
-      if (mounted && revision == _revision)
+      if (mounted && revision == _revision) {
         setState(() => _error = operationsMessage(e));
+      }
     } finally {
       if (mounted && revision == _revision) setState(() => _busy = false);
     }
@@ -177,14 +180,16 @@ class _AdminManagementState extends State<AdminManagement> {
           if (b.isActive || b.id == user?.businessId) options[b.id] = b.name;
         }
         if (!data.hasMore) break;
-        if (n == 100)
+        if (n == 100) {
           throw const ApiException(
             'Hay demasiados locales para este selector. Contacta a soporte.',
           );
+        }
       }
       if (!mounted) return;
-      if (user?.businessId != null)
+      if (user?.businessId != null) {
         options.putIfAbsent(user!.businessId!, () => user.businessId!);
+      }
       final self = user?.id == widget.currentUserId;
       final result = await showDialog<bool>(
         context: context,
@@ -247,10 +252,11 @@ class _AdminManagementState extends State<AdminManagement> {
               );
             }
             if (role == 'business' &&
-                (d['businessId'] == null || d['businessId'] == ''))
+                (d['businessId'] == null || d['businessId'] == '')) {
               throw const ApiException(
                 'Selecciona un local para la cuenta de negocio.',
               );
+            }
             await widget.repository.saveUser({
               ...d,
               'role': role,
@@ -263,10 +269,11 @@ class _AdminManagementState extends State<AdminManagement> {
       );
       if (result != null && mounted) await _load();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(operationsMessage(e))));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -429,8 +436,9 @@ class _AdminManagementState extends State<AdminManagement> {
 
   Widget _businessList() {
     final rows = _businesses?.items ?? [];
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return const Center(child: Text('No hay locales para esta búsqueda.'));
+    }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: rows.length,
@@ -478,8 +486,9 @@ class _AdminManagementState extends State<AdminManagement> {
 
   Widget _userList() {
     final rows = _users?.items ?? [];
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return const Center(child: Text('No hay cuentas para esta búsqueda.'));
+    }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: rows.length,

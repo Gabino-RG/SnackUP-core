@@ -55,7 +55,7 @@ def configuration(path: Path):
 def local_settings(config):
     from snackup.config import Settings
     from integration_services import service_settings
-    services = service_settings(config, ROOT)
+    services = service_settings(config, ROOT, allow_local_capture=True)
     # BaseSettings still reads the environment with _env_file=None. Remove only
     # these variables while constructing explicit settings, then restore them.
     inherited = {k: v for k, v in os.environ.items() if k.startswith('SNACKUP_')}

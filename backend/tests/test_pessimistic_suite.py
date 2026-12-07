@@ -8,7 +8,7 @@ import pytest
 
 from load.phase_c.pessimistic_suite import (
     PessimisticRun, Response, automatic_retry_delay, attempt_once_with_retry,
-    configure_file_limit, execute_all, memory_bytes, response_evidence,
+    configure_file_limit, execute_all, execute_measured, memory_bytes, response_evidence,
 )
 
 
@@ -76,6 +76,64 @@ def test_scenario_failure_and_exception_do_not_skip_later_workloads():
     assert [row['success'] for row in results] == [False, False, True]
     assert results[1]['failureType'] == 'RuntimeError'
     assert 'private' not in json.dumps(results)
+
+
+@pytest.fixture
+def preflight(monkeypatch):
+    from load.phase_c import verify_pessimistic_limits as limits
+    # Resource/cgroup parsing itself is covered in test_pessimistic_limits.
+    monkeypatch.setattr(limits, 'scenario_preflight', lambda sample: {'success': sample['healthy']})
+    monkeypatch.setattr(limits, 'validate_history', lambda rows: {
+        'success': all(row['healthy'] for row in rows) and rows[0]['id'] == rows[-1]['id']})
+
+
+def test_dead_infrastructure_records_blocked_case_without_sending_workload(preflight):
+    async def inspect():
+        return {'healthy': False, 'id': 'old'}
+    async def fail_if_called(name):
+        raise AssertionError('Do not send a workload to dead infrastructure')
+    report = asyncio.run(execute_measured('mixed', fail_if_called, inspect))
+    assert report['success'] is False
+    assert report['executionState'] == 'blocked_infrastructure'
+    assert report['measurementValid'] is False
+    assert report['elapsedSeconds'] == 0
+
+
+@pytest.mark.parametrize('after', [
+    {'healthy': False, 'id': 'old'},
+    {'healthy': True, 'id': 'replacement'},
+])
+def test_oom_or_replacement_during_measurement_cannot_pass(preflight, after):
+    snapshots = iter([{'healthy': True, 'id': 'old'}, after])
+    async def inspect():
+        return next(snapshots)
+    async def execute(name):
+        return {'scenario': name, 'success': True, 'metrics': {'reads': {'p95Ms': 10}}, 'failures': {}}
+    report = asyncio.run(execute_measured('reads', execute, inspect))
+    assert report['executionState'] == 'executed'
+    assert report['measurementValid'] is False and report['success'] is False
+    assert report['metrics']['reads']['p95Ms'] == 10  # Retain evidence; do not call it valid capacity.
+
+
+def test_slow_measurement_keeps_its_failure_even_with_healthy_infrastructure(preflight):
+    async def inspect():
+        return {'healthy': True, 'id': 'old'}
+    async def execute(name):
+        return {'scenario': name, 'success': False, 'metrics': {'reads': {'p95Ms': 900}},
+                'failures': {'Read p95 >=750ms': 1}}
+    report = asyncio.run(execute_measured('reads', execute, inspect))
+    assert report['executionState'] == 'executed'
+    assert report['measurementValid'] is True
+    assert report['success'] is False and report['failures'] == {'Read p95 >=750ms': 1}
+
+
+def test_missing_measurements_do_not_pass_even_if_infrastructure_stays_healthy(preflight):
+    async def inspect():
+        return {'healthy': True, 'id': 'old'}
+    async def execute(name):
+        return {'scenario': name, 'success': True, 'metrics': {}, 'failures': {}}
+    report = asyncio.run(execute_measured('reads', execute, inspect))
+    assert report['measurementValid'] is False and report['success'] is False
 
 
 def bare_run(scenario='reads', memory='2GiB / 2GiB'):

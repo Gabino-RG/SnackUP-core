@@ -5,6 +5,7 @@ import 'package:snackup/api/api_client.dart';
 import 'package:snackup/api/rest_session.dart';
 import 'package:snackup/features/admin/academic_picker.dart';
 import 'package:snackup/features/admin/admin_dashboard_screen.dart';
+import 'package:snackup/features/admin/admin_review_panels.dart';
 import 'package:snackup/features/admin/data/admin_repository.dart';
 import 'package:snackup/features/admin/data/demo_admin_repository.dart';
 import 'package:snackup/features/admin/domain/academic_directory.dart';
@@ -98,6 +99,51 @@ class CareerIdentityReferences extends LiveReferences {
   );
 }
 
+class AmbiguousLegacyReferences extends LiveReferences {
+  @override
+  Future<AdminPage> loadNextPage({bool reset = false}) async => AdminPage(
+    businesses: const [AdminBusiness(id: 'local', name: 'Local dinámico')],
+    reviews: [
+      for (final row in [
+        ('identified', 'software', 'software-1', 5),
+        ('no-group', 'software', null, 1),
+        ('legacy', null, null, 0),
+      ])
+        AdminReview(
+          id: row.$1,
+          businessId: 'local',
+          careerId: row.$2,
+          groupId: row.$3,
+          career: 'Desarrollo de Software',
+          group: 'Grupo 1',
+          rating: row.$4,
+          createdAt: DateTime.now().toUtc(),
+        ),
+    ],
+  );
+}
+
+class LegacyNameRepository extends DemoAdminRepository {
+  @override
+  Future<AdminPage> loadNextPage({bool reset = false}) async => AdminPage(
+    businesses: const [AdminBusiness(id: 'local', name: 'Local legado')],
+    reviews: [
+      for (final row in [
+        ('software', 'Software', 5),
+        ('admin', 'Administración', 1),
+      ])
+        AdminReview(
+          id: row.$1,
+          businessId: 'local',
+          career: row.$2,
+          group: 'Grupo 1',
+          rating: row.$3,
+          createdAt: DateTime.now().toUtc(),
+        ),
+    ],
+  );
+}
+
 class SparseTrendReferences extends LiveReferences {
   @override
   Future<AdminPage> loadNextPage({bool reset = false}) async {
@@ -137,6 +183,73 @@ class MissingDimensionReferences extends LiveReferences {
 }
 
 void main() {
+  testWidgets(
+    'authoritative dashboard excludes reviews without selected academic IDs',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AdminDashboardScreen(repository: AmbiguousLegacyReferences()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      AcademicPicker picker(String label) => tester.widget<AcademicPicker>(
+        find.byWidgetPredicate(
+          (widget) => widget is AcademicPicker && widget.label == label,
+        ),
+      );
+      ReviewStatistics statistics() =>
+          tester.widget<ResultsReading>(find.byType(ResultsReading)).statistics;
+      expect(statistics().reviews, hasLength(3));
+      picker('Carrera').onChanged('software');
+      await tester.pumpAndSettle();
+      expect(
+        statistics().reviews.map((review) => review.id),
+        unorderedEquals(['identified', 'no-group']),
+      );
+      picker('Grupo').onChanged('software-1');
+      await tester.pumpAndSettle();
+      expect(statistics().reviews.single.id, 'identified');
+      expect(statistics().rating, 5);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'legacy dashboard deliberately filters its derived selectors by names',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AdminDashboardScreen(repository: LegacyNameRepository()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      AcademicPicker picker(String label) => tester.widget<AcademicPicker>(
+        find.byWidgetPredicate(
+          (widget) => widget is AcademicPicker && widget.label == label,
+        ),
+      );
+      final career = picker(
+        'Carrera',
+      ).options.entries.singleWhere((entry) => entry.value == 'Software').key;
+      picker('Carrera').onChanged(career);
+      await tester.pumpAndSettle();
+      picker('Grupo').onChanged(picker('Grupo').options.keys.single);
+      await tester.pumpAndSettle();
+      final stats = tester
+          .widget<ResultsReading>(find.byType(ResultsReading))
+          .statistics;
+      expect(stats.reviews.single.id, 'software');
+      expect(stats.rating, 5);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('trend uses daily means, zero-to-five axes and actual day gaps', (
     tester,
   ) async {

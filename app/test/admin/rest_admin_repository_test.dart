@@ -42,12 +42,13 @@ void main() {
       var orphan = false;
       final requests = <String>[];
       final repo = makeRepo((r) async {
-        if (r.url.path.endsWith('/institution'))
+        if (r.url.path.endsWith('/institution')) {
           return reply({
             'university': {'name': 'UTSJR'},
             'cafeteria': {'id': 'caf', 'name': 'Cafetería universitaria'},
             'adminEmailDomains': ['utsjr.edu.mx'],
           });
+        }
         expect(r.url.path, '/api/v1/admin/academic-catalog');
         final number = int.parse(r.url.queryParameters['page']!);
         requests.add('$number');
@@ -97,10 +98,11 @@ void main() {
           .putIfAbsent(r.url.path, () => [])
           .add(r.url.queryParameters['page']!);
       expect(r.url.queryParameters['limit'], '200');
-      if (r.url.path.endsWith('/reviews') && fail)
+      if (r.url.path.endsWith('/reviews') && fail) {
         return reply({
           'error': {'code': 'UNAVAILABLE'},
         }, 503);
+      }
       return reply(
         page([], number: int.parse(r.url.queryParameters['page']!), pages: 2),
       );
@@ -124,10 +126,11 @@ void main() {
     () async {
       final repo = makeRepo((r) async {
         expect(r.url.path, '/api/v1/admin/reviews/review-1/followup');
-        if (r.method == 'GET')
+        if (r.method == 'GET') {
           return reply({
             'error': {'code': 'FOLLOWUP_NOT_FOUND'},
           }, 404);
+        }
         expect(r.method, 'PUT');
         final body = jsonDecode(r.body) as Map;
         expect(body, {

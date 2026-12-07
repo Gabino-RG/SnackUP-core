@@ -11,11 +11,12 @@ class OperationsRepository {
   String segment(String id) => Uri.encodeComponent(id);
   OperationsPage<T> page<T>(dynamic value, T Function(dynamic) parse) {
     final d = object(value), p = object(object(value)['pagination']);
-    if (d['data'] is! List)
+    if (d['data'] is! List) {
       throw const ApiException(
         'La lista está incompleta.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return OperationsPage(
       (d['data'] as List).map(parse).toList(),
       page: integer(p, 'page', minimum: 1),
@@ -26,11 +27,12 @@ class OperationsRepository {
 
   KitchenOrder scopedOrder(dynamic value, String businessId) {
     final o = KitchenOrder.fromJson(value);
-    if (o.businessId != businessId)
+    if (o.businessId != businessId) {
       throw const ApiException(
         'El pedido pertenece a otro local.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return o;
   }
 
@@ -38,11 +40,12 @@ class OperationsRepository {
     final b = BusinessRecord.fromJson(
       await api.json('GET', 'businesses/${segment(id)}'),
     );
-    if (b.id != id)
+    if (b.id != id) {
       throw const ApiException(
         'El servidor devolvió otro local.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return b;
   }
 
@@ -81,31 +84,35 @@ class OperationsRepository {
         query: {'page': '$n', 'limit': '200'},
       );
       final d = response is List ? {'data': response} : object(response);
-      if (d['data'] is! List)
+      if (d['data'] is! List) {
         throw const ApiException(
           'La lista de pedidos está incompleta.',
           code: 'INVALID_RESPONSE',
         );
+      }
       for (final row in d['data'] as List) {
         final order = scopedOrder(row, businessId);
         if (!order.status.active) continue;
         final previous = result[order.id];
-        if (previous == null || order.version > previous.version)
+        if (previous == null || order.version > previous.version) {
           result[order.id] = order;
+        }
       }
       if (d['pagination'] == null) break;
       final p = object(d['pagination']);
-      if (integer(p, 'page', minimum: 1) != n)
+      if (integer(p, 'page', minimum: 1) != n) {
         throw const ApiException(
           'La paginación de pedidos no coincide.',
           code: 'INVALID_RESPONSE',
         );
+      }
       if (n >= integer(p, 'totalPages')) break;
-      if (n == 50)
+      if (n == 50) {
         throw const ApiException(
           'Hay demasiados pedidos para cargar el tablero. Contacta a soporte.',
           code: 'CAPACITY',
         );
+      }
     }
     return result.values.toList()
       ..sort((a, b) => a.createdAt!.compareTo(b.createdAt!));
@@ -159,11 +166,12 @@ class OperationsRepository {
       ),
       order.businessId,
     );
-    if (result.id != order.id || result.version <= order.version)
+    if (result.id != order.id || result.version <= order.version) {
       throw const ApiException(
         'Actualiza el pedido para comprobar el resultado.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return result;
   }
 
@@ -181,11 +189,12 @@ class OperationsRepository {
     );
     // v3 permits an unpaginated daily list; paginated servers use the same envelope as other collections.
     final rows = d['data'];
-    if (rows is! List)
+    if (rows is! List) {
       throw const ApiException(
         'El historial está incompleto.',
         code: 'INVALID_RESPONSE',
       );
+    }
     final orders = d['pagination'] != null
         ? page(d, (r) => scopedOrder(r, businessId))
         : OperationsPage(

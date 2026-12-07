@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../api/access_repository.dart';
 import '../../api/external_login.dart';
 import 'request_access_screen.dart';
@@ -27,10 +29,12 @@ class RestPortalApp extends StatefulWidget {
     this.businessBuilder,
     this.adminBuilder,
     this.resetToken,
+    this.resetLinks,
   });
   final RestSession session;
   final bool restoreOnStart;
   final String? resetToken;
+  final Stream<Uri>? resetLinks;
   final Widget Function(PortalAccount)? businessBuilder, adminBuilder;
   @override
   State<RestPortalApp> createState() => _RestPortalAppState();
@@ -45,16 +49,35 @@ class _RestPortalAppState extends State<RestPortalApp> {
   RestAdminRepository? _admin;
   OperationsRepository? _operations;
   int? _dataGeneration;
-  bool _resetFinished = false;
+  String? _resetToken;
+  StreamSubscription<Uri>? _resetLinks;
+  int _resetGeneration = 0;
   @override
   void initState() {
     super.initState();
     _appearance = PanelAppearance(namespace: widget.session.audience?.name);
     _appearance.restore();
-    if (widget.resetToken != null) clearResetLocation();
-    if (widget.restoreOnStart && widget.resetToken == null) {
+    _resetToken = widget.resetToken ?? resetTokenFromLocation(Uri.base);
+    if (_resetToken != null) {
+      clearResetLocation();
+      _resetGeneration++;
+    }
+    _resetLinks = (widget.resetLinks ?? resetLocationChanges()).listen(
+      _openReset,
+    );
+    if (widget.restoreOnStart && _resetToken == null) {
       widget.session.restore();
     }
+  }
+
+  void _openReset(Uri location) {
+    final token = resetTokenFromLocation(location);
+    if (!mounted || token == null) return;
+    clearResetLocation();
+    setState(() {
+      _resetToken = token;
+      _resetGeneration++;
+    });
   }
 
   void _prepareDataSession() {
@@ -89,6 +112,7 @@ class _RestPortalAppState extends State<RestPortalApp> {
 
   @override
   void dispose() {
+    _resetLinks?.cancel();
     _appearance.dispose();
     _client?.close();
     _canonicalClient?.close();
@@ -109,16 +133,19 @@ class _RestPortalAppState extends State<RestPortalApp> {
           (session.audience == null || session.audience!.accepts(account.role));
       if (authenticated) _prepareDataSession();
       // Replacing the root Navigator removes every protected route and dialog.
-      final navigationKey = authenticated
+      final navigationKey = _resetToken != null
+          ? 'reset:$_resetGeneration'
+          : authenticated
           ? 'private:${session.generation}:${account.identity}'
           : 'public';
       final Widget home;
-      if (widget.resetToken != null && !_resetFinished) {
+      if (_resetToken != null) {
         home = ResetAccessScreen(
+          key: ValueKey('staff-reset-$_resetGeneration'),
           api: session.api,
-          token: widget.resetToken!,
+          token: _resetToken!,
           onDone: () {
-            setState(() => _resetFinished = true);
+            setState(() => _resetToken = null);
             session.restore();
           },
         );

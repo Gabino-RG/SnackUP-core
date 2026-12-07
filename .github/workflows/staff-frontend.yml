@@ -1,0 +1,51 @@
+name: Frontend Cocina y Administracion REST
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', 'deploy/check_web_build.py', '.github/workflows/staff-frontend.yml']
+  pull_request:
+    paths: ['app/**', 'deploy/check_web_build.py', '.github/workflows/staff-frontend.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staff-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Analyze REST panels and their tests
+        run: flutter analyze --no-pub lib/api lib/catalog lib/operations lib/features/admin lib/features/catalog lib/features/operations lib/features/portal lib/main_portal_api.dart test
+      - run: flutter test --no-pub
+      - name: Build and validate Cocina
+        run: |
+          flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --target lib/main_portal_api.dart --base-href / --output build/kitchen/web --dart-define=BACKEND=rest --dart-define=REVIEW_MODE=false --dart-define=PORTAL_AUDIENCE=cocina --dart-define=API_BASE_URL=/api/legacy/v1/
+          python3 ../deploy/check_web_build.py build/kitchen/web --base / --portal kitchen --mode rest
+      - name: Build and validate Administracion
+        run: |
+          flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --target lib/main_portal_api.dart --base-href / --output build/administration/web --dart-define=BACKEND=rest --dart-define=REVIEW_MODE=false --dart-define=PORTAL_AUDIENCE=administracion --dart-define=API_BASE_URL=/api/legacy/v1/
+          python3 ../deploy/check_web_build.py build/administration/web --base / --portal administration --mode rest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnackUP-Paneles-REST
+          path: |
+            app/build/kitchen/web
+            app/build/administration/web
+          retention-days: 14

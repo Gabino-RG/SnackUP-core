@@ -36,32 +36,35 @@ class RestAdminRepository implements AdminRepository, AdminReferenceSource {
   }
 
   static Map<String, dynamic> _map(dynamic value) {
-    if (value is! Map)
+    if (value is! Map) {
       throw const ApiException(
         'La API devolvió datos incompletos.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return Map<String, dynamic>.from(value);
   }
 
   static String _id(Map<String, dynamic> data, String key) {
     final value = data[key];
-    if (value is! String || value.isEmpty)
+    if (value is! String || value.isEmpty) {
       throw const ApiException(
         'Falta un identificador del registro.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return value;
   }
 
   static DateTime? _date(dynamic value) {
     if (value == null) return null;
     final result = value is String ? DateTime.tryParse(value)?.toUtc() : null;
-    if (result == null)
+    if (result == null) {
       throw const ApiException(
         'La fecha del registro no es válida.',
         code: 'INVALID_RESPONSE',
       );
+    }
     return result;
   }
 
@@ -113,8 +116,9 @@ class RestAdminRepository implements AdminRepository, AdminReferenceSource {
 
   @override
   Future<AdminPage> loadNextPage({bool reset = false}) => _guard(() async {
-    if (_loading)
+    if (_loading) {
       throw const AdminDataException('Espera a que termine la actualización.');
+    }
     _loading = true;
     try {
       final paths = [routes.businesses, routes.reviews, routes.followups];
@@ -200,8 +204,9 @@ class RestAdminRepository implements AdminRepository, AdminReferenceSource {
         );
       }
       entries.addAll((data['data'] as List).map(AcademicEntry.fromJson));
-      if (number >= pages)
+      if (number >= pages) {
         return AdminReferenceData(configuration, AcademicDirectory(entries));
+      }
     }
     throw const ApiException(
       'El catálogo académico excede el límite de carga.',
@@ -268,8 +273,9 @@ class RestAdminRepository implements AdminRepository, AdminReferenceSource {
   @override
   Future<AdminFollowup> saveFollowup(AdminFollowup followup) =>
       _guard(() async {
-        if (followup.version == null)
+        if (followup.version == null) {
           throw const AdminDataException('Actualiza el caso antes de guardar.');
+        }
         if (followup.assignee.trim().isEmpty ||
             followup.assignee.trim().length > 120 ||
             followup.note.trim().isEmpty ||

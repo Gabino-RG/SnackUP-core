@@ -115,6 +115,7 @@ class RateProductScreen extends StatefulWidget {
 class _RateProductScreenState extends State<RateProductScreen> {
   final _comment = TextEditingController();
   final _reviewed = <String>{};
+  final _drafts = <String, ({int? rating, String comment})>{};
   StudentApi? _api;
   String? _owner;
   int _revision = -1;
@@ -151,6 +152,14 @@ class _RateProductScreenState extends State<RateProductScreen> {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
     _owner ??= api.user?['id'] as String?;
+    if (_owner != api.user?['id']) {
+      _drafts.clear();
+      _reviewed.clear();
+      _product = null;
+      _rating = null;
+      _comment.clear();
+      _notice = null;
+    }
     if (api != _api || api.revision != _revision) {
       _api = api;
       _revision = api.revision;
@@ -164,10 +173,26 @@ class _RateProductScreenState extends State<RateProductScreen> {
 
   void _done(String product, String notice) {
     _reviewed.add(product);
+    _drafts.remove(product);
     _product = null;
     _rating = null;
     _comment.clear();
     _notice = notice;
+  }
+
+  void _selectProduct(String? product) {
+    if (_busy || product == _product) return;
+    setState(() {
+      if (_product != null) {
+        _drafts[_product!] = (rating: _rating, comment: _comment.text);
+      }
+      _product = product;
+      final draft = _drafts[product];
+      _rating = draft?.rating;
+      _comment.text = draft?.comment ?? '';
+      _error = null;
+      _notice = null;
+    });
   }
 
   Future<void> _save() async {
@@ -245,9 +270,13 @@ class _RateProductScreenState extends State<RateProductScreen> {
         ),
       );
     }
+    final reviewed = {
+      ..._reviewed,
+      ...?((order['reviewedProductIds'] as List?)?.whereType<String>()),
+    };
     final items = <String, String>{};
     for (final item in (order['items'] as List).cast<Map>()) {
-      if (!_reviewed.contains(item['productId'])) {
+      if (!reviewed.contains(item['productId'])) {
         items[item['productId'] as String] = item['name'] as String;
       }
     }
@@ -297,9 +326,7 @@ class _RateProductScreenState extends State<RateProductScreen> {
                           ),
                         ),
                     ],
-                    onChanged: _busy
-                        ? null
-                        : (value) => setState(() => _product = value),
+                    onChanged: _busy ? null : _selectProduct,
                   ),
                   const SizedBox(height: 20),
                   const Text('Calificación de 0 a 5 estrellas'),
@@ -372,6 +399,7 @@ class _RateProductScreenState extends State<RateProductScreen> {
 
   @override
   void dispose() {
+    _drafts.clear();
     _comment.dispose();
     super.dispose();
   }

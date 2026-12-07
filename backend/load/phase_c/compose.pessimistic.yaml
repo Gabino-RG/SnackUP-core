@@ -17,9 +17,14 @@ services:
       - ./Caddyfile:/app/deploy/unified/Caddyfile:ro
   db:
     cpuset: '0-1'
-    mem_limit: 768m
-    memswap_limit: 768m
+    mem_limit: 512m
+    memswap_limit: 512m
   tls:
     cpuset: '0-1'
-    mem_limit: 128m
-    memswap_limit: 128m
+    # The previous 128 MiB budget OOM-killed TLS before 1,000 readers.
+    # Reallocate PostgreSQL headroom without increasing the combined 2 GiB.
+    mem_limit: 384m
+    memswap_limit: 384m
+    environment:
+      GOMEMLIMIT: 256MiB
+      GOMAXPROCS: '2'

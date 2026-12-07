@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "smtp": {
+    "enabled": true,
+    "mode": "local_capture",
+    "host": "127.0.0.1",
+    "port": 1025,
+    "starttls": false,
+    "from": "SnackUP local <snackup@example.test>"
+  }
+}

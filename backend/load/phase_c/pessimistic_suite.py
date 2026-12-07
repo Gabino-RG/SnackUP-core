@@ -1,7 +1,8 @@
 """Real HTTP/TLS/SQL load suite for the isolated, combined 2 CPU / 2 GiB stack.
 
 This is a capacity experiment, not an assertion that every application endpoint
-is covered. Failed stages remain failed and do not suppress subsequent stages.
+is covered. Failed stages remain failed. A dead or restarted infrastructure is
+recorded as a blocker for later stages, never as a fast successful measurement.
 Fixtures and authentication tokens stay outside the repository and reports.
 """
 import argparse
@@ -105,6 +106,30 @@ async def execute_all(names, execute):
             result = {'scenario': name, 'success': False, 'failureType': type(error).__name__}
         results.append(result)
     return results
+
+
+async def execute_measured(name, execute, inspect):
+    """Keep capacity failures, but do not measure requests against a dead stack."""
+    from .verify_pessimistic_limits import scenario_preflight, validate_history
+    before = await inspect()
+    ready = scenario_preflight(before)
+    if not ready['success']:
+        return {'scenario': name, 'success': False, 'elapsedSeconds': 0,
+                'executionState': 'blocked_infrastructure', 'measurementValid': False,
+                'failures': {'Infrastructure was not healthy and constrained before the scenario': 1},
+                'infrastructureBefore': ready}
+    report = await execute(name)
+    after = await inspect()
+    after_check = scenario_preflight(after)
+    continuity = validate_history([before, after])
+    report.update(infrastructureBefore=ready, infrastructureAfter=after_check)
+    report['executionState'] = report.get('executionState', 'executed')
+    report['measurementValid'] = (continuity['success'] and after_check['success']
+                                  and report['executionState'] == 'executed' and bool(report.get('metrics')))
+    if not report['measurementValid']:
+        report['success'] = False
+        report.setdefault('failures', {})['Measurement unavailable or infrastructure changed during the scenario'] = 1
+    return report
 
 
 class PessimisticRun(runner.Run):
@@ -589,22 +614,26 @@ async def run_suite(args):
     for filename in compose_files.split(os.pathsep):
         runner.COMPOSE.extend(['-f', filename])
     samples, stop = [], asyncio.Event()
+    history = output / 'resources-samples.jsonl'
+    history.write_text('', encoding='utf-8')
+    async def inspect():
+        try:
+            sample = await asyncio.to_thread(sample_limits)
+        except Exception as error:
+            sample = {'errors': [type(error).__name__]}
+        samples.append(sample)
+        with history.open('a', encoding='utf-8') as destination:
+            destination.write(json.dumps(sample) + '\n')
+        return sample
     async def monitor_limits():
-        with (output / 'resources-samples.jsonl').open('w', encoding='utf-8') as destination:
-            while not stop.is_set():
-                try:
-                    sample = await asyncio.to_thread(sample_limits)
-                except Exception as error:
-                    sample = {'samplingError': type(error).__name__}
-                samples.append(sample)
-                destination.write(json.dumps(sample) + '\n')
-                destination.flush()
-                try:
-                    await asyncio.wait_for(stop.wait(), timeout=5)
-                except TimeoutError:
-                    pass
+        while not stop.is_set():
+            await inspect()
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=5)
+            except TimeoutError:
+                pass
     monitor = asyncio.create_task(monitor_limits())
-    async def execute(name):
+    async def execute_case(name):
         case_args = argparse.Namespace(fixtures=args.fixtures, output=str(output / (name + '.json')),
                                        scenario=name, profile='pessimistic', quick=False)
         try:
@@ -613,9 +642,14 @@ async def run_suite(args):
             report = await case.run_case()
         except Exception as error:
             report = {'scenario': name, 'success': False, 'elapsedSeconds': 0,
+                      'executionState': 'failed_initialization',
                       'failures': {'Scenario initialization/reporting: ' + type(error).__name__: 1}}
-            Path(case_args.output).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-        return {key: report[key] for key in ('scenario', 'success', 'elapsedSeconds', 'failures')}
+        return report
+    async def execute(name):
+        report = await execute_measured(name, execute_case, inspect)
+        (output / (name + '.json')).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        return {key: report[key] for key in ('scenario', 'success', 'elapsedSeconds', 'failures',
+                                            'executionState', 'measurementValid')}
     try:
         results = await execute_all(names, execute)
     finally:

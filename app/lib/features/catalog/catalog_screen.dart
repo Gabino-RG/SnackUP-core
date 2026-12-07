@@ -324,7 +324,9 @@ class _CatalogEditorScreenState extends State<CatalogEditorScreen> {
   Future<void> _close({bool saved = false}) async {
     if (_saving) return;
     if (!saved && _dirty && !await _confirm(
-        'Cambios sin guardar', '¿Quieres salir y descartar los cambios?', 'Descartar')) return;
+        'Cambios sin guardar', '¿Quieres salir y descartar los cambios?', 'Descartar')) {
+      return;
+    }
     if (!mounted) return;
     setState(() => _allowPop = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -369,7 +371,9 @@ class _CatalogEditorScreenState extends State<CatalogEditorScreen> {
     final product = _original;
     if (_saving || product == null || !await _confirm(
       'Eliminar producto', 'Se quitará del catálogo. Los pedidos anteriores conservarán su nombre y precio registrados.',
-      'Eliminar')) return;
+      'Eliminar')) {
+      return;
+    }
     if (!mounted) return;
     setState(() { _saving = true; _error = null; });
     try {

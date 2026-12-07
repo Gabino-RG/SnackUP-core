@@ -40,12 +40,13 @@ class Processes:
                 raise RuntimeError(f'{name} exited with status {child.returncode}')
 
     def stop(self):
-        # HTTP first, then API, then Redis; signal entire groups, including workers.
+        # Stop the proxy before draining API workers, and keep Redis available
+        # until their shutdown has completed. Signalling every child up front
+        # could remove Redis while requests/sockets were still being drained.
+        deadline = time.monotonic() + 25
         for _, child in reversed(self.children):
             with suppress(ProcessLookupError):
                 os.killpg(child.pid, signal.SIGTERM)
-        deadline = time.monotonic() + 25
-        for _, child in reversed(self.children):
             try:
                 child.wait(timeout=max(0, deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
