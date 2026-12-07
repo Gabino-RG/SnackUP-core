@@ -2,7 +2,7 @@
 
 Solicitada el 13 de noviembre de 2026 para anticipar una asignación de TI menor a la prevista. El resultado debe describir los límites encontrados, aunque haya fallos; no acredita por sí solo la capacidad de un servidor aún desconocido.
 
-**Perfil de repetición actualizado el 7 de diciembre de 2026, pendiente de medición.** La ejecución del 13 de noviembre agotó los 128 MiB individuales de TLS; su resultado fallido se conserva en [el informe histórico](qa-pesimista-2cpu-2gib-2026-11-13.md). Esta revisión reasigna 256 MiB de PostgreSQL al proxy, mantiene el total y no cambia los objetivos ni atribuye una mejora de capacidad que todavía no se ha medido.
+**Perfil medido el 7 de diciembre de 2026: no aprobado para 1,000 alumnos con actividad mixta.** El [informe de resultados](../outputs/produccion-2026-12-07/resultado-carga-2cpu-2gib-2026-12-07.md) conserva los nueve escenarios y sus fallos. La ejecución del 13 de noviembre agotó los 128 MiB individuales de TLS; su resultado fallido se conserva en [el informe histórico](qa-pesimista-2cpu-2gib-2026-11-13.md). Esta revisión reasignó 256 MiB de PostgreSQL al proxy, mantuvo el presupuesto y los objetivos, y no registró OOM. Esa corrección de memoria no resolvió los límites de rendimiento observados.
 
 ## Entorno y aislamiento
 
@@ -17,7 +17,7 @@ Se ejecuta en Linux mediante `.github/workflows/pessimistic-load.yml`, exclusiva
 
 Cada contenedor tiene `MemorySwap == Memory`: no se amplía su presupuesto mediante swap. Se verifican los límites efectivos y se registran reinicios y señales de OOM. La API utiliza un worker, una mutación simultánea, dos verificaciones Argon2 simultáneas y pool SQL 10 + 5. Se conservan los parámetros criptográficos; no se abaratan para mejorar el resultado.
 
-TLS configura `GOMEMLIMIT=256MiB` como objetivo de gestión de memoria de Go y `GOMAXPROCS=2`. El objetivo de Go no sustituye el límite duro de 384 MiB de cgroups; se verifican ambos. El pico observado de PostgreSQL en el ensayo anterior fue aproximadamente 151 MiB, pero la nueva asignación de 512 MiB necesita validación en toda la secuencia. La saturación de CPU observada con 500 lectores permanece pendiente: reasignar RAM no la demuestra corregida.
+TLS configura `GOMEMLIMIT=256MiB` como objetivo de gestión de memoria de Go y `GOMAXPROCS=2`. El objetivo de Go no sustituye el límite duro de 384 MiB de cgroups; se verifican ambos. En la repetición, PostgreSQL alcanzó 191.79 MiB y los tres servicios respetaron sus límites durante toda la secuencia. Con 500 lectores se incumplieron el objetivo de latencia p95 y el de CPU: reasignar RAM no corrigió ese límite.
 
 El generador, los monitores y las comprobaciones de navegador usan las CPU 2–3 del runner. El sistema operativo, Docker y el generador quedan **fuera** de los 2 GiB asignados a los contenedores. Esta medición no equivale a una máquina virtual completa de 2 GiB, que también tendría que alojar esos componentes. Las dos CPU lógicas del runner tampoco garantizan equivalencia con dos núcleos físicos de otro procesador.
 

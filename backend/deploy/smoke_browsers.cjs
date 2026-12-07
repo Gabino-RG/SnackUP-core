@@ -33,18 +33,53 @@ async function checkScreen(browser, screen, viewport, result) {
   const context = await browser.newContext({ locale: 'es-MX',
     viewport: { width: viewport.width, height: viewport.height },
     ignoreHTTPSErrors: origin.startsWith('https:') });
+  let page;
+  const pageErrors = [];
+  let pageErrorCount = 0;
+  const network = [];
+  const started = performance.now();
+  let crashed = false;
+  function category(request) {
+    const url = new URL(request.url());
+    if (url.origin !== screen.origin) return null;
+    if (url.pathname === screen.options) return 'auth-options';
+    if (/^\/api\/(?:legacy\/)?v1\/auth\/refresh$/.test(url.pathname)) return 'auth-refresh';
+    if (url.pathname === '/') return 'document';
+    if (url.pathname === '/flutter_bootstrap.js') return 'bootstrap';
+    if (url.pathname === '/main.dart.js') return 'application';
+    if (url.pathname.startsWith('/canvaskit/')) return 'renderer';
+    if (request.resourceType() === 'font') return 'font';
+    return null;
+  }
+  function record(request, extra) {
+    const kind = category(request);
+    if (!kind || network.length >= 80) return;
+    network.push({ kind, method: request.method(), elapsedMs: Math.round(performance.now() - started), ...extra });
+  }
   try {
-    const page = await context.newPage();
+    page = await context.newPage();
     page.setDefaultTimeout(30000);
-    const pageErrors = [];
-    page.on('pageerror', error => pageErrors.push(error.name));
-    result.phase = 'options';
+    page.on('pageerror', error => {
+      pageErrorCount += 1;
+      if (pageErrors.length < 20) pageErrors.push(/^[A-Za-z]{1,40}$/.test(error.name) ? error.name : 'Error');
+    });
+    page.on('crash', () => { crashed = true; });
+    page.on('request', request => record(request, { event: 'request' }));
+    page.on('response', response => record(response.request(), { event: 'response', status: response.status() }));
+    page.on('requestfailed', request => record(request, {
+      event: 'failed', errorCode: request.failure()?.errorText?.match(/net::[A-Z_]+/)?.[0] || 'NetworkError',
+    }));
+    result.phase = 'navigation';
     const [response] = await Promise.all([
       page.waitForResponse(r => {
         const url = new URL(r.url());
         return url.origin === screen.origin && url.pathname === screen.options && r.request().method() === 'GET';
       }, { timeout: 60000 }),
-      page.goto(screen.origin + screen.path, { waitUntil: 'domcontentloaded' }),
+      page.goto(screen.origin + screen.path, { waitUntil: 'domcontentloaded' }).then(response => {
+        result.navigationStatus = response?.status() ?? null;
+        result.phase = 'options';
+        return response;
+      }),
     ]);
     result.optionsStatus = response.status();
     assert.equal(result.optionsStatus, 200);
@@ -71,6 +106,44 @@ async function checkScreen(browser, screen, viewport, result) {
     await page.screenshot({ path: path.join(screenshotDirectory, result.screenshot), animations: 'disabled' });
     result.phase = 'complete';
     result.ok = true;
+  } catch (error) {
+    // Preserve the first failure. Never record cookies, headers, response bodies,
+    // raw URLs, lock names, or free-form exception text in published artifacts.
+    result.diagnostics = { pageErrors, pageErrorCount, crashed, network };
+    if (page && !page.isClosed() && !crashed) {
+      try {
+        result.diagnostics.state = await Promise.race([
+          page.evaluate(async () => {
+            const state = {
+              readyState: document.readyState,
+              secureContext: isSecureContext,
+              flutterViews: document.querySelectorAll('flutter-view').length,
+              canvases: document.querySelectorAll('canvas').length,
+              webLocksAvailable: Boolean(navigator.locks),
+            };
+            if (navigator.locks) {
+              try {
+                const snapshot = await Promise.race([
+                  navigator.locks.query(),
+                  new Promise(resolve => setTimeout(() => resolve(null), 750)),
+                ]);
+                if (snapshot) state.webLocks = { held: snapshot.held.length, pending: snapshot.pending.length };
+              } catch { state.webLocksQueryFailed = true; }
+            }
+            return state;
+          }),
+          new Promise(resolve => setTimeout(() => resolve({ inspectionTimedOut: true }), 2000)),
+        ]);
+      } catch { result.diagnostics.inspectionFailed = true; }
+      try {
+        const directory = path.join(path.dirname(reportPath), path.basename(reportPath, '.json') + '-capturas');
+        fs.mkdirSync(directory, { recursive: true });
+        const filename = `${result.browser}-${screen.portal}-${viewport.name}-fallo.png`;
+        await page.screenshot({ path: path.join(directory, filename), animations: 'disabled', timeout: 2000 });
+        result.diagnostics.screenshot = filename;
+      } catch { result.diagnostics.screenshotFailed = true; }
+    }
+    throw error;
   } finally {
     await context.close();
   }

@@ -32,6 +32,8 @@ El [informe de preparación de la entrega](docs/qa-preproduccion-2026-12-07.md) 
 
 La aceptación institucional requiere el servidor y DNS reales, entrega SMTP, padrón autorizado, pruebas físicas y medición en el hardware asignado. No se declara completada únicamente por una compilación o un workflow verde.
 
+El ensayo del 7 de diciembre con 2 CPU/2 GiB **no aprobó 1,000 alumnos con actividad mixta**. Aprobar 300 lectores, ocho compras/s aisladas o 1,000 conexiones WSS por separado no sustituye ese resultado. Los detalles y las evidencias están en el informe de preparación.
+
 ## Desarrollo y pruebas
 
 - Flutter 3.32.0/Dart 3.8 o la versión compatible verificada, con los lockfiles de cada proyecto. Ejecutar `flutter pub get --enforce-lockfile` y `flutter test --no-pub` en raíz y en `app/`.

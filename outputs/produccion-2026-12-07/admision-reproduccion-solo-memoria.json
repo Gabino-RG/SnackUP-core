@@ -1,0 +1,26 @@
+{
+  "scope": "In-memory scheduling reproduction only; no SQL, HTTP server or app data; not a capacity benchmark",
+  "source": "backend/snackup/admission.py",
+  "capacity": 11,
+  "writeConcurrency": 1,
+  "scaledWaitSeconds": 0.12,
+  "endpointReadDelaySeconds": 0.05,
+  "snapshotBeforeReleasingReadBacklog": {
+    "generalFreeSlots": 0,
+    "generalWaiters": 101,
+    "writeFreeSlots": 0,
+    "writesReachedEndpoint": 0
+  },
+  "initialHeldReads": {
+    "200": 11
+  },
+  "queuedReads": {
+    "200": 22,
+    "503": 78
+  },
+  "writesDuringBacklog": {
+    "503": 20
+  },
+  "writeAfterBacklogStatus": 200,
+  "inference": "A write can hold the sole write permit while waiting behind reads in the general queue, exhaust its deadline and reject other writes. This does not identify the source of every CI 503."
+}

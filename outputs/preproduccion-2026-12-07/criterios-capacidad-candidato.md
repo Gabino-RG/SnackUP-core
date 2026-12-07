@@ -1,6 +1,6 @@
 # Criterios de aceptación de capacidad — candidato 0d4721c
 
-Revisión de solo lectura del commit `0d4721c8c6126037d28bc1184b873e597d8a37a3`, realizada el 7 de diciembre de 2026. Los valores siguientes son **objetivos del instrumento**, no resultados medidos. El seguimiento de la ejecución `47898410764` corresponde al agente de despliegue; esta revisión no duplica sondeos ni afirma un resultado mientras está ejecutándose.
+Revisión de solo lectura del commit `0d4721c8c6126037d28bc1184b873e597d8a37a3`, realizada el 7 de diciembre de 2026. Los valores siguientes son **objetivos del instrumento**, no resultados medidos. La ejecución `47898410764` y sus resultados se documentan en el [informe de carga](../produccion-2026-12-07/resultado-carga-2cpu-2gib-2026-12-07.md).
 
 ## Qué representa «1,000 alumnos simultáneos»
 
@@ -35,4 +35,4 @@ Las comprobaciones de navegador exigen los tres portales en Chromium/WebKit ante
 
 ## Límites documentales verificados
 
-El protocolo y README no prometen capacidad de 1,000 alumnos: señalan la repetición como pendiente y preservan el ensayo fallido anterior. `INTEGRACION_LOCAL.md` distingue captura local Mailpit de entrega externa; el README exige servidor/DNS, SMTP, padrón autorizado y pruebas físicas. La carga no acredita correo real, Push del sistema operativo, Android físico, red universitaria, catálogo histórico grande ni resistencia durante horas/días. Pasar este perfil solo respalda el entorno y los escenarios medidos; el servidor institucional requiere su propia aceptación.
+El protocolo y README preservan los ensayos fallidos y no prometen capacidad para 1,000 alumnos. `INTEGRACION_LOCAL.md` distingue captura local Mailpit de entrega externa; el README exige servidor/DNS, SMTP, padrón autorizado y pruebas físicas. La carga no acredita correo real, Push del sistema operativo, Android físico, red universitaria, catálogo histórico grande ni resistencia durante horas/días. Pasar este perfil solo respalda el entorno y los escenarios medidos; el servidor institucional requiere su propia aceptación.

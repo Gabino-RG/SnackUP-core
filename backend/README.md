@@ -7,7 +7,7 @@ desarrollo y referencia. [Implementación compatible V3.2](IMPLEMENTACION_V3_2.m
 
 API propia para conectar la aplicación del alumno con los paneles existentes de Administración y Cocina. La versión V3 adapta el documento recibido a **Python y FastAPI**, conserva SQLAlchemy/Alembic/PostgreSQL e incorpora Socket.IO, sesiones web y nativas, medios, calificaciones y entregas push persistentes. Los eventos se respaldan mediante un outbox SQL y Redis.
 
-**Estado:** el código y los procedimientos están preparados para validarse e integrarse. No hay servidor universitario, dominio, servicio SMTP ni padrón institucional confirmados. La capacidad de **1,000 alumnos simultáneos más personal es un objetivo pendiente de medición**, no una certificación. Los datos de prueba nunca se crean automáticamente al iniciar la API.
+**Estado:** la aplicación integrada cuenta con pruebas funcionales en Windows y Linux. No hay servidor universitario, dominio, servicio SMTP ni padrón institucional confirmados. El [ensayo de 2 CPU/2 GiB](../outputs/produccion-2026-12-07/resultado-carga-2cpu-2gib-2026-12-07.md) **no aprobó 1,000 alumnos con actividad mixta**; la capacidad del servidor definitivo sigue pendiente de validación. Los datos de prueba nunca se crean automáticamente al iniciar la API.
 
 ## Contratos y alcance
 

@@ -1,0 +1,345 @@
+{
+  "success": true,
+  "transport": {
+    "origin": "https://localhost:18443",
+    "tlsCertificateValidation": true,
+    "trust": "explicit test CA, client only"
+  },
+  "errors": [],
+  "results": [
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18,
+      "sha256": "31bf75f4c0a97cc1f7b60df824fa390b3be9ba014f29b63c87c698ba63d9a9fd",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 3600,
+      "sha256": "050b0a69d337dea6d8da0b42c5a39b945ef439e3a36be46b1e4c57d037933f9c",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/__ci_deep_link__",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 3600,
+      "sha256": "050b0a69d337dea6d8da0b42c5a39b945ef439e3a36be46b1e4c57d037933f9c",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/__ci_missing_asset__.js",
+      "host": "localhost:18443",
+      "status": 404,
+      "contentType": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/flutter_bootstrap.js",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 8966,
+      "sha256": "36019b82b976aec6765f511d39cc9af4619d770c8cacb226a1a380cebd728484",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/main.dart.js",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 3728515,
+      "sha256": "988dce9cc7f1345ee774aac46395d1c4ac46477af05325eb4927de64cf3b6588",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/manifest.json",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 916,
+      "sha256": "54c6fc340cef485a82382878182304d6a113cb35637e3162dafd08f1cd4b3bdd",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/icons/Icon-192.png",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 71073,
+      "sha256": "efc04e811abbb1a2dc32cf8c12c41fd7e292713a1d9fe129fafd36d20043d80a",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/snackup-push.js",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 7846,
+      "sha256": "6830739d9d9dcea2cea9a39448d81c557ffd586d7110dcd004723dcaac3c375a",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/snackup-push-sw.js",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 1455,
+      "sha256": "8a1e24fc448d0d90392e85c800eac68d333fb1c61b8ed570b86a6f4382db231b",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 3816,
+      "sha256": "cdb814a3f1e5892d9dba6edc9699c915a11f60ffab72f04c1dd792f18c4a774d",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/__ci_deep_link__",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 3816,
+      "sha256": "cdb814a3f1e5892d9dba6edc9699c915a11f60ffab72f04c1dd792f18c4a774d",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/__ci_missing_asset__.js",
+      "host": "cocina.localhost:18443",
+      "status": 404,
+      "contentType": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/flutter_bootstrap.js",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 9008,
+      "sha256": "ece2442e365db45cb020a7d504de5c3a65b1bbe997ec80a07e15c18549977bd8",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/main.dart.js",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 3970334,
+      "sha256": "676d7984568c5adc0f26342eb6fe50e42de463695cb67bec315ccf9874f25a80",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/manifest.json",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 916,
+      "sha256": "54c6fc340cef485a82382878182304d6a113cb35637e3162dafd08f1cd4b3bdd",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/icons/Icon-192.png",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 71073,
+      "sha256": "efc04e811abbb1a2dc32cf8c12c41fd7e292713a1d9fe129fafd36d20043d80a",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/snackup-push.js",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 7846,
+      "sha256": "6830739d9d9dcea2cea9a39448d81c557ffd586d7110dcd004723dcaac3c375a",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/snackup-push-sw.js",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 1455,
+      "sha256": "8a1e24fc448d0d90392e85c800eac68d333fb1c61b8ed570b86a6f4382db231b",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "host": "cocina.localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 69,
+      "sha256": "2595ac3400b105febfe42b203a82d806aed950cefe788b49381c037cba972662",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 3816,
+      "sha256": "cdb814a3f1e5892d9dba6edc9699c915a11f60ffab72f04c1dd792f18c4a774d",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/__ci_deep_link__",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 3816,
+      "sha256": "cdb814a3f1e5892d9dba6edc9699c915a11f60ffab72f04c1dd792f18c4a774d",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/__ci_missing_asset__.js",
+      "host": "administracion.localhost:18443",
+      "status": 404,
+      "contentType": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/flutter_bootstrap.js",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 9008,
+      "sha256": "ece2442e365db45cb020a7d504de5c3a65b1bbe997ec80a07e15c18549977bd8",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/main.dart.js",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 3970342,
+      "sha256": "b208e7137fded6a260245c7a2b34824f851a1cdf73d3531222f1f1882141f4c7",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/manifest.json",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 916,
+      "sha256": "54c6fc340cef485a82382878182304d6a113cb35637e3162dafd08f1cd4b3bdd",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/icons/Icon-192.png",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 71073,
+      "sha256": "efc04e811abbb1a2dc32cf8c12c41fd7e292713a1d9fe129fafd36d20043d80a",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/snackup-push.js",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 7846,
+      "sha256": "6830739d9d9dcea2cea9a39448d81c557ffd586d7110dcd004723dcaac3c375a",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/snackup-push-sw.js",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 1455,
+      "sha256": "8a1e24fc448d0d90392e85c800eac68d333fb1c61b8ed570b86a6f4382db231b",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "host": "administracion.localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 69,
+      "sha256": "2595ac3400b105febfe42b203a82d806aed950cefe788b49381c037cba972662",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/paneles/",
+      "host": "localhost:18443",
+      "status": 404,
+      "contentType": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 69,
+      "sha256": "2595ac3400b105febfe42b203a82d806aed950cefe788b49381c037cba972662",
+      "ok": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/legacy/v1/auth/options",
+      "host": "localhost:18443",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 69,
+      "sha256": "2595ac3400b105febfe42b203a82d806aed950cefe788b49381c037cba972662",
+      "ok": true
+    }
+  ],
+  "generatorAffinity": [
+    2,
+    3
+  ]
+}

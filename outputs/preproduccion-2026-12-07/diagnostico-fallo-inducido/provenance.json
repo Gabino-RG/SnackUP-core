@@ -1,0 +1,14 @@
+{
+  "scope": "Induced browser network failure to validate diagnostic instrumentation, not an app defect or business-function test",
+  "source": "backend/deploy/smoke_browsers.cjs",
+  "sourceSha256": "b1a472967ef7e38f708d48c09931152d95ab88ba99468d5613d8b3bd915f5b88",
+  "alterations": [
+    "Edge executable instead of bundled Chromium",
+    "Alumnos PC only",
+    "Abort only actual GET auth/options via Playwright page.route"
+  ],
+  "responseTimeoutMs": 60000,
+  "credentialsEntered": false,
+  "syntheticHttpSuccess": false,
+  "databaseWrites": false
+}

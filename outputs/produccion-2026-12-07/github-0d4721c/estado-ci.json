@@ -2,7 +2,7 @@
   "commit": "0d4721c8c6126037d28bc1184b873e597d8a37a3",
   "branch": "codex/integracion-local-completa",
   "event": "push",
-  "checkedAt": "2026-12-07 19:13:39 UTC",
+  "checkedAt": "2026-12-07T19:56:42.409481+00:00",
   "jobs": [
     {
       "name": "students",
@@ -47,8 +47,23 @@
       "name": "pessimistic",
       "runId": 47898410764,
       "jobId": 146907103063,
-      "status": "in_progress",
-      "lastObservedStep": "Build all three Flutter portals and start the disposable constrained stack"
+      "status": "completed",
+      "conclusion": "failure",
+      "executedScenarios": 9,
+      "passedScenarios": 5,
+      "failedScenarios": [
+        "logins",
+        "reads",
+        "burst",
+        "mixed"
+      ],
+      "allMeasurementsValid": true,
+      "resourceLimitsPassed": true,
+      "noOomOrRestart": true,
+      "browsersBefore": 12,
+      "browsersAfter": 12,
+      "cleanup": "success",
+      "evidenceDirectory": "../github-load-0d4721c"
     }
   ],
   "artifacts": [

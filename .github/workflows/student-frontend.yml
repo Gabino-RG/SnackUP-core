@@ -25,6 +25,11 @@ jobs:
       - name: Analyze student code
         run: flutter analyze --no-pub lib/main.dart lib/student lib/features/auth/auth_gate.dart lib/features/auth/login_screen.dart lib/features/auth/register_screen.dart lib/features/home/user_dashboard_screen.dart lib/features/home/user_home_screen.dart lib/features/user test
       - run: flutter test --no-pub
+      - name: Verify session locks in a real browser
+        run: |
+          export CHROME_EXECUTABLE="$(command -v google-chrome)"
+          "$CHROME_EXECUTABLE" --version
+          flutter test --no-pub --platform chrome test/student_auth_lock_web_test.dart
       - run: flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none
       - run: python3 deploy/check_web_build.py build/web --base / --mode rest
       - uses: actions/upload-artifact@v4

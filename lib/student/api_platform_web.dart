@@ -37,10 +37,13 @@ Future<T> withAuthLock<T>(String name, Future<T> Function() action) async {
   // Await the result immediately too, so a rejected action is never unhandled
   // while the browser is resolving the lock request's promise.
   final waiting = locks.request(name, run.toJS).toDart;
+  // The browser can reject the request before invoking run. In that case the
+  // action result never completes: propagate the rejection without waiting for
+  // it. Subsequent actions still acquire their own browser lock.
   return await Future.wait<dynamic>([
     result.future,
     waiting,
-  ]).then((values) => values.first as T);
+  ], eagerError: true).then((values) => values.first as T);
 }
 
 String? validateOrigin(Uri uri) {

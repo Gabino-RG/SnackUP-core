@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-07",
+  "model": "SM-S908E",
+  "androidVersion": "16",
+  "chromeVersion": "158.0.8127.107",
+  "transport": "ADB wireless, loopback port forwarding",
+  "emulated": false,
+  "devicePixelRatio": 2.8125,
+  "viewport": {
+    "width": 384,
+    "height": 725,
+    "orientation": "portrait-primary"
+  },
+  "signInScreenShown": true,
+  "secureContext": true,
+  "authRequests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "completedCases": [
+    "Alumnos sign-in renders on physical Android",
+    "Anonymous refresh rejected (401) and access options loaded (200)"
+  ],
+  "pendingCases": [
+    "Empty form validation",
+    "Kitchen and administration screens",
+    "Authenticated functional navigation",
+    "Physical push delivery"
+  ],
+  "interruption": {
+    "reason": "Chrome exited: Android USER REQUESTED / REMOVE TASK",
+    "appFailureDemonstrated": false
+  },
+  "screenshots": [
+    "capturas/01-alumnos-acceso.png"
+  ]
+}

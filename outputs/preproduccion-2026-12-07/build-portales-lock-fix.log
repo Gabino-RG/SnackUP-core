@@ -1,0 +1,26 @@
+{"status": "recorded", "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a", "sourceSha256": "20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf"}
+Compilando users sin sustituir la version anterior...
+Compiling lib/main.dart for the Web...                          
+Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 1744 bytes (99.3% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 16164 bytes (99.0% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Compiling lib/main.dart for the Web...                             22.2s
+√ Built build\local-integrated\20261207-140723-856-705882b0\staging\users
+{"status": "recorded", "portal": "users", "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a"}
+Compilando kitchen sin sustituir la version anterior...
+Compiling lib/main_portal_api.dart for the Web...               
+Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 1744 bytes (99.3% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 16580 bytes (99.0% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Compiling lib/main_portal_api.dart for the Web...                  22.6s
+√ Built ..\build\local-integrated\20261207-140723-856-705882b0\staging\kitchen
+{"status": "recorded", "portal": "kitchen", "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a"}
+Compilando administration sin sustituir la version anterior...
+Compiling lib/main_portal_api.dart for the Web...               
+Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 1744 bytes (99.3% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 16580 bytes (99.0% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Compiling lib/main_portal_api.dart for the Web...                  22.6s
+√ Built ..\build\local-integrated\20261207-140723-856-705882b0\staging\administration
+{"status": "recorded", "portal": "administration", "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a"}
+{"status": "passed", "scope": "local-consistency-only", "portals": ["users", "kitchen", "administration"], "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a", "sourceSha256": "20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf"}
+{"status": "passed", "scope": "local-consistency-only", "portals": ["users", "kitchen", "administration"], "batchId": "fb99778e0da34d9da8f72d26c4e3cf9a", "sourceSha256": "20eac34b0767fc414043017838817168e49031bb2a425f0fbadf3d777d9529bf"}
+Los tres portales quedaron compilados y verificados. No se modificaron datos ni se iniciaron servicios.
+Builds anteriores conservados en: C:\Users\video\.codex\worktrees\snackup-integracion-local\SnackUP-core\build\local-integrated\20261207-140723-856-705882b0\previous

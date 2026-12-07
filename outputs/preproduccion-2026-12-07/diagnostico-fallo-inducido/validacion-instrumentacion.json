@@ -1,0 +1,18 @@
+{
+  "scope": "Instrumentation-only induced network failure; not an application defect",
+  "passed": true,
+  "checks": {
+    "expectedExitOne": true,
+    "failureRemainsFailure": true,
+    "optionsPhase": true,
+    "timeoutRecorded": true,
+    "realAbortedAuthOptionsRecorded": true,
+    "failureScreenshotExists": true,
+    "noSensitiveDiagnosticFields": true,
+    "noDynamicQueryOrJwt": true,
+    "responseTimeoutStill60000": true,
+    "productHarnessUnchanged": true
+  },
+  "networkEvents": 14,
+  "sourceSha256": "b1a472967ef7e38f708d48c09931152d95ab88ba99468d5613d8b3bd915f5b88"
+}

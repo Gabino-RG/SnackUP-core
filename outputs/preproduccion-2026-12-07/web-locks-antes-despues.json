@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-07",
+  "browser": "Edge 158.0.4370.61",
+  "scope": "Standalone Dart compiled from actual api_platform_web.dart, served on temporary loopback origin; no Flutter widget harness, backend calls or accounts. Only rejection case overrides navigator.locks.request; other cases use native browser locks.",
+  "before": {
+    "cases": [
+      {
+        "case": "request-rejected-before-callback",
+        "passed": false,
+        "milliseconds": 407,
+        "errorType": "TimeoutException",
+        "detail": "Timed out before lock rejection propagated"
+      },
+      {
+        "case": "real-lock-action-result",
+        "passed": true,
+        "milliseconds": 2
+      },
+      {
+        "case": "real-lock-released-after-action-error",
+        "passed": true,
+        "milliseconds": 1
+      },
+      {
+        "case": "real-lock-serialization",
+        "passed": true,
+        "milliseconds": 56
+      }
+    ],
+    "passed": false
+  },
+  "after": {
+    "cases": [
+      {
+        "case": "request-rejected-before-callback",
+        "passed": true,
+        "milliseconds": 6
+      },
+      {
+        "case": "real-lock-action-result",
+        "passed": true,
+        "milliseconds": 6
+      },
+      {
+        "case": "real-lock-released-after-action-error",
+        "passed": true,
+        "milliseconds": 5
+      },
+      {
+        "case": "real-lock-serialization",
+        "passed": true,
+        "milliseconds": 52
+      }
+    ],
+    "passed": true
+  },
+  "sourceSha256": "43d757153980dcd917d4830b7196f66dd83c46917617390f3d21053b0011b619",
+  "beforeCompiledSha256": "fa5792b67b4b87df458f64d6c95ff2fe610f364c39226bbaa2e7806a4a839d87",
+  "afterCompiledSha256": "1bc92ded38e563adcd04b61c2d313f9a99c6570652d48ed6947f4b30093d09b8",
+  "flutterBrowserAttempt": {
+    "executed": false,
+    "reason": "Windows Flutter test SDK served CanvasKit .js/.wasm as HTTP 404 before starting test cases. No SDK modification."
+  },
+  "linkedToCiTimeoutCause": false
+}

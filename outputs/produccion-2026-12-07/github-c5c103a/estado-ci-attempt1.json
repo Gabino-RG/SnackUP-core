@@ -1,0 +1,49 @@
+{
+  "commit": "c5c103ab5fff972b815f16b06ea20872e9e94164",
+  "productCommit": "0d4721c8c6126037d28bc1184b873e597d8a37a3",
+  "scope": "Documentation/evidence-only commit; product, lockfiles and workflows unchanged",
+  "event": "push",
+  "runId": 47902476245,
+  "attempt": 1,
+  "jobs": [
+    {
+      "id": 146918810748,
+      "name": "backend-postgres",
+      "conclusion": "success",
+      "passed": 551,
+      "skipped": 13,
+      "skipReason": "Windows-only mailbox control",
+      "dependencyAudit": {
+        "packages": 209,
+        "findings": 0
+      }
+    },
+    {
+      "id": 146918811083,
+      "name": "unified",
+      "conclusion": "failure",
+      "phase": "Check all three sign-in screens in Chromium and WebKit",
+      "browserChecks": 12,
+      "passedBrowserChecks": 11,
+      "failedBrowser": {
+        "browser": "chromium",
+        "portal": "alumnos",
+        "viewport": "pc",
+        "phase": "options",
+        "errorType": "TimeoutError",
+        "optionsStatus": null
+      },
+      "childRestartCheck": "skipped",
+      "cleanup": "success",
+      "diagnosis": "No error/exception/unhealthy entries found in bounded container diagnostics. Insufficient browser diagnostics to attribute the first auth-options timeout; original product commit passed the same 12 cases."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16097281633,
+      "file": "unified-failed-attempt1.zip",
+      "sha256": "7d0c9ec8ade22b2313c80f3c995339144be4f4f9b69143453fa7ba733f8d8019"
+    }
+  ],
+  "nextAction": "Preserve failure; a single controlled rerun was requested only for the failed unified job, without code or threshold changes."
+}

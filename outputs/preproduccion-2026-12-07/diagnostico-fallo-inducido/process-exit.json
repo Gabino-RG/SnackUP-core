@@ -1,0 +1,5 @@
+{
+  "expectedExitCode": 1,
+  "exitCode": 1,
+  "scope": "Induced diagnostic failure, not an application failure"
+}
