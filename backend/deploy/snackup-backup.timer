@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily SnackUP backup during the agreed maintenance window
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 America/Mexico_City
+Persistent=false
+Unit=snackup-backup.service
+
+[Install]
+WantedBy=timers.target

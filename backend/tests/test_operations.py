@@ -1,8 +1,4 @@
-"""Real SQL operation tests. Authentication crypto is covered by identity tests.
-
-Only authentication lookup is replaced here; authorization, route validation,
-SQL transactions, stock, versions, media decoding and outbox run unchanged.
-"""
+"""SQL operation tests with real sessions, locks, stock, media and outbox."""
 import io
 import os
 from datetime import datetime, timezone
@@ -12,22 +8,21 @@ from urllib.parse import quote
 from uuid import uuid4
 
 import pytest
-from fastapi import Depends, Request
+from fastapi import Response
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import create_engine, func, select, text
 
-from snackup.auth import request_user
 from snackup.config import Settings
-from snackup.db import Base, OutboxEvent, get_db
-from snackup.errors import ApiError
+from snackup.db import Base, OutboxEvent
+from snackup.identity import _issue_session
 from snackup.identity_models import AcademicRecord, Career, User
 from snackup.main import create_app
 from snackup.operation_models import Business, IdempotencyRecord, Order, OrderItem, OrderTransition, Product
 
 
 @pytest.fixture
-def operations_env(tmp_path, monkeypatch):
+def operations_env(tmp_path):
     database_url = os.environ.get("SNACKUP_TEST_DATABASE_URL")
     schema = None
     if database_url:
@@ -66,18 +61,18 @@ def operations_env(tmp_path, monkeypatch):
                             price=Decimal("10.00"), stock=1, is_available=True),
                     Product(id="unlimited", business_id="shop", name="Café", description="", category="Bebidas",
                             price=Decimal("12.00"), stock=None, is_available=True)])
-    def test_user(request: Request, db=Depends(get_db, scope="function")):
-        user = db.get(User, request.headers.get("x-user", "student"))
-        if user is None:
-            raise ApiError(401, "UNAUTHENTICATED")
-        return user
+    with database.sessions.begin() as db:
+        tokens = {user.id: _issue_session(db, user, Response(), settings)["tokens"]["accessToken"]
+                  for user in db.scalars(select(User)).all()}
 
-    app.dependency_overrides[request_user] = test_user
-    # Production services recheck authentication after acquiring SQL locks.
-    # This isolated domain fixture replaces that same lookup explicitly; the
-    # integration/V3 suites exercise real access tokens and revocation races.
-    monkeypatch.setattr('snackup.operations.current_user', test_user)
+    def authenticate(request):
+        # Translate the test's actor selection before the request reaches the
+        # API, including both authorization checks inside a purchase.
+        actor = request.headers.pop("x-user", "student")
+        request.headers["Authorization"] = "Bearer " + tokens[actor]
+
     with TestClient(app) as client:
+        client.event_hooks["request"].append(authenticate)
         yield SimpleNamespace(client=client, db=database, app=app)
     if schema:
         with management.begin() as connection:

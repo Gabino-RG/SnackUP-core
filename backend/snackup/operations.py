@@ -19,16 +19,16 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Body, Depends, File, Form, Header, Query, Request, Response, UploadFile
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
-from sqlalchemy import and_, case, func, or_, select, text, update
+from sqlalchemy import and_, bindparam, case, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, lazyload
 from sqlalchemy.orm.attributes import set_committed_value
 
-from .auth import as_utc, current_user, require_business, require_student
+from .auth import as_utc, checkout_context, current_user, require_business, require_student
 from .common import iso, page_result, require, validate_body, version_check
 from .db import emit_event, get_db, new_id, utcnow
 from .errors import ApiError
-from .identity_models import AcademicRecord, User
+from .identity_models import User
 from .operation_models import Business, IdempotencyRecord, MediaFile, Order, OrderItem, OrderTransition, Product
 from .v32_models import CartItem
 
@@ -121,7 +121,11 @@ def check_optional_version(record, body: dict) -> None:
 
 
 def _product_event(db: Session, product: Product) -> None:
-    emit_event(db, f"business:{product.business_id}:products", "product.updated", {
+    emit_event(db, *_product_update(product))
+
+
+def _product_update(product):
+    return (f"business:{product.business_id}:products", "product.updated", {
         "id": product.id, "businessId": product.business_id, "version": product.version,
         "updatedAt": iso(product.updated_at), "isAvailable": product.is_available,
         "stock": product.stock, "deletedAt": iso(product.deleted_at),
@@ -304,11 +308,16 @@ def _order(db: Session, user: User, id: str, student: bool = False, lock: bool =
 
 
 def _order_event(db: Session, order: Order, created: bool = False) -> None:
+    for event in _order_notifications(order, created):
+        emit_event(db, *event)
+
+
+def _order_notifications(order, created):
     event = "order.created" if created else "order.updated"
     data = {"id": order.id, "businessId": order.business_id, "version": order.version,
             "status": order.status, "updatedAt": iso(order.updated_at)}
-    emit_event(db, f"business:{order.business_id}:orders", event, data)
-    emit_event(db, f"user:{order.student_id}:orders", event, data)
+    return [(f"business:{order.business_id}:orders", event, data),
+            (f"user:{order.student_id}:orders", event, data)]
 
 
 @router.get("/businesses/{id}/orders/active")
@@ -579,19 +588,64 @@ def _order_request_hash(body, *, canonical: bool):
                                     separators=(",", ":"), default=str).encode()).hexdigest()
 
 
+# Only query shapes are shared. Each execution reads current rows inside the
+# request's transaction and acquires the same locks in the same order.
+_LOCK_BUYER = select(User.id).where(User.id == bindparam("buyer")).with_for_update(key_share=True)
+_LOCK_BUSINESS = (
+    select(Business).where(Business.id == bindparam("shop"))
+    .with_for_update(read=True, key_share=True).execution_options(populate_existing=True)
+)
+_LOCK_PRODUCTS = (
+    select(Product).where(Product.id.in_(bindparam("products", expanding=True)),
+                          Product.business_id == bindparam("shop"))
+    .order_by(Product.id).with_for_update().execution_options(populate_existing=True)
+)
+_NEXT_NUMBER = (
+    update(Business).where(Business.id == bindparam("shop")).values(
+        next_order_number=Business.next_order_number + 1, version=Business.version + 1,
+        updated_at=bindparam("stamp"))
+    .returning(Business.next_order_number, Business.version, Business.updated_at)
+    .execution_options(synchronize_session=False)
+)
+
+# SQLAlchemy's PostgreSQL ON CONFLICT construct is not compilation-cacheable.
+# Keep the partial unique index as arbiter and return a tracked ORM instance.
+_INSERT_ORDER_PG = select(Order).options(lazyload(Order.items)).from_statement(text("""
+    INSERT INTO orders (
+        id, pickup_code, business_id, student_id, order_number, customer_name,
+        customer_institutional_id, total, subtotal, created_at, updated_at, version,
+        status, payment_method, payment_status, stock_restored, scheduled_pickup_time
+    ) VALUES (
+        :id, :pickup_code, :business_id, :student_id, :order_number, :customer_name,
+        :customer_institutional_id, :total, :subtotal, :created_at, :updated_at, :version,
+        :status, :payment_method, :payment_status, :stock_restored, :scheduled_pickup_time
+    ) ON CONFLICT (pickup_code) WHERE length(pickup_code) = 6 DO NOTHING RETURNING *
+"""))
+
+
 def create_order_transaction(body, request: Request, db: Session, user: User,
                              idempotency_key: str, *, canonical: bool = False, serializer=None) -> dict:
     """One reservation/numbering/idempotency transaction for both API contracts."""
     request.app.state.limiter.check("order-create", user.id, 30, 60)
+    # PostgreSQL text (including values decoded from a JSON recordset) cannot
+    # represent NUL. Reject pasted control bytes before hashing or taking locks.
+    require("\x00" not in body.businessId and
+            all("\x00" not in i.productId and "\x00" not in i.notes for i in body.items) and
+            (not canonical or all("\x00" not in r.id for r in body.cartRows or [])),
+            422, "INVALID_INPUT", "El pedido contiene caracteres no válidos.")
     payload_hash = _order_request_hash(body, canonical=canonical)
+    # sqlite3 legacy mode does not start a transaction on SELECT or SAVEPOINT,
+    # and SQLite has no row locks. Serialize before reading inventory or retries.
+    if db.get_bind().dialect.name == "sqlite":
+        connection = db.connection()
+        if not connection.connection.driver_connection.in_transaction:
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
     # Serializes retries by the same user even when the idempotency row does not yet exist.
     # PostgreSQL READ COMMITTED sees the first committed result after waiting on this lock.
-    db.scalar(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
-    user = current_user(request, db)
+    db.scalar(_LOCK_BUYER, {"buyer": user.id})
+    user, institutional_id, previous = checkout_context(request, db, idempotency_key)
     require(user.is_active and user.role == "user" and user.email_verified and user.approval_status == "approved",
             403, "FORBIDDEN", "La cuenta no está autorizada para comprar.")
-    previous = db.scalar(select(IdempotencyRecord).where(IdempotencyRecord.user_id == user.id,
-                                                         IdempotencyRecord.key == idempotency_key))
     if previous:
         require(hmac.compare_digest(previous.payload_hash, payload_hash), 409, "IDEMPOTENCY_CONFLICT",
                 "La clave ya se utilizó con otro pedido.")
@@ -604,28 +658,19 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     # A replay above can succeed after the original purchase consumed its rows.
     # A different purchase from another stale tab must be rejected instead.
     cart_rows = _reviewed_cart_rows(db, user.id, body.items, body.cartRows) if canonical and body.cartRows else []
-    # Roster imports take this same User lock, so attribution is stable while
-    # we hold it. Read it before locking the contended business/products.
-    institutional_id = db.scalar(select(AcademicRecord.institutional_id).where(
-        AcademicRecord.email == user.email, AcademicRecord.kind == "student", AcademicRecord.is_active.is_(True)))
     # Exclude catalog FOR UPDATE edits without queuing purchases/cancellations
     # on the business while a purchase is still waiting for its products.
-    b = db.scalar(select(Business).where(Business.id == body.businessId).with_for_update(read=True, key_share=True)
-                  .execution_options(populate_existing=True))
+    b = db.scalar(_LOCK_BUSINESS, {"shop": body.businessId})
     require(b is not None and b.is_active, 404, "NOT_FOUND", "Local no encontrado.")
     from .v32_services import closing_at, validate_schedule
     require(b.is_open, 409, "BUSINESS_CLOSED", "El local no está recibiendo pedidos.")
     product_ids = sorted(item.productId for item in body.items)
-    products = db.scalars(select(Product).where(Product.id.in_(product_ids), Product.business_id == b.id)
-                          .order_by(Product.id).with_for_update().execution_options(populate_existing=True)).all()
+    products = db.scalars(_LOCK_PRODUCTS, {"shop": b.id, "products": product_ids}).all()
     # Allocate only after the stock locks, using the current stored value rather
     # than the earlier shared-lock snapshot. UPDATE takes NO KEY UPDATE, which
     # coexists with the other transactions' KEY SHARE catalog guards. Failure
     # anywhere below rolls the number/version back with the whole reservation.
-    counter = db.execute(update(Business).where(Business.id == b.id).values(
-        next_order_number=Business.next_order_number + 1, version=Business.version + 1,
-        updated_at=utcnow()).returning(Business.next_order_number, Business.version, Business.updated_at)
-        .execution_options(synchronize_session=False)).one()
+    counter = db.execute(_NEXT_NUMBER, {"shop": b.id, "stamp": utcnow()}).one()
     for attribute in ('next_order_number', 'version', 'updated_at'):
         set_committed_value(b, attribute, getattr(counter, attribute))
     current_user(request, db)
@@ -666,33 +711,22 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
                   version=1, status="pending", payment_method=body.paymentMethod if canonical else "cash",
                   payment_status="pay_at_pickup" if not canonical or body.paymentMethod == "Efectivo" else "unverified",
                   stock_restored=False, scheduled_pickup_time=scheduled)
-    if canonical and db.get_bind().dialect.name == 'postgresql':
-        from sqlalchemy.dialects.postgresql import insert
+    batch = canonical and serializer is not None and db.get_bind().dialect.name == 'postgresql'
+    if batch:
         # One statement replaces SAVEPOINT/INSERT/RELEASE for the only expected
         # conflict. The partial unique index still arbitrates across businesses;
         # other integrity failures abort the outer transaction normally.
         for _ in range(8):
-            statement = insert(Order).values(id=new_id(), pickup_code=generate_pickup_code(), **values)
-            statement = statement.on_conflict_do_nothing(index_elements=[Order.pickup_code],
-                index_where=text('length(pickup_code) = 6')).returning(Order).options(lazyload(Order.items))
-            order = db.scalars(statement).first()
+            order = db.scalars(_INSERT_ORDER_PG, {
+                **values, "id": new_id(), "pickup_code": generate_pickup_code(),
+            }).first()
             if order is not None:
-                # Newly inserted rows cannot have items yet. Avoid a SELECT and
-                # an early autoflush of the business/outbox when appending them.
-                set_committed_value(order, 'items', [])
                 break
         else:
             raise ApiError(503, "CODE_GENERATION_UNAVAILABLE", "No fue posible crear el pedido. Intenta nuevamente.")
     elif canonical:
         # A savepoint confines a rare code collision without consuming inventory,
         # the per-local number, or the idempotency key in the outer transaction.
-        # sqlite3 legacy mode does not BEGIN for SELECT/SAVEPOINT. Without this
-        # guard a voucher rejection could leave the newly inserted order behind.
-        # PostgreSQL already starts a real transaction and needs no workaround.
-        if db.get_bind().dialect.name == 'sqlite':
-            connection = db.connection()
-            if not connection.connection.driver_connection.in_transaction:
-                connection.exec_driver_sql('BEGIN')
         for _ in range(8):
             order = Order(id=new_id(), pickup_code=generate_pickup_code(), items=[], **values)
             try:
@@ -711,35 +745,48 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     if canonical and body.paymentMethod == "ValeComida":
         from .v32_services import reserve_voucher
         reserve_voucher(db, order, now)
+        if batch:
+            db.flush()  # Make the reserved voucher visible to the DTO query.
     # totalOrders is part of the public Business DTO. Its count changes only
     # for a committed new order; the atomic counter UPDATE bumped its version.
-    emit_event(db, f"business:{b.id}", "business.updated", {
+    events = [(f"business:{b.id}", "business.updated", {
         "id": b.id, "version": b.version, "updatedAt": iso(b.updated_at),
-    })
+    })]
+    lines, changed = [], []
     for item in body.items:
         p = by_id[item.productId]
         reserved = item.quantity if p.stock is not None else 0
-        order.items.append(OrderItem(id=new_id(), product_id=p.id, name=p.name, quantity=item.quantity, price=p.price,
-                                      notes=item.notes.strip(), reserved_quantity=reserved))
+        lines.append(OrderItem(id=new_id(), order_id=order.id, product_id=p.id, name=p.name, quantity=item.quantity,
+                               price=p.price, notes=item.notes.strip(), reserved_quantity=reserved))
         if reserved:
             p.stock -= reserved
             p.is_available = effective_availability(p)
             _touch(p)
-            _product_event(db, p)
-    if not canonical:
-        # Legacy Order itself has not been inserted yet; persist it before
-        # adding audit/idempotency rows whose FKs do not have ORM relationships.
-        db.flush()
-    # Canonical Order is already inserted. Explicit item IDs let us serialize
-    # the response and flush all four outbox records together, once, below.
-    result = serializer(order, db, user) if serializer else order_dict(order, db, include_pickup=True)
-    db.add(IdempotencyRecord(user_id=user.id, key=idempotency_key, payload_hash=payload_hash,
-                             order_id=order.id, response_json=result))
+            changed.append(p)
+            events.append(_product_update(p))
+    events.extend(_order_notifications(order, created=True))
+    if batch:
+        from .checkout_pg import persist_reservation
+        # PG inserts the lines and updates stock together. Avoid ORM cascades
+        # and early stock updates during DTO construction (including vouchers).
+        set_committed_value(order, "items", lines)
+        with db.no_autoflush:
+            result = serializer(order, db, user)
+        persist_reservation(db, order, changed, events, idempotency_key, payload_hash, result)
+    else:
+        order.items.extend(lines)
+        for event in events:
+            emit_event(db, *event)
+        if not canonical:
+            # Persist the legacy order before adding records that reference it.
+            db.flush()
+        result = serializer(order, db, user) if serializer else order_dict(order, db, include_pickup=True)
+        db.add(IdempotencyRecord(user_id=user.id, key=idempotency_key, payload_hash=payload_hash,
+                                 order_id=order.id, response_json=result))
+        db.add(OrderTransition(order_id=order.id, actor_id=user.id, from_status=None, to_status="pending", version=1,
+                               action="created", actor_role="ALUMNO"))
     for row in cart_rows:
         db.delete(row)
-    db.add(OrderTransition(order_id=order.id, actor_id=user.id, from_status=None, to_status="pending", version=1,
-                           action="created", actor_role="ALUMNO"))
-    _order_event(db, order, created=True)
     db.flush()
     # Persist the complete reservation and idempotency response before replying.
     # Deferring COMMIT to dependency cleanup kept the hot product/business locks

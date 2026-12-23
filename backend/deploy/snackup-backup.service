@@ -1,0 +1,15 @@
+[Unit]
+Description=SnackUP backup and isolated restore check
+After=docker.service
+
+[Service]
+Type=oneshot
+User=snackup-backup
+WorkingDirectory=/opt/snackup/backend
+UMask=0077
+RuntimeDirectory=snackup-backup
+PrivateTmp=yes
+NoNewPrivileges=yes
+Nice=10
+TimeoutStartSec=2h
+ExecStart=/usr/bin/flock --nonblock /run/snackup-backup/lock /bin/sh deploy/backup.sh --unified --verify /usr/lib/postgresql/17/bin /var/backups/snackup

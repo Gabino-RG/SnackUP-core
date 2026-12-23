@@ -4,7 +4,14 @@ set -eu
 umask 077
 layout=separate
 if [ "${1:-}" = --unified ]; then layout=unified; shift; fi
-destination=${1:?Usage: sh deploy/backup.sh [--unified] /absolute/off-repository/backup-directory}
+verify_bin=
+if [ "${1:-}" = --verify ]; then
+    verify_bin=${2:?Specify an absolute PostgreSQL bin directory after --verify}
+    case "$verify_bin" in /*) ;; *) echo 'PostgreSQL bin directory must be absolute.' >&2; exit 1 ;; esac
+    shift 2
+fi
+[ "$#" -eq 1 ] || { echo 'Usage: sh deploy/backup.sh [--unified] [--verify /postgres/bin] /backup-directory' >&2; exit 1; }
+destination=$1
 case "$destination" in /*) ;; *) echo 'An absolute backup directory is required.' >&2; exit 1 ;; esac
 mkdir -p "$destination"
 destination=$(cd "$destination" && pwd -P)
@@ -28,11 +35,19 @@ else
     docker compose run --rm --no-deps -T api tar -C /data/media -czf - . > "$media_file"
     docker compose exec -T db pg_restore --list < "$database_file" > /dev/null
 fi
-[ -s "$database_file" ] && [ -s "$media_file" ]
+[ -s "$database_file" ]
+[ -s "$media_file" ]
 tar -tzf "$media_file" > /dev/null
 (cd "$stage" && sha256sum database.dump media.tar.gz > SHA256SUMS && sha256sum --check --status SHA256SUMS)
+if [ -n "$verify_bin" ]; then
+    python3 -I deploy/verify_backup.py --pg-bin "$verify_bin" "$stage"
+fi
 bundle=${stage##*/}
 bundle=${bundle#.}
 mv -T -- "$stage" "$destination/$bundle"
 trap - EXIT HUP INT TERM
-printf '%s\n' "Backup bundle: $destination/$bundle" 'Archive validation passed; this is not a restoration test. Copy encrypted files off the server and test restoration in an isolated database.'
+printf '%s\n' "Backup bundle: $destination/$bundle"
+if [ -z "$verify_bin" ]; then
+    printf '%s\n' 'Archive validation passed; this is not a restoration test.'
+fi
+printf '%s\n' 'Encrypt the bundle and keep an independent copy off the server.'

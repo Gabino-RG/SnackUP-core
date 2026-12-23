@@ -40,7 +40,8 @@ def emit_event(db, topic, event_type, data):
 
 class Database:
     def __init__(self, settings):
-        kwargs = {'pool_pre_ping': True}
+        # SQL bind values can include private order receipts and session data.
+        kwargs = {'pool_pre_ping': True, 'hide_parameters': True}
         if settings.database_url.startswith('sqlite'):
             kwargs['connect_args'] = {'check_same_thread': False, 'timeout': 15}
             if settings.database_url == 'sqlite://':

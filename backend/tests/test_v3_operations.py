@@ -108,6 +108,24 @@ def test_imported_opaque_ids_longer_than_event_topic_limit_work_end_to_end(app, 
         assert f'business:{business_id}:products' in topics
 
 
+@pytest.mark.parametrize("contract", ["v3", "legacy"])
+def test_invalid_order_text_can_be_corrected_without_consuming_key_or_stock(app, client, headers, contract):
+    path = "/api/v1/orders" if contract == "v3" else "/api/legacy/v1/student/orders"
+    body = {"businessId": "business-1", "items": [{"productId": "product-1", "quantity": 1, "notes": "a\x00b"}]}
+    if contract == "v3":
+        body["expectedTotal"] = 35.5
+    auth = {**headers["student"], "Idempotency-Key": str(uuid4())}
+    error = client.post(path, json=body, headers=auth)
+    assert error.status_code == 422 and error.json()["error"]["code"] == "INVALID_INPUT"
+    with app.state.db.sessions() as db:
+        assert db.get(Product, "product-1").stock == 10
+        assert db.get(Business, "business-1").next_order_number == 1
+        assert db.scalar(select(func.count()).select_from(IdempotencyRecord)) == 0
+        assert db.get_bind().hide_parameters
+    body["items"][0]["notes"] = "sin salsa"
+    assert client.post(path, json=body, headers=auth).status_code == 201
+
+
 @pytest.mark.parametrize('contract', ['v3', 'legacy'])
 def test_order_count_advances_business_version_once_and_publishes_invalidation(app, client, headers, contract):
     before = client.get('/api/v1/businesses/business-1', headers=headers['student']).json()
@@ -216,6 +234,81 @@ def test_invalid_order_inputs_do_not_write(app, client, headers, changes, status
     with app.state.db.sessions() as db:
         assert db.scalar(select(func.count()).select_from(Order)) == 0
         assert db.get(Product, 'product-1').stock == 10
+
+
+def test_mixed_stock_order_keeps_one_receipt_and_exact_item_snapshots(app, client, headers):
+    with app.state.db.sessions.begin() as db:
+        db.add(Product(id="drink", business_id="business-1", name="Café", category="Bebidas",
+                       price=Decimal("12.05"), stock=None))
+    key = str(uuid4())
+    items = [{"productId": "drink", "quantity": 2, "notes": ' sin azúcar "extra" '},
+             {"productId": "product-1", "quantity": 10}]
+    first = purchase(client, headers, key=key, items=items, expectedTotal=379.1)
+    assert first.status_code == 201, first.text
+    replay = purchase(client, headers, key=key, items=items[::-1], expectedTotal=379.1)
+    assert replay.status_code == 201 and replay.json() == first.json()
+    result = first.json()
+    assert result["customerNumeroDeControl"] == "ID-student"
+    with app.state.db.sessions() as db:
+        lines = {item.product_id: item for item in db.scalars(select(OrderItem))}
+        assert {i.id for i in lines.values()} == {i["id"] for i in result["items"]}
+        assert lines["drink"].name == "Café" and lines["drink"].notes == 'sin azúcar "extra"'
+        assert lines["drink"].price == Decimal("12.05") and lines["drink"].reserved_quantity == 0
+        assert lines["product-1"].reserved_quantity == 10
+        assert db.get(Product, "drink").stock is None
+        product = db.get(Product, "product-1")
+        assert product.stock == 0 and not product.is_available
+        assert db.scalars(select(IdempotencyRecord)).one().response_json == result
+        assert db.scalars(select(OrderTransition)).one().order_id == result["id"]
+        updates = db.scalars(select(OutboxEvent).where(OutboxEvent.event_type == "product.updated")).all()
+        assert [(e.data["id"], e.data["stock"], e.data["version"]) for e in updates] == [
+            (product.id, 0, product.version)]
+        notifications = db.scalars(select(OutboxEvent).where(OutboxEvent.event_type == "order.created")).all()
+        assert sorted((e.topic, e.data["id"]) for e in notifications) == [
+            ("business:business-1:orders", result["id"]), ("user:student:orders", result["id"])]
+
+
+@pytest.mark.postgres
+def test_interrupted_batch_preserves_reviewed_cart_voucher_and_number(app, client, headers, monkeypatch):
+    from snackup import checkout_pg
+    from snackup.common import iso
+    from snackup.errors import ApiError
+    from snackup.v32_models import CartItem, MealVoucherUse
+
+    if app.state.db.engine.dialect.name != "postgresql":
+        pytest.skip("PostgreSQL reservation statement required")
+    with app.state.db.sessions.begin() as db:
+        cart = CartItem(user_id="student", product_id="product-1", quantity=1)
+        db.add(cart)
+        db.flush()
+        options = dict(paymentMethod="ValeComida", key=str(uuid4()),
+                       cartRows=[{"id": cart.id, "updatedAt": iso(cart.updated_at)}])
+        before = db.scalar(select(func.count()).select_from(OutboxEvent))
+    write = checkout_pg.persist_reservation
+
+    def interrupt(*args):
+        write(*args)
+        raise ApiError(503, "SERVICE_BUSY")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(checkout_pg, "persist_reservation", interrupt)
+        assert purchase(client, headers, **options).status_code == 503
+    with app.state.db.sessions() as db:
+        assert db.get(CartItem, cart.id).quantity == 1
+        assert db.get(Product, "product-1").stock == 10
+        assert db.get(Business, "business-1").next_order_number == 1
+        assert db.scalar(select(func.count()).select_from(OutboxEvent)) == before
+        for model in (Order, OrderItem, OrderTransition, IdempotencyRecord, MealVoucherUse):
+            assert db.scalar(select(func.count()).select_from(model)) == 0
+    saved = purchase(client, headers, **options)
+    assert saved.status_code == 201 and saved.json()["voucherState"] == "reserved"
+    assert purchase(client, headers, **options).json() == saved.json()
+    with app.state.db.sessions() as db:
+        assert db.get(CartItem, cart.id) is None
+        assert db.get(Product, "product-1").stock == 9
+        assert db.get(Business, "business-1").next_order_number == 2
+        for model in (Order, OrderItem, OrderTransition, IdempotencyRecord, MealVoucherUse):
+            assert db.scalar(select(func.count()).select_from(model)) == 1
 
 
 def test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory(app, client, headers, monkeypatch):

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .db import get_db, utcnow
 from .errors import ApiError
 from .identity_models import AcademicRecord, RefreshSession, User
-from .operation_models import Business
+from .operation_models import Business, IdempotencyRecord
 
 PASSWORDS = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 # An actual Argon2 operation also runs for missing accounts. This is not a login.
@@ -151,12 +151,17 @@ _ACCESS_QUERY = (
 )
 
 
-def verify_access_token(token: str, db: Session, settings) -> User:
-    claims = decode_access_token(token, settings)
-    row = db.execute(_ACCESS_QUERY, {'session_id': claims['sid'], 'subject_id': claims['sub']}).first()
+_CHECKOUT_QUERY = (
+    _ACCESS_QUERY.add_columns(AcademicRecord.institutional_id, IdempotencyRecord)
+    .outerjoin(IdempotencyRecord, (IdempotencyRecord.user_id == User.id)
+               & (IdempotencyRecord.key == bindparam('checkout_key')))
+)
+
+
+def _validated_user(row, claims) -> User:
     if row is None:
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
-    user, expires_at, session_version, kind, roster_active, active = row
+    user, expires_at, session_version, kind, roster_active, active = row[:6]
     if (as_utc(expires_at) <= utcnow() or
             claims.get("ver") != user.auth_version or session_version != user.auth_version):
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
@@ -165,13 +170,36 @@ def verify_access_token(token: str, db: Session, settings) -> User:
     return user
 
 
-def current_user(request: Request, db: Session = Depends(get_db, scope="function"),
-                 credentials: HTTPAuthorizationCredentials | None = Security(BEARER)) -> User:
+def verify_access_token(token: str, db: Session, settings) -> User:
+    claims = decode_access_token(token, settings)
+    row = db.execute(_ACCESS_QUERY, {'session_id': claims['sid'], 'subject_id': claims['sub']}).first()
+    return _validated_user(row, claims)
+
+
+def _request_token(request: Request) -> str:
     authorization = request.headers.get("authorization", "")
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not token:
         raise ApiError(401, "UNAUTHENTICATED", "Inicia sesión para continuar.")
-    user = verify_access_token(token, db, request.app.state.settings)
+    return token
+
+
+def checkout_context(request: Request, db: Session, key: str) -> tuple[User, str | None, IdempotencyRecord | None]:
+    """Read fresh authorization, attribution and retry state after locking the buyer."""
+    from .portal_scope import require_portal_role
+    claims = decode_access_token(_request_token(request), request.app.state.settings)
+    row = db.execute(_CHECKOUT_QUERY, {
+        'session_id': claims['sid'], 'subject_id': claims['sub'], 'checkout_key': key,
+    }).first()
+    user = _validated_user(row, claims)
+    require_portal_role(request, user.role)
+    student_id = row.institutional_id if row.kind == "student" and row.roster_active else None
+    return user, student_id, row.IdempotencyRecord
+
+
+def current_user(request: Request, db: Session = Depends(get_db, scope="function"),
+                 credentials: HTTPAuthorizationCredentials | None = Security(BEARER)) -> User:
+    user = verify_access_token(_request_token(request), db, request.app.state.settings)
     from .portal_scope import require_portal_role
     require_portal_role(request, user.role)
     return user
