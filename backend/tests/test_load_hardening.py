@@ -3,8 +3,9 @@ import asyncio
 from datetime import timedelta
 import os
 
+import httpx
 import pytest
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy import event, select
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
@@ -14,6 +15,38 @@ from snackup.identity_models import RefreshSession, User
 from snackup.jobs import run_cycle
 from snackup.socketio_gateway import Connection, Identity
 from test_v3_realtime import access
+
+
+def test_http_guard_replays_chunked_body_once_and_limits_it_before_the_handler(app, client):
+    seen = []
+
+    @app.post('/api/chunked', include_in_schema=False)
+    async def consume(request: Request):
+        seen.append(await request.body())
+        return {'size': len(seen[-1])}
+
+    async def chunks(tail):
+        yield b'a' * 32768
+        yield b'b' * 32768
+        yield tail
+
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url=app.state.settings.public_origin) as http:
+            response = await http.post('/api/chunked', content=chunks(b''))
+            assert response.status_code == 200 and response.json() == {'size': 65536}
+            over = await http.post('/api/chunked', content=chunks(b'x'))
+            assert over.status_code == 413 and over.json()['error']['code'] == 'PAYLOAD_TOO_LARGE'
+            empty = await http.post('/api/chunked', content=b'')
+            assert empty.json() == {'size': 0}
+            for result in (response, over, empty, await http.get('/api/missing')):
+                assert result.headers['cache-control'] == 'no-store'
+                assert result.headers['x-frame-options'] == 'DENY'
+                assert result.headers['x-content-type-options'] == 'nosniff'
+                assert result.headers['referrer-policy'] == 'no-referrer'
+
+    client.portal.call(exercise)
+    assert seen == [b'a' * 32768 + b'b' * 32768, b'']
 
 
 def test_auth_dependency_returns_sql_connection_before_handler(app, client, tokens):

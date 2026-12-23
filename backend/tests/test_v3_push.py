@@ -14,12 +14,12 @@ from cryptography.hazmat.primitives.asymmetric import ec
 import httpx
 import jwt
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from snackup.db import OutboxEvent, emit_event, utcnow
 from snackup.identity_models import RefreshSession, User
 from snackup.operation_models import Order
-from snackup.push import APNSProvider, FCMProvider, PushResult, WebPushProvider
+from snackup.push import APNSProvider, FCMProvider, PushResult, WebPushProvider, enqueue_outbox_push
 from snackup.push_models import Device, PushDelivery
 from test_v3_devices import login, register, subscription
 
@@ -110,6 +110,30 @@ def test_preparing_and_rating_updates_do_not_generate_push(client, app):
     enqueue(app, state="preparing", created=False)
     enqueue(app, state="completed", created=False, rating=True)
     assert not deliveries(app)
+
+
+def test_push_routing_skips_irrelevant_topics_and_never_fetches_order_items(app):
+    enqueue(app)
+    queries = []
+
+    def observe(conn, cursor, statement, params, context, many):
+        queries.append(statement.lower())
+
+    with app.state.db.sessions() as db:
+        rows = db.scalars(select(OutboxEvent).where(OutboxEvent.event_type == "order.created")).all()
+        kitchen, student = sorted(rows, key=lambda row: row.topic)
+        event.listen(app.state.db.engine, "before_cursor_execute", observe)
+        try:
+            enqueue_outbox_push(db, student)
+            for topic, state in ((student.topic, "preparing"), (kitchen.topic, "ready")):
+                enqueue_outbox_push(db, SimpleNamespace(event_type="order.updated", topic=topic,
+                                    data={**student.data, "status": state}))
+            assert not queries
+            enqueue_outbox_push(db, kitchen)
+            assert any("from orders" in q for q in queries)
+            assert not any("order_items" in q or "pickup_code" in q for q in queries)
+        finally:
+            event.remove(app.state.db.engine, "before_cursor_execute", observe)
 
 
 def test_missing_credentials_are_persisted_as_unconfigured_with_backoff(client, app):

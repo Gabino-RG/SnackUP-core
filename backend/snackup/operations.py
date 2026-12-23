@@ -395,7 +395,7 @@ def transition(db: Session, user: User, id: str, action: str, body: dict, reques
         validate_body("acceptOrder" if student else operation_ids[action], body)
     # A request authenticated before waiting must observe a committed account
     # or refresh-family revocation before changing state.
-    db.scalar(select(User).where(User.id == user.id).with_for_update(key_share=True).execution_options(populate_existing=True))
+    db.scalar(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
     user = current_user(request, db)
     require_student(user) if student else require_business(user)
     order = _order(db, user, id, student=student, lock=True)
@@ -443,8 +443,7 @@ def transition(db: Session, user: User, id: str, action: str, body: dict, reques
         # Cancellation does not change the business: KEY SHARE is sufficient
         # and can coexist with purchases' NO KEY UPDATE counter lock. Product
         # locks still serialize stock changes; Order prevents double returns.
-        db.scalar(select(Business).where(Business.id == order.business_id).with_for_update(read=True, key_share=True)
-                  .execution_options(populate_existing=True))
+        db.scalar(select(Business.id).where(Business.id == order.business_id).with_for_update(read=True, key_share=True))
         if not not_picked_up:
             # Revalidates after the final Product wait, before changing stock.
             _restore_stock(db, order, request)
@@ -587,7 +586,7 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     payload_hash = _order_request_hash(body, canonical=canonical)
     # Serializes retries by the same user even when the idempotency row does not yet exist.
     # PostgreSQL READ COMMITTED sees the first committed result after waiting on this lock.
-    db.scalar(select(User).where(User.id == user.id).with_for_update(key_share=True).execution_options(populate_existing=True))
+    db.scalar(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
     user = current_user(request, db)
     require(user.is_active and user.role == "user" and user.email_verified and user.approval_status == "approved",
             403, "FORBIDDEN", "La cuenta no está autorizada para comprar.")
@@ -607,8 +606,8 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     cart_rows = _reviewed_cart_rows(db, user.id, body.items, body.cartRows) if canonical and body.cartRows else []
     # Roster imports take this same User lock, so attribution is stable while
     # we hold it. Read it before locking the contended business/products.
-    academic = db.scalar(select(AcademicRecord).where(AcademicRecord.email == user.email,
-                         AcademicRecord.kind == "student", AcademicRecord.is_active.is_(True)))
+    institutional_id = db.scalar(select(AcademicRecord.institutional_id).where(
+        AcademicRecord.email == user.email, AcademicRecord.kind == "student", AcademicRecord.is_active.is_(True)))
     # Exclude catalog FOR UPDATE edits without queuing purchases/cancellations
     # on the business while a purchase is still waiting for its products.
     b = db.scalar(select(Business).where(Business.id == body.businessId).with_for_update(read=True, key_share=True)
@@ -662,7 +661,7 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
             409, "BUSINESS_CLOSED", "Ya pasó la hora de cierre del local.")
     scheduled = validate_schedule(b, body.scheduledPickupTime if canonical else None, now)
     values = dict(business_id=b.id, student_id=user.id, order_number=b.next_order_number - 1,
-                  customer_name=user.display_name, customer_institutional_id=academic.institutional_id if academic else None,
+                  customer_name=user.display_name, customer_institutional_id=institutional_id,
                   total=total, subtotal=total, created_at=now, updated_at=now,
                   version=1, status="pending", payment_method=body.paymentMethod if canonical else "cash",
                   payment_status="pay_at_pickup" if not canonical or body.paymentMethod == "Efectivo" else "unverified",

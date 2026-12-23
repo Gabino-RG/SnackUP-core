@@ -49,8 +49,12 @@ jobs:
           "$RUNNER_TEMP/caddy" version
           echo "CADDY_BIN=$RUNNER_TEMP/caddy" >> "$GITHUB_ENV"
       - name: Check known advisories against the exact dependency locks
+        id: audit
         run: python ../tools/audit_locked_dependencies.py --report reports/dependency-audit.json
       - name: Run the complete suite against disposable services
+        # Preserve a failed security gate and collect functional results too.
+        # Never run against missing services or after a cancelled setup.
+        if: ${{ !cancelled() && (steps.audit.outcome == 'success' || steps.audit.outcome == 'failure') }}
         run: |
           export SNACKUP_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
           python -m pytest -q --tb=short --junitxml=reports/backend.xml

@@ -337,12 +337,23 @@ def enqueue_outbox_push(db, row):
     if row.event_type not in {"order.created", "order.updated"} or not isinstance(row.data, dict):
         return
     data = row.data
-    if data.get("change") == "rating":
-        return
-    order = db.get(Order, data.get("id")) if isinstance(data.get("id"), str) else None
-    if order is None or data.get("businessId") != order.business_id:
+    if data.get("change") == "rating" or not isinstance(data.get("id"), str):
         return
     state = data.get("status")
+    # Each transition publishes to both topics. Avoid loading an order for
+    # a topic/state that can never notify anyone, including preparation.
+    if row.event_type == "order.created":
+        if row.topic != f"business:{data.get('businessId')}:orders":
+            return
+    elif state != "cancelled" and (state not in ("accepted", "ready", "completed")
+                                   or not row.topic.startswith("user:")):
+        return
+    # The complete Order would also load every item via selectin. Validate
+    # the exact owner and business against SQL before addressing any device.
+    order = db.execute(select(Order.id, Order.business_id, Order.student_id, Order.order_number,
+                              Order.cancelled_by, Order.cancelled_by_role).where(Order.id == data["id"])).first()
+    if order is None or data.get("businessId") != order.business_id:
+        return
     kitchen_topic = f"business:{order.business_id}:orders"
     user_topic = f"user:{order.student_id}:orders"
     recipients, title = [], None
