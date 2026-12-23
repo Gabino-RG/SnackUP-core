@@ -1,0 +1,105 @@
+{
+  "runs": [
+    {
+      "sourceSHA256": "be6ba3e7eb6146dfa3718fa982543de47b0205c270fd8a1776dde9211e549c2b",
+      "mode": "checkout",
+      "startedAt": "2026-12-23T03:26:43+00:00",
+      "versions": {
+        "python": "3.12.16",
+        "caddy": "v2.11.8",
+        "postgres": "17.11",
+        "redis": "7.4.11"
+      },
+      "postgresStopped": true,
+      "redisStopped": true,
+      "temporaryDirectoryRemoved": true,
+      "stage": "complete",
+      "gitBase": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+      "snapshotSHA256": "f53b6ec46b4d5d4388d0d1222768f1313600d51b16c47e380a7c7ac8d6d72025",
+      "isolatedPostgresVerified": true,
+      "isolatedRedisVerified": true,
+      "exitCode": 0,
+      "pytestSeconds": 239.718,
+      "counts": {
+        "passed": 120,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "localMailboxControl": {
+        "passed": 0,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selectedCaseNames": {},
+      "contracts": {
+        "canonicalOperations": 43,
+        "observedOperations": 19,
+        "responsesChecked": 609,
+        "extensions": {
+          "documentedOperations": 12,
+          "observedOperations": 4
+        }
+      },
+      "sourcesUnchangedDuringRun": false,
+      "passedExecutedTests": true,
+      "elapsedSeconds": 276.656,
+      "finishedAt": "2026-12-23T03:31:19+00:00"
+    },
+    {
+      "sourceSHA256": "dafc3147a3078b9a15f9d77a78ec19823bbc83c292e3a007319b2ffdb5ee7f25",
+      "mode": "checkout",
+      "startedAt": "2026-12-23T03:29:03+00:00",
+      "versions": {
+        "python": "3.12.16",
+        "caddy": "v2.11.8",
+        "postgres": "17.11",
+        "redis": "7.4.11"
+      },
+      "postgresStopped": true,
+      "redisStopped": true,
+      "temporaryDirectoryRemoved": true,
+      "stage": "complete",
+      "gitBase": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+      "snapshotSHA256": "bbf1e7df603abca2ef0d3d6c604911ef814d791a03193065797f0dd4c3f97cd7",
+      "isolatedPostgresVerified": true,
+      "isolatedRedisVerified": true,
+      "exitCode": 0,
+      "pytestSeconds": 11.297,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "localMailboxControl": {
+        "passed": 0,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selectedCaseNames": {
+        "passed": [
+          "test_interrupted_batch_preserves_reviewed_cart_voucher_and_number",
+          "test_invalid_order_text_can_be_corrected_without_consuming_key_or_stock",
+          "test_invalid_order_text_can_be_corrected_without_consuming_key_or_stock",
+          "test_mixed_stock_order_keeps_one_receipt_and_exact_item_snapshots"
+        ]
+      },
+      "contracts": {
+        "canonicalOperations": 43,
+        "observedOperations": 1,
+        "responsesChecked": 20,
+        "extensions": {
+          "documentedOperations": 12,
+          "observedOperations": 1
+        }
+      },
+      "sourcesUnchangedDuringRun": true,
+      "passedExecutedTests": true,
+      "elapsedSeconds": 23.922,
+      "finishedAt": "2026-12-23T03:29:27+00:00"
+    }
+  ]
+}

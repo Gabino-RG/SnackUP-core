@@ -1,0 +1,89 @@
+{
+  "sourceSHA256": "9fa9dd5e6afc046e344c9958328b730c251243783379fdfced09d325b87dfcf6",
+  "success": true,
+  "apiWorkers": 1,
+  "students": 2,
+  "operators": 1,
+  "isolated": true,
+  "verifiedTLS": true,
+  "transport": "HTTPS/WSS via Caddy, Python Socket.IO clients. No browser or Flutter.",
+  "services": "Temporary PostgreSQL, Redis, API, scheduler and Caddy",
+  "snapshot": "12817914652d7700dacc4f01828c4c1b7b8528cb39484601e0525455cc00b74c",
+  "base": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+  "lostResponse": {
+    "committedBeforeCut": true,
+    "responseBytesReceived": 0,
+    "concurrentReplays": 2,
+    "identical201s": true,
+    "changedPayloadRejected409": true,
+    "orders": 1,
+    "unitsReserved": 1
+  },
+  "backendRestart": {
+    "interruptedRequestStatus": 502,
+    "unavailableReadStatus": 502,
+    "batchReceiptLockObserved": true,
+    "pausedBeforeCommit": true,
+    "rolledBackWithoutGap": true,
+    "postgresqlAndRedisAlive": true,
+    "interruptedSeconds": 11.891,
+    "startupSeconds": 3.828,
+    "bothResubscribedAfterReadySeconds": 3.187
+  },
+  "replaysAfterRestart": {
+    "originalPurchaseUnchanged": true,
+    "interruptedPurchaseCreatedOnce": true,
+    "activeInKitchen": 2,
+    "consecutiveNumbers": true,
+    "uniqueHandoffNumbers": true
+  },
+  "studentOffline": {
+    "durationSeconds": 65.016,
+    "rejectedConnections": 9,
+    "resubscribeSeconds": 0.125,
+    "missedTransitions": 3,
+    "kitchenStayedConnected": true,
+    "recoveredReadyFromRest": true,
+    "recoveredChatFromRest": true,
+    "liveCompletionReceived": true
+  },
+  "realtime": {
+    "student": {
+      "connections": 3,
+      "acknowledged": 3,
+      "dropped": 2,
+      "failedReconnects": 11
+    },
+    "kitchen": {
+      "connections": 2,
+      "acknowledged": 2,
+      "dropped": 1,
+      "failedReconnects": 3
+    },
+    "duplicateEvents": 0,
+    "wrongOrderRecipients": 0
+  },
+  "sql": {
+    "orders": 2,
+    "idempotencyRecords": 2,
+    "validatedItemsAndReceipts": 2,
+    "inventoryBefore": 5,
+    "inventoryAfter": 4,
+    "completed": 1,
+    "cancelled": 1,
+    "versionsRecorded": 7,
+    "outboxPublished": 23,
+    "pendingOutbox": 0,
+    "deadlocks": 0,
+    "stockMismatch": 0,
+    "duplicatePurchases": 0
+  },
+  "elapsedSeconds": 103.235,
+  "httpStatus": {
+    "200": 14,
+    "201": 8,
+    "409": 1,
+    "502": 2
+  },
+  "privateWorkspaceRemoved": true
+}

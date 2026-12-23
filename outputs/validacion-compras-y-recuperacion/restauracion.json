@@ -1,0 +1,56 @@
+{
+  "rehearsal": {
+    "sourceSHA256": "e77e7b19e0c4c2e8d44ed561420ad470317df741d174ec947924715690ccccff",
+    "verified": true,
+    "utc": "2026-12-23T03:24:31+00:00",
+    "scope": "Windows native PostgreSQL + application TestClient + tar.gz, no Docker or systemd",
+    "stage": "complete",
+    "postgres": "17.11",
+    "sourceSnapshot": "928c9ef4569ef822353c1dc6cd800cc842367aa3d5f2a177f3fc38f328c55969",
+    "sourceViaAPI": {
+      "logins": 2,
+      "uploadedMedia": 1,
+      "orders": 1,
+      "units": 2
+    },
+    "separateClusters": true,
+    "tablesCompared": 30,
+    "rowsCompared": 19,
+    "allRowsMatched": true,
+    "allMediaBytesMatched": true,
+    "destinationRemoved": true,
+    "restore": {
+      "verified": true,
+      "tables": 30,
+      "migrations": 1,
+      "users": 2,
+      "businesses": 1,
+      "products": 1,
+      "orders": 1,
+      "items": 1,
+      "activeMedia": 1,
+      "restoredFiles": 1,
+      "extraFiles": 0,
+      "elapsedSeconds": 9.813
+    },
+    "changedArchiveRejected": true,
+    "activeMediaMissingRejected": true,
+    "sourceUnchanged": true,
+    "sourceRemoved": true,
+    "totalSeconds": 37.344
+  },
+  "tests": {
+    "sourceSHA256": "fe9928ff8667a806204fc6d3ba12676f8bbe9b76000bae9c5d320ff333f43aa6",
+    "utc": "2026-12-23T03:26:15+00:00",
+    "suite": "backend/tests/test_backup_bundle.py",
+    "platform": "Windows 11 / Git shell",
+    "counts": {
+      "passed": 14,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    "exitCode": 0,
+    "skippedReason": "GNU sha256sum not present in portable Windows shell"
+  }
+}

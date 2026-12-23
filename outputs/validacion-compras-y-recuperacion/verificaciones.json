@@ -1,0 +1,404 @@
+{
+  "commit": "82eae605c6bb33d8e013d731bdecd79a0e3aa51d",
+  "url": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/51257175375",
+  "conclusion": "failure",
+  "failureStep": "Check known advisories against the exact dependency locks",
+  "postgresql": {
+    "sourceSHA256": "a25db85210e814da215ff0e37989873e79c16315a61d8b50ba83bf4a4d4cd562",
+    "totals": {
+      "passed": 684,
+      "skipped": 33
+    },
+    "byFile": {
+      "test_admin": {
+        "passed": 14
+      },
+      "test_admission_fairness": {
+        "passed": 16
+      },
+      "test_backup_bundle": {
+        "passed": 17
+      },
+      "test_cli": {
+        "passed": 5
+      },
+      "test_contract": {
+        "passed": 2
+      },
+      "test_extensions_contract": {
+        "passed": 4
+      },
+      "test_identity": {
+        "passed": 42
+      },
+      "test_integration": {
+        "passed": 6
+      },
+      "test_integration_services": {
+        "passed": 28
+      },
+      "test_load_error_evidence": {
+        "passed": 25
+      },
+      "test_load_hardening": {
+        "passed": 14
+      },
+      "test_load_transport": {
+        "passed": 12
+      },
+      "test_local_mailbox_control": {
+        "skipped": 33
+      },
+      "test_monitor": {
+        "passed": 25
+      },
+      "test_operations": {
+        "passed": 12
+      },
+      "test_operations_concurrency": {
+        "passed": 5
+      },
+      "test_order_review_state": {
+        "passed": 5
+      },
+      "test_origin_configuration": {
+        "passed": 46
+      },
+      "test_pessimistic_limits": {
+        "passed": 37
+      },
+      "test_pessimistic_probe": {
+        "passed": 8
+      },
+      "test_pessimistic_suite": {
+        "passed": 41
+      },
+      "test_portal_isolation": {
+        "passed": 60
+      },
+      "test_production_preflight": {
+        "passed": 22
+      },
+      "test_security_review": {
+        "passed": 4
+      },
+      "test_services": {
+        "passed": 5
+      },
+      "test_unified_deploy": {
+        "passed": 12
+      },
+      "test_v32_concurrency": {
+        "passed": 24
+      },
+      "test_v32_features": {
+        "passed": 17
+      },
+      "test_v32_realtime": {
+        "passed": 8
+      },
+      "test_v3_admin": {
+        "passed": 8
+      },
+      "test_v3_contract": {
+        "passed": 5
+      },
+      "test_v3_devices": {
+        "passed": 17
+      },
+      "test_v3_identity": {
+        "passed": 14
+      },
+      "test_v3_migrations": {
+        "passed": 4
+      },
+      "test_v3_operations": {
+        "passed": 33
+      },
+      "test_v3_operations_concurrency": {
+        "passed": 13
+      },
+      "test_v3_push": {
+        "passed": 18
+      },
+      "test_v3_read_efficiency": {
+        "passed": 15
+      },
+      "test_v3_realtime": {
+        "passed": 25
+      },
+      "test_v3_reviews_media": {
+        "passed": 13
+      },
+      "test_v3_schema_reference": {
+        "passed": 3
+      }
+    }
+  },
+  "audit": {
+    "checkedAt": "2026-12-23T05:33:41.172251+00:00",
+    "complete": true,
+    "packageVersionsChecked": 209,
+    "findings": [
+      {
+        "ecosystem": "PyPI",
+        "name": "pillow",
+        "version": "13.0.0",
+        "lockfiles": [
+          "backend/requirements.lock"
+        ],
+        "id": "GHSA-rr9w-vmjp-9cg9",
+        "url": "https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9"
+      }
+    ]
+  },
+  "browsers": [
+    {
+      "browser": "chromium",
+      "version": "151.0.7922.34",
+      "portal": "alumnos",
+      "ok": true,
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "chromium",
+      "version": "151.0.7922.34",
+      "portal": "alumnos",
+      "ok": true,
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "chromium",
+      "version": "151.0.7922.34",
+      "portal": "cocina",
+      "ok": true,
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "chromium",
+      "version": "151.0.7922.34",
+      "portal": "cocina",
+      "ok": true,
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "chromium",
+      "version": "151.0.7922.34",
+      "portal": "administracion",
+      "ok": true,
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "chromium",
+      "version": "151.0.7922.34",
+      "portal": "administracion",
+      "ok": true,
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "portal": "alumnos",
+      "ok": true,
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "portal": "alumnos",
+      "ok": true,
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "portal": "cocina",
+      "ok": true,
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "portal": "cocina",
+      "ok": true,
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "portal": "administracion",
+      "ok": true,
+      "viewport": "pc",
+      "width": 1440,
+      "height": 1000,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "portal": "administracion",
+      "ok": true,
+      "viewport": "movil",
+      "width": 390,
+      "height": 844,
+      "navigationStatus": 200,
+      "optionsStatus": 200,
+      "ignoreHTTPSErrors": true
+    }
+  ],
+  "smoke": {
+    "success": true,
+    "checks": 42
+  },
+  "smoke-after-restart": {
+    "success": true,
+    "checks": 42
+  },
+  "windows": {
+    "sqlite-current": {
+      "sourceSHA256": "7ade5e19d82e429ae19c81f596c1320112df57f1d56dd9987920d490e0ab7c00",
+      "totals": {
+        "passed": 111,
+        "skipped": 7
+      },
+      "byFile": {
+        "test_v3_operations": {
+          "passed": 31,
+          "skipped": 2
+        },
+        "test_operations": {
+          "passed": 12
+        },
+        "test_v32_features": {
+          "passed": 17
+        },
+        "test_load_hardening": {
+          "passed": 12,
+          "skipped": 2
+        },
+        "test_backup_bundle": {
+          "skipped": 3,
+          "passed": 14
+        },
+        "test_monitor": {
+          "passed": 25
+        }
+      }
+    },
+    "security-current": {
+      "sourceSHA256": "c578ab2d4d184c1f7448ed75728f8c2dce5850a909048e1b62bb9251fbfefa1a",
+      "totals": {
+        "passed": 97,
+        "skipped": 2
+      },
+      "byFile": {
+        "test_portal_isolation": {
+          "passed": 60
+        },
+        "test_production_preflight": {
+          "passed": 22
+        },
+        "test_security_review": {
+          "passed": 4
+        },
+        "test_v3_reviews_media": {
+          "passed": 11,
+          "skipped": 2
+        }
+      }
+    },
+    "mailbox": {
+      "sourceSHA256": "cbdbf2558120cb907ebd074c776bef595340effbf585dd18c72d66e25e524aa7",
+      "totals": {
+        "passed": 33
+      },
+      "byFile": {
+        "test_local_mailbox_control": {
+          "passed": 33
+        }
+      }
+    },
+    "mailbox-final": {
+      "sourceSHA256": "805271868eae38edabeeb4f2cd1dc39175c3aae996d30675fb2e864c74045402",
+      "totals": {
+        "passed": 33
+      },
+      "byFile": {
+        "test_local_mailbox_control": {
+          "passed": 33
+        }
+      }
+    },
+    "socket-current": {
+      "sourceSHA256": "6bd6e277c7cbaf6e52f54054e398f49b56f5b1fe4195d649d09b2be6b12e87e8",
+      "totals": {
+        "passed": 73,
+        "skipped": 1
+      },
+      "byFile": {
+        "test_v3_realtime": {
+          "passed": 24,
+          "skipped": 1
+        },
+        "test_v32_realtime": {
+          "passed": 8
+        },
+        "test_pessimistic_suite": {
+          "passed": 41
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,493 @@
+{
+  "label": "topics03",
+  "reportSha256": "42ea1714adcd196a88c5a7e5c75569ce0f90b1eaa8156517636c6554b82edff2",
+  "snapshot": {
+    "gitBase": "07017bfee209289591170790fb58893b2670a7e4",
+    "snapshotSHA256": "1ee56ac4b0f892eb867bd7c26ac478faad933a84af2937082849d4345a0fa86a",
+    "startedAt": "2026-12-23T03:32:45.375896+00:00",
+    "finishedAt": "2026-12-23T05:19:02.092798+00:00",
+    "workers": 8,
+    "servicesRequestedLogicalCPUs": 8,
+    "configuration": {
+      "sqlPoolPerWorker": 8,
+      "sqlOverflowPerWorker": 3,
+      "writeConcurrencyPerWorker": 2,
+      "passwordConcurrencyPerWorker": 2,
+      "postgresql": "17.11, new disposable cluster with SCRAM",
+      "redis": "7.4.11, private loopback TCP",
+      "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+      "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+      "traffic": "real API + SQL + HTTPS/WSS, no Flutter browsers"
+    },
+    "backendIsSnapshotOfWorkingFiles": true,
+    "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+    "servicesAffinityBeforeStart": 21845,
+    "generatorAffinity": 16711680,
+    "childAffinity": {
+      "redis": 21845,
+      "api-0": 21845,
+      "api-1": 21845,
+      "api-2": 21845,
+      "api-3": 21845,
+      "api-4": 21845,
+      "api-5": 21845,
+      "api-6": 21845,
+      "api-7": 21845,
+      "jobs": 21845,
+      "caddy": 21845
+    },
+    "postgresAffinity": 21845
+  },
+  "cleanup": {
+    "caddy": "stopped",
+    "jobs": "stopped",
+    "api-7": "stopped",
+    "api-6": "stopped",
+    "api-5": "stopped",
+    "api-4": "stopped",
+    "api-3": "stopped",
+    "api-2": "stopped",
+    "api-1": "stopped",
+    "api-0": "stopped",
+    "redis": "stopped",
+    "postgres": "stopped",
+    "statsRows": 499,
+    "privateWorkspaceRemoved": true
+  },
+  "scenario": "student-topics",
+  "profile": "Windows native, isolated loopback, not a Linux constrained test",
+  "elapsedSeconds": 6328.453999999998,
+  "success": false,
+  "failures": {
+    "mixed_read HTTP failure": 1094,
+    "Collaboration probe: student opens order chat": 1,
+    "P9 create failed": 2,
+    "P9 transition error": 9,
+    "kitchen_stats HTTP failure": 1,
+    "Collaboration probe: kitchen sends chat reply": 2,
+    "P9 acceptance p95": 1,
+    "P9 creation p95": 1,
+    "Collaboration probe: chatRoundTrips matches selected orders": 1,
+    "Mixed unexpected WebSocket disconnect": 1,
+    "Incomplete active student cohort": 1,
+    "product missing, unexpected or duplicate delivery": 1,
+    "business missing, unexpected or duplicate delivery": 1,
+    "order missing, unexpected or duplicate delivery": 1,
+    "chat_open missing, unexpected or duplicate delivery": 1,
+    "chat_message missing, unexpected or duplicate delivery": 1,
+    "Mixed order event delivery mismatch": 1,
+    "Mixed stock publications differ from confirmed purchases": 1,
+    "Business publications differ from purchases and ratings": 1,
+    "Private chat deliveries differ from HTTP conversations": 1,
+    "Mixed read p95 >=750ms": 1,
+    "mixed_read internal/transport errors": 1,
+    "kitchen_create internal/transport errors": 1,
+    "probe_chat_open internal/transport errors": 1,
+    "kitchen_stats internal/transport errors": 1,
+    "probe_chat_kitchen_send internal/transport errors": 1,
+    "kitchen_transition internal/transport errors": 1,
+    "Not all arrivals created an order": 1
+  },
+  "details": {
+    "mixedConnections": 1000,
+    "mixedConfirmedSubscriptions": 1000,
+    "topicsPerStudent": 10,
+    "discoveredAccounts": 1000,
+    "created": 898,
+    "delivered": 895,
+    "collaboration": {
+      "selectedOrders": 20,
+      "chatRoundTrips": 17,
+      "selectedDelivered": 20,
+      "ratingsCreated": 20,
+      "ratingsVisibleToAdmin": 20,
+      "businessAggregatesVerified": 4,
+      "sampleEveryOrders": 31,
+      "sampleMaximum": 20,
+      "chatTransport": "real authenticated HTTP",
+      "ratingTransport": "real authenticated HTTP plus order.updated websocket",
+      "productRatingsIncluded": false
+    },
+    "administration": {
+      "cycles": 25,
+      "plannedSeconds": 600,
+      "requests": {
+        "admin_businesses": 25,
+        "admin_users": 25,
+        "admin_reviews": 25,
+        "kitchen_stats": 100
+      }
+    },
+    "integrity": {
+      "negativeStock": 0,
+      "duplicateNumbers": 0,
+      "duplicateCodes": 0,
+      "duplicateKeys": 0,
+      "inventoryMismatch": 0,
+      "pendingOutbox": 0,
+      "deadlocks": 0,
+      "orders": 899
+    },
+    "arrivals": [
+      {
+        "rate": 1.5,
+        "seconds": 600,
+        "launched": 900,
+        "elapsed": 6002.891000000003
+      }
+    ],
+    "studentDeliveries": {
+      "product": {
+        "publications": 899,
+        "expected": 899000,
+        "received": 436000,
+        "missing": 463000,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "business": {
+        "publications": 919,
+        "expected": 919000,
+        "received": 447000,
+        "missing": 472000,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "order": {
+        "publications": 3612,
+        "expected": 3612,
+        "received": 1555,
+        "missing": 2057,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "chat_open": {
+        "publications": 20,
+        "expected": 20,
+        "received": 14,
+        "missing": 6,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "chat_message": {
+        "publications": 36,
+        "expected": 36,
+        "received": 28,
+        "missing": 8,
+        "unexpected": 0,
+        "duplicate": 0
+      }
+    },
+    "eventAnomalies": {},
+    "steadySeconds": 600,
+    "elapsedIncludingDrainSeconds": 6309.765999999996,
+    "mixedWebSockets": {
+      "startedUtc": "2026-12-23T03:33:43.050854+00:00",
+      "workloadStartMs": 8125,
+      "peakActive": 1000,
+      "activeAtWorkloadStart": 1000,
+      "activeBeforeCleanup": 0,
+      "unexpectedDisconnects": 1000,
+      "disconnectReasons": {
+        "transport_error": 1000
+      },
+      "cleanupDisconnects": 0,
+      "firstLastDisconnectMs": [
+        324766,
+        325329
+      ],
+      "measurements": 125,
+      "minimumActiveAfterRamp": 0
+    }
+  },
+  "metrics": {
+    "mixed_subscriber_identity": {
+      "count": 1000,
+      "p50Ms": 48.174,
+      "p95Ms": 97.23,
+      "p99Ms": 186.819,
+      "status": {
+        "200": 1000
+      },
+      "errorCodes": {}
+    },
+    "student_discovery": {
+      "count": 1000,
+      "p50Ms": 33.504,
+      "p95Ms": 64.024,
+      "p99Ms": 155.799,
+      "status": {
+        "200": 1000
+      },
+      "errorCodes": {}
+    },
+    "admin_businesses": {
+      "count": 25,
+      "p50Ms": 185.879,
+      "p95Ms": 751.381,
+      "p99Ms": 1457.741,
+      "status": {
+        "200": 25
+      },
+      "errorCodes": {}
+    },
+    "kitchen_read": {
+      "count": 1879,
+      "p50Ms": 23.22,
+      "p95Ms": 670.364,
+      "p99Ms": 1171.517,
+      "status": {
+        "200": 1879
+      },
+      "errorCodes": {}
+    },
+    "mixed_read": {
+      "count": 107643,
+      "p50Ms": 198.051,
+      "p95Ms": 912.554,
+      "p99Ms": 15702.178,
+      "status": {
+        "200": 106549,
+        "0": 1093,
+        "401": 1
+      },
+      "errorCodes": {}
+    },
+    "kitchen_create": {
+      "count": 900,
+      "p50Ms": 551.975,
+      "p95Ms": 3175.151,
+      "p99Ms": 3631.476,
+      "status": {
+        "201": 898,
+        "0": 2
+      },
+      "errorCodes": {}
+    },
+    "admin_users": {
+      "count": 25,
+      "p50Ms": 302.31,
+      "p95Ms": 784.798,
+      "p99Ms": 899.841,
+      "status": {
+        "200": 25
+      },
+      "errorCodes": {}
+    },
+    "mixed_business_event": {
+      "count": 447000,
+      "p50Ms": 243.148,
+      "p95Ms": 652.793,
+      "p99Ms": 948.226,
+      "status": {},
+      "errorCodes": {}
+    },
+    "mixed_product_event": {
+      "count": 436000,
+      "p50Ms": 383.67,
+      "p95Ms": 797.823,
+      "p99Ms": 1282.895,
+      "status": {},
+      "errorCodes": {}
+    },
+    "admin_reviews": {
+      "count": 25,
+      "p50Ms": 181.918,
+      "p95Ms": 582.525,
+      "p99Ms": 738.308,
+      "status": {
+        "200": 25
+      },
+      "errorCodes": {}
+    },
+    "mixed_chat_open_event": {
+      "count": 14,
+      "p50Ms": 146.126,
+      "p95Ms": 483.274,
+      "p99Ms": 483.274,
+      "status": {},
+      "errorCodes": {}
+    },
+    "probe_chat_open": {
+      "count": 20,
+      "p50Ms": 316.57,
+      "p95Ms": 3038.105,
+      "p99Ms": 25920.631,
+      "status": {
+        "200": 19,
+        "0": 1
+      },
+      "errorCodes": {}
+    },
+    "kitchen_stats": {
+      "count": 100,
+      "p50Ms": 204.408,
+      "p95Ms": 949.508,
+      "p99Ms": 15016.16,
+      "status": {
+        "200": 99,
+        "0": 1
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_student_send": {
+      "count": 19,
+      "p50Ms": 164.364,
+      "p95Ms": 2094.987,
+      "p99Ms": 2094.987,
+      "status": {
+        "201": 19
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_kitchen_read": {
+      "count": 19,
+      "p50Ms": 86.807,
+      "p95Ms": 1560.072,
+      "p99Ms": 1560.072,
+      "status": {
+        "200": 19
+      },
+      "errorCodes": {}
+    },
+    "mixed_chat_message_event": {
+      "count": 28,
+      "p50Ms": 192.851,
+      "p95Ms": 1280.619,
+      "p99Ms": 1587.194,
+      "status": {},
+      "errorCodes": {}
+    },
+    "probe_chat_kitchen_send": {
+      "count": 19,
+      "p50Ms": 181.477,
+      "p95Ms": 5668559.928,
+      "p99Ms": 5668559.928,
+      "status": {
+        "201": 17,
+        "0": 1,
+        "429": 1
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_student_read": {
+      "count": 17,
+      "p50Ms": 160.137,
+      "p95Ms": 690.89,
+      "p99Ms": 690.89,
+      "status": {
+        "200": 17
+      },
+      "errorCodes": {}
+    },
+    "kitchen_transition": {
+      "count": 6479,
+      "p50Ms": 41.298,
+      "p95Ms": 434.615,
+      "p99Ms": 814.964,
+      "status": {
+        "200": 3588,
+        "409": 2882,
+        "0": 9
+      },
+      "errorCodes": {}
+    },
+    "mixed_order_event": {
+      "count": 1555,
+      "p50Ms": 198.305,
+      "p95Ms": 679.858,
+      "p99Ms": 1097.489,
+      "status": {},
+      "errorCodes": {}
+    },
+    "student_read": {
+      "count": 11702,
+      "p50Ms": 359.644,
+      "p95Ms": 1023.571,
+      "p99Ms": 2394.235,
+      "status": {
+        "200": 11702
+      },
+      "errorCodes": {}
+    },
+    "probe_student_rating": {
+      "count": 20,
+      "p50Ms": 92.323,
+      "p95Ms": 458.087,
+      "p99Ms": 532.727,
+      "status": {
+        "201": 20
+      },
+      "errorCodes": {}
+    },
+    "probe_student_rated_order": {
+      "count": 20,
+      "p50Ms": 95.17,
+      "p95Ms": 682.693,
+      "p99Ms": 682.922,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "probe_admin_reviews": {
+      "count": 20,
+      "p50Ms": 73.046,
+      "p95Ms": 930.088,
+      "p99Ms": 967.17,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "refresh": {
+      "count": 694,
+      "p50Ms": 4995.294,
+      "p95Ms": 7889.064,
+      "p99Ms": 8180.356,
+      "status": {
+        "200": 694
+      },
+      "errorCodes": {}
+    },
+    "acceptance": {
+      "count": 898,
+      "p50Ms": 6270.548,
+      "p95Ms": 5674149.564,
+      "p99Ms": 5676997.191,
+      "status": {},
+      "errorCodes": {}
+    },
+    "probe_admin_rating_aggregate": {
+      "count": 4,
+      "p50Ms": 7.93,
+      "p95Ms": 9.692,
+      "p99Ms": 9.692,
+      "status": {
+        "200": 4
+      },
+      "errorCodes": {}
+    }
+  },
+  "observedGatewaySamplesIncludingTeardown": {
+    "observedRows": 499,
+    "observedCounts": {
+      "connected": 1000,
+      "checked": 907197,
+      "authorized": 907197,
+      "transport_transport_close": 1000
+    },
+    "observedPeaks": {
+      "queue": 9,
+      "batchSize": 126,
+      "validationMs": 23984.0,
+      "validationWaitMs": 16.0
+    },
+    "maxLagMs": 23625.0,
+    "unresponsiveTaskSamples": 0
+  },
+  "comparedWith": "07017bfee209289591170790fb58893b2670a7e4",
+  "sourceManifestSHA256": "268537b800691c1ba9a9914b6428abdb72a7fcb7a11deb719f9d1b1e19887b5f",
+  "differencesFromPublishedBackendFiles": [],
+  "matchesAllPublishedRuntimeFiles": true
+}

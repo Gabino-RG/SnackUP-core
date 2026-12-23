@@ -1,0 +1,70 @@
+{
+  "checks": {
+    "sourceSHA256": "814040b3cbe244ee0150f7cf4b2324181b550b090cdf93d80dc4daaf0ab550fd",
+    "python": "3.12.16",
+    "pillow": "13.0.0",
+    "lockMatches": 85,
+    "pipCheck": "No broken requirements found.",
+    "commit": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+    "lockLFsha256": "57b33068dfa5a12145886049fa352b14aed7b17ca88989cf56c32d797f2a2787",
+    "database": "SQLite, distinct temporary files",
+    "isolatedVenv": true,
+    "started": "2026-12-23T03:21:00.242112+00:00",
+    "exitCode": 0,
+    "finished": "2026-12-23T03:23:18.817208+00:00",
+    "counts": {
+      "passed": 93,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "selected": [
+      "test_portal_isolation.py",
+      "test_security_review.py",
+      "test_v3_reviews_media.py::test_media_owned_avatar_attachment_and_deletion",
+      "test_v3_reviews_media.py::test_media_purpose_scope_real_mime_and_limit",
+      "test_v3_reviews_media.py::test_unsupported_format_is_rejected_before_its_parser_runs",
+      "test_v3_reviews_media.py::test_supported_upload_formats_remain_usable",
+      "test_v3_reviews_media.py::test_exif_orientation_is_applied_and_private_metadata_is_removed",
+      "test_v3_reviews_media.py::test_failed_metadata_transaction_removes_staged_image",
+      "test_operations.py::test_legacy_media_rejects_unsupported_format_before_decoder",
+      "test_operations.py::test_media_real_image_is_reencoded_and_mime_spoof_rejected",
+      "test_v32_features.py::test_business_cover_media_cannot_be_deleted_while_referenced",
+      "test_load_hardening.py::test_http_authorization_joins_session_roster_and_business_in_one_query",
+      "test_load_hardening.py::test_batched_socket_auth_uses_constant_queries_and_observes_revocation",
+      "test_v3_realtime.py::test_private_rooms_cannot_cross_user_business_or_role",
+      "test_v3_realtime.py::test_expired_handshake_and_revoked_before_emit_fail_closed",
+      "test_v3_realtime.py::test_batch_delivery_is_exact_and_rechecks_each_recipient",
+      "test_v3_realtime.py::test_batch_fails_closed_when_authorization_unavailable",
+      "test_v3_realtime.py::test_periodic_revocation_disconnects_an_idle_connection",
+      "test_v3_admin.py::test_v3_student_suspension_preserves_role_and_revokes_session",
+      "test_identity.py::test_staff_roster_status_is_checked_even_without_prior_session_revocation",
+      "test_image_allowlist_qa.py"
+    ]
+  },
+  "osv": {
+    "sourceSHA256": "06e86f0387fe52cd6229533994066ca482111c74919bb7565a0f3cc306a417c9",
+    "checkedAt": "2026-12-23T03:11:54.689710+00:00",
+    "complete": true,
+    "source": "https://google.github.io/osv.dev/post-v1-querybatch/",
+    "scope": "Known OSV advisories for exact PyPI/Pub lock entries; excludes SDK/OS/container packages and unknown vulnerabilities",
+    "lockSha256": {
+      "backend/requirements.lock": "3f6aaf33aeb9e6534af5ac9855a25c49e7fdf0414e73f606ebf35cded3a4f2ee",
+      "pubspec.lock": "44fc725b51efcd3a1f29426e86dc7cacfa382ba11d82ca6e7b443b8fa011d473",
+      "app/pubspec.lock": "2c63ae17e113e5096a926ee35ae4f8e650486a4e22a531274832260c10b319aa"
+    },
+    "packageVersionsChecked": 209,
+    "findings": [
+      {
+        "ecosystem": "PyPI",
+        "name": "pillow",
+        "version": "13.0.0",
+        "lockfiles": [
+          "backend/requirements.lock"
+        ],
+        "id": "GHSA-rr9w-vmjp-9cg9",
+        "url": "https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9"
+      }
+    ]
+  }
+}

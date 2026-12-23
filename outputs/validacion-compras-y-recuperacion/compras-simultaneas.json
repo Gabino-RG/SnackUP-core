@@ -1,0 +1,770 @@
+{
+  "runs": [
+    {
+      "label": "burst06",
+      "reportSha256": "f6418e440cfd1499ed4cc138ac41dd6f9c560ebe4ddb1b4caa18dbf5c91c6280",
+      "snapshot": {
+        "gitBase": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+        "snapshotSHA256": "94ab8ccd191453c0ac50d46cf619f225bcd7d1796997b811469a57832d1cfe4e",
+        "startedAt": "2026-12-23T03:21:14.666347+00:00",
+        "finishedAt": "2026-12-23T03:22:57.884030+00:00",
+        "workers": 8,
+        "servicesRequestedLogicalCPUs": 8,
+        "configuration": {
+          "sqlPoolPerWorker": 8,
+          "sqlOverflowPerWorker": 3,
+          "writeConcurrencyPerWorker": 2,
+          "passwordConcurrencyPerWorker": 2,
+          "postgresql": "17.11, new disposable cluster with SCRAM",
+          "redis": "7.4.11, private loopback TCP",
+          "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+          "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+          "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+        },
+        "backendIsSnapshotOfWorkingFiles": true,
+        "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+        "servicesAffinityBeforeStart": 21845,
+        "generatorAffinity": 16711680,
+        "childAffinity": {
+          "redis": 21845,
+          "api-0": 21845,
+          "api-1": 21845,
+          "api-2": 21845,
+          "api-3": 21845,
+          "api-4": 21845,
+          "api-5": 21845,
+          "api-6": 21845,
+          "api-7": 21845,
+          "jobs": 21845,
+          "caddy": 21845
+        },
+        "postgresAffinity": 21845
+      },
+      "cleanup": {
+        "caddy": "stopped",
+        "jobs": "stopped",
+        "api-7": "stopped",
+        "api-6": "stopped",
+        "api-5": "stopped",
+        "api-4": "stopped",
+        "api-3": "stopped",
+        "api-2": "stopped",
+        "api-1": "stopped",
+        "api-0": "stopped",
+        "redis": "stopped",
+        "postgres": "stopped",
+        "statsRows": 0,
+        "privateWorkspaceRemoved": true
+      },
+      "scenario": "burst",
+      "profile": "Windows native, isolated loopback, not a Linux constrained test",
+      "elapsedSeconds": 33.82800000000134,
+      "success": false,
+      "failures": {
+        "Burst first-attempt error rate >=1%": 1,
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "details": {
+        "integrity": {
+          "negativeStock": 0,
+          "duplicateNumbers": 0,
+          "duplicateCodes": 0,
+          "duplicateKeys": 0,
+          "inventoryMismatch": 0,
+          "pendingOutbox": 0,
+          "deadlocks": 0,
+          "orders": 1000
+        },
+        "burst": {
+          "intents": 1000,
+          "firstAttempt": {
+            "attempts": 1000,
+            "status": {
+              "201": 777,
+              "503": 223
+            },
+            "successfulBodies": 777,
+            "successfulOrderIds": 777
+          },
+          "automaticRetry": {
+            "attempts": 223,
+            "status": {
+              "201": 223
+            },
+            "successfulBodies": 223,
+            "successfulOrderIds": 223
+          },
+          "confirmedAfterAutomaticPolicy": 1000,
+          "unconfirmedBeforeManualRecovery": 0,
+          "automaticRetryLimit": 1,
+          "retryAfterMaximumSeconds": 5,
+          "jitterMaximumSeconds": 1.499,
+          "unresolvedAfterManualRecovery": 0,
+          "manualRecoveryBudgetSeconds": 300,
+          "confirmedIncludingManual": 1000,
+          "uniqueConfirmedOrderIds": 1000,
+          "sqlOrdersBeforeCancellation": 1000
+        },
+        "cleanup": [
+          {
+            "intended": 1000,
+            "confirmed": 1000,
+            "maximumAttempts": 3,
+            "concurrency": 4
+          }
+        ]
+      },
+      "metrics": {
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 6758.172,
+          "p95Ms": 8402.392,
+          "p99Ms": 8521.152,
+          "status": {
+            "201": 777,
+            "503": 223
+          },
+          "errorCodes": {
+            "SERVICE_BUSY": 223
+          }
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 6766.0,
+          "p95Ms": 10594.0,
+          "p99Ms": 10813.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_automatic_retry": {
+          "count": 223,
+          "p50Ms": 87.37,
+          "p95Ms": 203.783,
+          "p99Ms": 260.28,
+          "status": {
+            "201": 223
+          },
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 35.331,
+          "p95Ms": 65.858,
+          "p99Ms": 103.438,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "comparedWith": "07017bfee209289591170790fb58893b2670a7e4",
+      "sourceManifestSHA256": "f1ef17e68f5e2458fe7254d16aecc4cc36b4775e64c713c78797c6809a2f7cbe",
+      "differencesFromPublishedBackendFiles": [
+        "snackup/operations.py",
+        "snackup/db.py",
+        "snackup/checkout_pg.py"
+      ],
+      "matchesAllPublishedRuntimeFiles": false
+    },
+    {
+      "label": "burst07",
+      "reportSha256": "f6fbc2a8d77164c1ae53fc14e4d8d9e4cf2a7ca6b0c6b014f41074eecb83599f",
+      "snapshot": {
+        "gitBase": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+        "snapshotSHA256": "12817914652d7700dacc4f01828c4c1b7b8528cb39484601e0525455cc00b74c",
+        "startedAt": "2026-12-23T03:24:56.852969+00:00",
+        "finishedAt": "2026-12-23T03:26:40.786788+00:00",
+        "workers": 8,
+        "servicesRequestedLogicalCPUs": 8,
+        "configuration": {
+          "sqlPoolPerWorker": 8,
+          "sqlOverflowPerWorker": 3,
+          "writeConcurrencyPerWorker": 2,
+          "passwordConcurrencyPerWorker": 2,
+          "postgresql": "17.11, new disposable cluster with SCRAM",
+          "redis": "7.4.11, private loopback TCP",
+          "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+          "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+          "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+        },
+        "backendIsSnapshotOfWorkingFiles": true,
+        "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+        "servicesAffinityBeforeStart": 21845,
+        "generatorAffinity": 16711680,
+        "childAffinity": {
+          "redis": 21845,
+          "api-0": 21845,
+          "api-1": 21845,
+          "api-2": 21845,
+          "api-3": 21845,
+          "api-4": 21845,
+          "api-5": 21845,
+          "api-6": 21845,
+          "api-7": 21845,
+          "jobs": 21845,
+          "caddy": 21845
+        },
+        "postgresAffinity": 21845
+      },
+      "cleanup": {
+        "caddy": "stopped",
+        "jobs": "stopped",
+        "api-7": "stopped",
+        "api-6": "stopped",
+        "api-5": "stopped",
+        "api-4": "stopped",
+        "api-3": "stopped",
+        "api-2": "stopped",
+        "api-1": "stopped",
+        "api-0": "stopped",
+        "redis": "stopped",
+        "postgres": "stopped",
+        "statsRows": 0,
+        "privateWorkspaceRemoved": true
+      },
+      "scenario": "burst",
+      "profile": "Windows native, isolated loopback, not a Linux constrained test",
+      "elapsedSeconds": 32.11000000000058,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "details": {
+        "integrity": {
+          "negativeStock": 0,
+          "duplicateNumbers": 0,
+          "duplicateCodes": 0,
+          "duplicateKeys": 0,
+          "inventoryMismatch": 0,
+          "pendingOutbox": 0,
+          "deadlocks": 0,
+          "orders": 1000
+        },
+        "burst": {
+          "intents": 1000,
+          "firstAttempt": {
+            "attempts": 1000,
+            "status": {
+              "201": 1000
+            },
+            "successfulBodies": 1000,
+            "successfulOrderIds": 1000
+          },
+          "automaticRetry": {
+            "attempts": 0,
+            "status": {},
+            "successfulBodies": 0,
+            "successfulOrderIds": 0
+          },
+          "confirmedAfterAutomaticPolicy": 1000,
+          "unconfirmedBeforeManualRecovery": 0,
+          "automaticRetryLimit": 1,
+          "retryAfterMaximumSeconds": 5,
+          "jitterMaximumSeconds": 1.499,
+          "unresolvedAfterManualRecovery": 0,
+          "manualRecoveryBudgetSeconds": 300,
+          "confirmedIncludingManual": 1000,
+          "uniqueConfirmedOrderIds": 1000,
+          "sqlOrdersBeforeCancellation": 1000
+        },
+        "cleanup": [
+          {
+            "intended": 1000,
+            "confirmed": 1000,
+            "maximumAttempts": 3,
+            "concurrency": 4
+          }
+        ]
+      },
+      "metrics": {
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 5368.108,
+          "p95Ms": 6844.312,
+          "p99Ms": 7106.231,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 5375.0,
+          "p95Ms": 6843.0,
+          "p99Ms": 7109.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 32.798,
+          "p95Ms": 49.341,
+          "p99Ms": 76.567,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "comparedWith": "07017bfee209289591170790fb58893b2670a7e4",
+      "sourceManifestSHA256": "5f19923b1f2ccd3ce5b213d446a8c1187b49a5ac786ccf160f912d864d7d1e3c",
+      "differencesFromPublishedBackendFiles": [
+        "snackup/operations.py",
+        "snackup/db.py"
+      ],
+      "matchesAllPublishedRuntimeFiles": false
+    },
+    {
+      "label": "burst08",
+      "reportSha256": "43400d856878cc000516cfbb3a586c88e282f2b54935d599f85c5aaf1153fda9",
+      "snapshot": {
+        "gitBase": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+        "snapshotSHA256": "1ee56ac4b0f892eb867bd7c26ac478faad933a84af2937082849d4345a0fa86a",
+        "startedAt": "2026-12-23T03:29:00.047150+00:00",
+        "finishedAt": "2026-12-23T03:30:47.335090+00:00",
+        "workers": 8,
+        "servicesRequestedLogicalCPUs": 8,
+        "configuration": {
+          "sqlPoolPerWorker": 8,
+          "sqlOverflowPerWorker": 3,
+          "writeConcurrencyPerWorker": 2,
+          "passwordConcurrencyPerWorker": 2,
+          "postgresql": "17.11, new disposable cluster with SCRAM",
+          "redis": "7.4.11, private loopback TCP",
+          "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+          "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+          "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+        },
+        "backendIsSnapshotOfWorkingFiles": true,
+        "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+        "servicesAffinityBeforeStart": 21845,
+        "generatorAffinity": 16711680,
+        "childAffinity": {
+          "redis": 21845,
+          "api-0": 21845,
+          "api-1": 21845,
+          "api-2": 21845,
+          "api-3": 21845,
+          "api-4": 21845,
+          "api-5": 21845,
+          "api-6": 21845,
+          "api-7": 21845,
+          "jobs": 21845,
+          "caddy": 21845
+        },
+        "postgresAffinity": 21845
+      },
+      "cleanup": {
+        "caddy": "stopped",
+        "jobs": "stopped",
+        "api-7": "stopped",
+        "api-6": "stopped",
+        "api-5": "stopped",
+        "api-4": "stopped",
+        "api-3": "stopped",
+        "api-2": "stopped",
+        "api-1": "stopped",
+        "api-0": "stopped",
+        "redis": "stopped",
+        "postgres": "stopped",
+        "statsRows": 0,
+        "privateWorkspaceRemoved": true
+      },
+      "scenario": "burst",
+      "profile": "Windows native, isolated loopback, not a Linux constrained test",
+      "elapsedSeconds": 36.43699999999808,
+      "success": false,
+      "failures": {
+        "Burst first-attempt error rate >=1%": 1,
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "details": {
+        "integrity": {
+          "negativeStock": 0,
+          "duplicateNumbers": 0,
+          "duplicateCodes": 0,
+          "duplicateKeys": 0,
+          "inventoryMismatch": 0,
+          "pendingOutbox": 0,
+          "deadlocks": 0,
+          "orders": 1000
+        },
+        "burst": {
+          "intents": 1000,
+          "firstAttempt": {
+            "attempts": 1000,
+            "status": {
+              "201": 957,
+              "503": 43
+            },
+            "successfulBodies": 957,
+            "successfulOrderIds": 957
+          },
+          "automaticRetry": {
+            "attempts": 43,
+            "status": {
+              "201": 43
+            },
+            "successfulBodies": 43,
+            "successfulOrderIds": 43
+          },
+          "confirmedAfterAutomaticPolicy": 1000,
+          "unconfirmedBeforeManualRecovery": 0,
+          "automaticRetryLimit": 1,
+          "retryAfterMaximumSeconds": 5,
+          "jitterMaximumSeconds": 1.499,
+          "unresolvedAfterManualRecovery": 0,
+          "manualRecoveryBudgetSeconds": 300,
+          "confirmedIncludingManual": 1000,
+          "uniqueConfirmedOrderIds": 1000,
+          "sqlOrdersBeforeCancellation": 1000
+        },
+        "cleanup": [
+          {
+            "intended": 1000,
+            "confirmed": 1000,
+            "maximumAttempts": 3,
+            "concurrency": 4
+          }
+        ]
+      },
+      "metrics": {
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 6992.405,
+          "p95Ms": 8875.841,
+          "p99Ms": 8923.655,
+          "status": {
+            "201": 957,
+            "503": 43
+          },
+          "errorCodes": {
+            "SERVICE_BUSY": 43
+          }
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 6984.0,
+          "p95Ms": 8937.0,
+          "p99Ms": 10969.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_automatic_retry": {
+          "count": 43,
+          "p50Ms": 31.391,
+          "p95Ms": 64.545,
+          "p99Ms": 76.465,
+          "status": {
+            "201": 43
+          },
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 35.161,
+          "p95Ms": 55.891,
+          "p99Ms": 81.08,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "comparedWith": "07017bfee209289591170790fb58893b2670a7e4",
+      "sourceManifestSHA256": "268537b800691c1ba9a9914b6428abdb72a7fcb7a11deb719f9d1b1e19887b5f",
+      "differencesFromPublishedBackendFiles": [],
+      "matchesAllPublishedRuntimeFiles": true
+    },
+    {
+      "label": "burst09",
+      "reportSha256": "5608af26c2dcb152cfad9ffc06420437b2a936eed87291df118aa15b22c9990c",
+      "snapshot": {
+        "gitBase": "bb8da2c383cb58d49fa75516d8e1925f1e8f3d59",
+        "snapshotSHA256": "1ee56ac4b0f892eb867bd7c26ac478faad933a84af2937082849d4345a0fa86a",
+        "startedAt": "2026-12-23T03:31:04.761077+00:00",
+        "finishedAt": "2026-12-23T03:32:43.253310+00:00",
+        "workers": 8,
+        "servicesRequestedLogicalCPUs": 8,
+        "configuration": {
+          "sqlPoolPerWorker": 8,
+          "sqlOverflowPerWorker": 3,
+          "writeConcurrencyPerWorker": 2,
+          "passwordConcurrencyPerWorker": 2,
+          "postgresql": "17.11, new disposable cluster with SCRAM",
+          "redis": "7.4.11, private loopback TCP",
+          "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+          "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+          "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+        },
+        "backendIsSnapshotOfWorkingFiles": true,
+        "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+        "servicesAffinityBeforeStart": 21845,
+        "generatorAffinity": 16711680,
+        "childAffinity": {
+          "redis": 21845,
+          "api-0": 21845,
+          "api-1": 21845,
+          "api-2": 21845,
+          "api-3": 21845,
+          "api-4": 21845,
+          "api-5": 21845,
+          "api-6": 21845,
+          "api-7": 21845,
+          "jobs": 21845,
+          "caddy": 21845
+        },
+        "postgresAffinity": 21845
+      },
+      "cleanup": {
+        "caddy": "stopped",
+        "jobs": "stopped",
+        "api-7": "stopped",
+        "api-6": "stopped",
+        "api-5": "stopped",
+        "api-4": "stopped",
+        "api-3": "stopped",
+        "api-2": "stopped",
+        "api-1": "stopped",
+        "api-0": "stopped",
+        "redis": "stopped",
+        "postgres": "stopped",
+        "statsRows": 0,
+        "privateWorkspaceRemoved": true
+      },
+      "scenario": "burst",
+      "profile": "Windows native, isolated loopback, not a Linux constrained test",
+      "elapsedSeconds": 26.014999999999418,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "details": {
+        "integrity": {
+          "negativeStock": 0,
+          "duplicateNumbers": 0,
+          "duplicateCodes": 0,
+          "duplicateKeys": 0,
+          "inventoryMismatch": 0,
+          "pendingOutbox": 0,
+          "deadlocks": 0,
+          "orders": 1000
+        },
+        "burst": {
+          "intents": 1000,
+          "firstAttempt": {
+            "attempts": 1000,
+            "status": {
+              "201": 1000
+            },
+            "successfulBodies": 1000,
+            "successfulOrderIds": 1000
+          },
+          "automaticRetry": {
+            "attempts": 0,
+            "status": {},
+            "successfulBodies": 0,
+            "successfulOrderIds": 0
+          },
+          "confirmedAfterAutomaticPolicy": 1000,
+          "unconfirmedBeforeManualRecovery": 0,
+          "automaticRetryLimit": 1,
+          "retryAfterMaximumSeconds": 5,
+          "jitterMaximumSeconds": 1.499,
+          "unresolvedAfterManualRecovery": 0,
+          "manualRecoveryBudgetSeconds": 300,
+          "confirmedIncludingManual": 1000,
+          "uniqueConfirmedOrderIds": 1000,
+          "sqlOrdersBeforeCancellation": 1000
+        },
+        "cleanup": [
+          {
+            "intended": 1000,
+            "confirmed": 1000,
+            "maximumAttempts": 3,
+            "concurrency": 4
+          }
+        ]
+      },
+      "metrics": {
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 4594.976,
+          "p95Ms": 6132.899,
+          "p99Ms": 6338.103,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 4594.0,
+          "p95Ms": 6140.0,
+          "p99Ms": 6344.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 20.483,
+          "p95Ms": 36.403,
+          "p99Ms": 51.361,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "comparedWith": "07017bfee209289591170790fb58893b2670a7e4",
+      "sourceManifestSHA256": "268537b800691c1ba9a9914b6428abdb72a7fcb7a11deb719f9d1b1e19887b5f",
+      "differencesFromPublishedBackendFiles": [],
+      "matchesAllPublishedRuntimeFiles": true
+    },
+    {
+      "label": "burst10",
+      "reportSha256": "8a3b7718db1622e41b22dd76a8b68fb6daaf39a0b55573f862822f57d241ddc7",
+      "snapshot": {
+        "gitBase": "07017bfee209289591170790fb58893b2670a7e4",
+        "snapshotSHA256": "1ee56ac4b0f892eb867bd7c26ac478faad933a84af2937082849d4345a0fa86a",
+        "startedAt": "2026-12-23T05:19:03.194320+00:00",
+        "finishedAt": "2026-12-23T05:19:54.783000+00:00",
+        "workers": 8,
+        "servicesRequestedLogicalCPUs": 8,
+        "configuration": {
+          "sqlPoolPerWorker": 8,
+          "sqlOverflowPerWorker": 3,
+          "writeConcurrencyPerWorker": 2,
+          "passwordConcurrencyPerWorker": 2,
+          "postgresql": "17.11, new disposable cluster with SCRAM",
+          "redis": "7.4.11, private loopback TCP",
+          "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+          "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+          "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+        },
+        "backendIsSnapshotOfWorkingFiles": true,
+        "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+        "servicesAffinityBeforeStart": 21845,
+        "generatorAffinity": 16711680,
+        "childAffinity": {
+          "redis": 21845,
+          "api-0": 21845,
+          "api-1": 21845,
+          "api-2": 21845,
+          "api-3": 21845,
+          "api-4": 21845,
+          "api-5": 21845,
+          "api-6": 21845,
+          "api-7": 21845,
+          "jobs": 21845,
+          "caddy": 21845
+        },
+        "postgresAffinity": 21845
+      },
+      "cleanup": {
+        "caddy": "stopped",
+        "jobs": "stopped",
+        "api-7": "stopped",
+        "api-6": "stopped",
+        "api-5": "stopped",
+        "api-4": "stopped",
+        "api-3": "stopped",
+        "api-2": "stopped",
+        "api-1": "stopped",
+        "api-0": "stopped",
+        "redis": "stopped",
+        "postgres": "stopped",
+        "statsRows": 0,
+        "privateWorkspaceRemoved": true
+      },
+      "scenario": "burst",
+      "profile": "Windows native, isolated loopback, not a Linux constrained test",
+      "elapsedSeconds": 16.54699999999866,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "details": {
+        "integrity": {
+          "negativeStock": 0,
+          "duplicateNumbers": 0,
+          "duplicateCodes": 0,
+          "duplicateKeys": 0,
+          "inventoryMismatch": 0,
+          "pendingOutbox": 0,
+          "deadlocks": 0,
+          "orders": 1000
+        },
+        "burst": {
+          "intents": 1000,
+          "firstAttempt": {
+            "attempts": 1000,
+            "status": {
+              "201": 1000
+            },
+            "successfulBodies": 1000,
+            "successfulOrderIds": 1000
+          },
+          "automaticRetry": {
+            "attempts": 0,
+            "status": {},
+            "successfulBodies": 0,
+            "successfulOrderIds": 0
+          },
+          "confirmedAfterAutomaticPolicy": 1000,
+          "unconfirmedBeforeManualRecovery": 0,
+          "automaticRetryLimit": 1,
+          "retryAfterMaximumSeconds": 5,
+          "jitterMaximumSeconds": 1.499,
+          "unresolvedAfterManualRecovery": 0,
+          "manualRecoveryBudgetSeconds": 300,
+          "confirmedIncludingManual": 1000,
+          "uniqueConfirmedOrderIds": 1000,
+          "sqlOrdersBeforeCancellation": 1000
+        },
+        "cleanup": [
+          {
+            "intended": 1000,
+            "confirmed": 1000,
+            "maximumAttempts": 3,
+            "concurrency": 4
+          }
+        ]
+      },
+      "metrics": {
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 3092.064,
+          "p95Ms": 4234.728,
+          "p99Ms": 4368.758,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 3094.0,
+          "p95Ms": 4235.0,
+          "p99Ms": 4375.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 15.461,
+          "p95Ms": 24.767,
+          "p99Ms": 30.986,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "comparedWith": "07017bfee209289591170790fb58893b2670a7e4",
+      "sourceManifestSHA256": "268537b800691c1ba9a9914b6428abdb72a7fcb7a11deb719f9d1b1e19887b5f",
+      "differencesFromPublishedBackendFiles": [],
+      "matchesAllPublishedRuntimeFiles": true
+    }
+  ]
+}

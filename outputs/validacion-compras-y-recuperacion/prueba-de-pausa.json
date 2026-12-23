@@ -1,0 +1,136 @@
+{
+  "sourceSHA256": "84e62bbf9140e8aa664e756142005b1361d0663986816c1d2f3427e8d23896f0",
+  "faultInjection": "A single 7 s pause in a private copy of the server event loop only. Client auto-reconnection disabled. Two authenticated idle Python Socket.IO WSS clients per run. No browser or OS suspension.",
+  "engineIO": "4.14.0",
+  "socketIO": "5.17.0",
+  "referenceBase": "07017bf",
+  "discardedStartup": "20261223T053222Z-15 did not launch services due to a harness environment error. The second experiment ran in a fresh process.",
+  "runs": [
+    {
+      "gatewayRevision": "07017bf",
+      "verifiedBeforeInjection": true,
+      "observation": "20261223T053222Z-25/heartbeat.json",
+      "pingSeconds": 25,
+      "timeoutSeconds": 20,
+      "singleApiPause": {
+        "startSecondsAfterFirstConnect": 24.008,
+        "actualPauseSeconds": 7.0
+      },
+      "survivors": 0,
+      "queueTimeouts": 2,
+      "idleSeconds": 65.015,
+      "clients": [
+        {
+          "receivedPingAt": [
+            31.029
+          ],
+          "queuedPongAt": [
+            31.029
+          ],
+          "queueEmptyAt": [
+            30.022
+          ],
+          "unexpectedDisconnects": [
+            {
+              "atSec": 31.029,
+              "reason": "transport error"
+            }
+          ],
+          "sameSocketAck": false,
+          "initialAck": true,
+          "authenticatedReadAfter": true,
+          "initialAckAt": 0.022,
+          "writeDeadlineSeconds": 30.0,
+          "checkedAt": 65.037,
+          "stillConnected": false
+        },
+        {
+          "receivedPingAt": [
+            31.028
+          ],
+          "queuedPongAt": [
+            31.028
+          ],
+          "queueEmptyAt": [
+            30.021
+          ],
+          "unexpectedDisconnects": [
+            {
+              "atSec": 31.028,
+              "reason": "transport error"
+            }
+          ],
+          "sameSocketAck": false,
+          "initialAck": true,
+          "authenticatedReadAfter": true,
+          "initialAckAt": 0.019,
+          "writeDeadlineSeconds": 30.0,
+          "checkedAt": 65.037,
+          "stillConnected": false
+        }
+      ],
+      "allSurvived": false,
+      "privateWorkspaceRemoved": true
+    },
+    {
+      "gatewayRevision": "82eae60",
+      "verifiedBeforeInjection": true,
+      "observation": "20261223T053350Z-15/heartbeat.json",
+      "pingSeconds": 15,
+      "timeoutSeconds": 20,
+      "singleApiPause": {
+        "startSecondsAfterFirstConnect": 14.014,
+        "actualPauseSeconds": 7.0
+      },
+      "survivors": 2,
+      "queueTimeouts": 0,
+      "idleSeconds": 65.012,
+      "clients": [
+        {
+          "receivedPingAt": [
+            21.076,
+            36.107,
+            51.121
+          ],
+          "queuedPongAt": [
+            21.076,
+            36.107,
+            51.121
+          ],
+          "queueEmptyAt": [],
+          "unexpectedDisconnects": [],
+          "sameSocketAck": true,
+          "initialAck": true,
+          "authenticatedReadAfter": true,
+          "initialAckAt": 0.068,
+          "writeDeadlineSeconds": 25.0,
+          "checkedAt": 65.08,
+          "stillConnected": true
+        },
+        {
+          "receivedPingAt": [
+            21.075,
+            36.106,
+            51.12
+          ],
+          "queuedPongAt": [
+            21.075,
+            36.106,
+            51.12
+          ],
+          "queueEmptyAt": [],
+          "unexpectedDisconnects": [],
+          "sameSocketAck": true,
+          "initialAck": true,
+          "authenticatedReadAfter": true,
+          "initialAckAt": 0.063,
+          "writeDeadlineSeconds": 25.0,
+          "checkedAt": 65.079,
+          "stillConnected": true
+        }
+      ],
+      "allSurvived": true,
+      "privateWorkspaceRemoved": true
+    }
+  ]
+}

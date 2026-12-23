@@ -1,0 +1,439 @@
+{
+  "label": "topics05",
+  "reportSha256": "447a38c284b62065bab1a7db02b6e0132b2b25198ee40883330ae5b17efe60b6",
+  "snapshot": {
+    "gitBase": "82eae605c6bb33d8e013d731bdecd79a0e3aa51d",
+    "snapshotSHA256": "ce68b6f97f2faf89da084f54561c55bb67fd0b42529edf1cb565c0832fd94de5",
+    "startedAt": "2026-12-23T05:33:19.883542+00:00",
+    "finishedAt": "2026-12-23T05:45:46.840512+00:00",
+    "workers": 8,
+    "servicesRequestedLogicalCPUs": 8,
+    "configuration": {
+      "sqlPoolPerWorker": 8,
+      "sqlOverflowPerWorker": 3,
+      "writeConcurrencyPerWorker": 2,
+      "passwordConcurrencyPerWorker": 2,
+      "postgresql": "17.11, new disposable cluster with SCRAM",
+      "redis": "7.4.11, private loopback TCP",
+      "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+      "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+      "traffic": "real API + SQL + HTTPS/WSS, no Flutter browsers"
+    },
+    "backendIsSnapshotOfWorkingFiles": true,
+    "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+    "servicesAffinityBeforeStart": 21845,
+    "generatorAffinity": 16711680,
+    "childAffinity": {
+      "redis": 21845,
+      "api-0": 21845,
+      "api-1": 21845,
+      "api-2": 21845,
+      "api-3": 21845,
+      "api-4": 21845,
+      "api-5": 21845,
+      "api-6": 21845,
+      "api-7": 21845,
+      "jobs": 21845,
+      "caddy": 21845
+    },
+    "postgresAffinity": 21845
+  },
+  "cleanup": {
+    "caddy": "stopped",
+    "jobs": "stopped",
+    "api-7": "stopped",
+    "api-6": "stopped",
+    "api-5": "stopped",
+    "api-4": "stopped",
+    "api-3": "stopped",
+    "api-2": "stopped",
+    "api-1": "stopped",
+    "api-0": "stopped",
+    "redis": "stopped",
+    "postgres": "stopped",
+    "statsRows": 1120,
+    "privateWorkspaceRemoved": true
+  },
+  "scenario": "student-topics",
+  "profile": "Windows native, isolated loopback, not a Linux constrained test",
+  "elapsedSeconds": 707.4530000000013,
+  "success": true,
+  "failures": {},
+  "details": {
+    "mixedConnections": 1000,
+    "mixedConfirmedSubscriptions": 1000,
+    "topicsPerStudent": 10,
+    "discoveredAccounts": 1000,
+    "created": 900,
+    "delivered": 900,
+    "collaboration": {
+      "selectedOrders": 20,
+      "chatRoundTrips": 20,
+      "selectedDelivered": 20,
+      "ratingsCreated": 20,
+      "ratingsVisibleToAdmin": 20,
+      "businessAggregatesVerified": 4,
+      "sampleEveryOrders": 31,
+      "sampleMaximum": 20,
+      "chatTransport": "real authenticated HTTP",
+      "ratingTransport": "real authenticated HTTP plus order.updated websocket",
+      "productRatingsIncluded": false
+    },
+    "administration": {
+      "cycles": 59,
+      "plannedSeconds": 600,
+      "requests": {
+        "admin_businesses": 59,
+        "admin_users": 59,
+        "admin_reviews": 59,
+        "kitchen_stats": 236
+      }
+    },
+    "integrity": {
+      "negativeStock": 0,
+      "duplicateNumbers": 0,
+      "duplicateCodes": 0,
+      "duplicateKeys": 0,
+      "inventoryMismatch": 0,
+      "pendingOutbox": 0,
+      "deadlocks": 0,
+      "orders": 900
+    },
+    "arrivals": [
+      {
+        "rate": 1.5,
+        "seconds": 600,
+        "launched": 900,
+        "elapsed": 599.3439999999973
+      }
+    ],
+    "studentDeliveries": {
+      "product": {
+        "publications": 900,
+        "expected": 900000,
+        "received": 900000,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "business": {
+        "publications": 920,
+        "expected": 920000,
+        "received": 920000,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "order": {
+        "publications": 3620,
+        "expected": 3620,
+        "received": 3620,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "chat_open": {
+        "publications": 20,
+        "expected": 20,
+        "received": 20,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate": 0
+      },
+      "chat_message": {
+        "publications": 40,
+        "expected": 40,
+        "received": 40,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicate": 0
+      }
+    },
+    "eventAnomalies": {},
+    "steadySeconds": 600,
+    "elapsedIncludingDrainSeconds": 694.4839999999967,
+    "mixedWebSockets": {
+      "startedUtc": "2026-12-23T05:34:04.784041+00:00",
+      "workloadStartMs": 5219,
+      "peakActive": 1000,
+      "activeAtWorkloadStart": 1000,
+      "activeBeforeCleanup": 1000,
+      "unexpectedDisconnects": 0,
+      "disconnectReasons": {},
+      "cleanupDisconnects": 1000,
+      "measurements": 139,
+      "minimumActiveAfterRamp": 1000
+    }
+  },
+  "metrics": {
+    "mixed_subscriber_identity": {
+      "count": 1000,
+      "p50Ms": 33.3,
+      "p95Ms": 53.554,
+      "p99Ms": 129.599,
+      "status": {
+        "200": 1000
+      },
+      "errorCodes": {}
+    },
+    "student_discovery": {
+      "count": 1000,
+      "p50Ms": 21.072,
+      "p95Ms": 33.328,
+      "p99Ms": 64.293,
+      "status": {
+        "200": 1000
+      },
+      "errorCodes": {}
+    },
+    "mixed_read": {
+      "count": 236889,
+      "p50Ms": 12.73,
+      "p95Ms": 98.374,
+      "p99Ms": 218.529,
+      "status": {
+        "200": 236889
+      },
+      "errorCodes": {}
+    },
+    "kitchen_read": {
+      "count": 2580,
+      "p50Ms": 17.163,
+      "p95Ms": 137.929,
+      "p99Ms": 311.134,
+      "status": {
+        "200": 2580
+      },
+      "errorCodes": {}
+    },
+    "admin_businesses": {
+      "count": 59,
+      "p50Ms": 11.197,
+      "p95Ms": 81.724,
+      "p99Ms": 175.878,
+      "status": {
+        "200": 59
+      },
+      "errorCodes": {}
+    },
+    "kitchen_create": {
+      "count": 900,
+      "p50Ms": 22.466,
+      "p95Ms": 53.745,
+      "p99Ms": 101.234,
+      "status": {
+        "201": 900
+      },
+      "errorCodes": {}
+    },
+    "admin_users": {
+      "count": 59,
+      "p50Ms": 26.846,
+      "p95Ms": 129.728,
+      "p99Ms": 290.991,
+      "status": {
+        "200": 59
+      },
+      "errorCodes": {}
+    },
+    "mixed_business_event": {
+      "count": 920000,
+      "p50Ms": 149.641,
+      "p95Ms": 349.998,
+      "p99Ms": 407.923,
+      "status": {},
+      "errorCodes": {}
+    },
+    "mixed_product_event": {
+      "count": 900000,
+      "p50Ms": 209.77,
+      "p95Ms": 400.844,
+      "p99Ms": 450.995,
+      "status": {},
+      "errorCodes": {}
+    },
+    "admin_reviews": {
+      "count": 59,
+      "p50Ms": 10.28,
+      "p95Ms": 125.228,
+      "p99Ms": 172.687,
+      "status": {
+        "200": 59
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_open": {
+      "count": 20,
+      "p50Ms": 40.003,
+      "p95Ms": 220.539,
+      "p99Ms": 317.707,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "mixed_chat_open_event": {
+      "count": 20,
+      "p50Ms": 161.933,
+      "p95Ms": 370.785,
+      "p99Ms": 386.415,
+      "status": {},
+      "errorCodes": {}
+    },
+    "kitchen_stats": {
+      "count": 236,
+      "p50Ms": 17.618,
+      "p95Ms": 118.87,
+      "p99Ms": 180.943,
+      "status": {
+        "200": 236
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_student_send": {
+      "count": 20,
+      "p50Ms": 64.644,
+      "p95Ms": 213.161,
+      "p99Ms": 338.369,
+      "status": {
+        "201": 20
+      },
+      "errorCodes": {}
+    },
+    "mixed_chat_message_event": {
+      "count": 40,
+      "p50Ms": 88.116,
+      "p95Ms": 283.928,
+      "p99Ms": 352.599,
+      "status": {},
+      "errorCodes": {}
+    },
+    "probe_chat_kitchen_read": {
+      "count": 20,
+      "p50Ms": 35.194,
+      "p95Ms": 92.354,
+      "p99Ms": 107.346,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_kitchen_send": {
+      "count": 20,
+      "p50Ms": 49.397,
+      "p95Ms": 153.8,
+      "p99Ms": 301.077,
+      "status": {
+        "201": 20
+      },
+      "errorCodes": {}
+    },
+    "probe_chat_student_read": {
+      "count": 20,
+      "p50Ms": 20.852,
+      "p95Ms": 124.738,
+      "p99Ms": 126.224,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "kitchen_transition": {
+      "count": 6461,
+      "p50Ms": 24.301,
+      "p95Ms": 134.296,
+      "p99Ms": 288.016,
+      "status": {
+        "200": 3600,
+        "409": 2861
+      },
+      "errorCodes": {}
+    },
+    "mixed_order_event": {
+      "count": 3620,
+      "p50Ms": 65.167,
+      "p95Ms": 284.306,
+      "p99Ms": 394.046,
+      "status": {},
+      "errorCodes": {}
+    },
+    "student_read": {
+      "count": 11487,
+      "p50Ms": 109.238,
+      "p95Ms": 308.12,
+      "p99Ms": 435.995,
+      "status": {
+        "200": 11487
+      },
+      "errorCodes": {}
+    },
+    "probe_student_rating": {
+      "count": 20,
+      "p50Ms": 42.691,
+      "p95Ms": 215.385,
+      "p99Ms": 318.634,
+      "status": {
+        "201": 20
+      },
+      "errorCodes": {}
+    },
+    "probe_student_rated_order": {
+      "count": 20,
+      "p50Ms": 14.422,
+      "p95Ms": 163.31,
+      "p99Ms": 357.918,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "probe_admin_reviews": {
+      "count": 20,
+      "p50Ms": 14.537,
+      "p95Ms": 94.479,
+      "p99Ms": 229.593,
+      "status": {
+        "200": 20
+      },
+      "errorCodes": {}
+    },
+    "acceptance": {
+      "count": 900,
+      "p50Ms": 1250.381,
+      "p95Ms": 2237.766,
+      "p99Ms": 2477.38,
+      "status": {},
+      "errorCodes": {}
+    },
+    "probe_admin_rating_aggregate": {
+      "count": 4,
+      "p50Ms": 9.114,
+      "p95Ms": 15.225,
+      "p99Ms": 15.225,
+      "status": {
+        "200": 4
+      },
+      "errorCodes": {}
+    }
+  },
+  "observedGatewaySamplesIncludingTeardown": {
+    "observedRows": 1120,
+    "observedCounts": {
+      "connected": 1000,
+      "checked": 1869680,
+      "authorized": 1869680
+    },
+    "observedPeaks": {
+      "queue": 5,
+      "batchSize": 126,
+      "validationMs": 281.0,
+      "validationWaitMs": 16.0
+    },
+    "maxLagMs": 140.0,
+    "unresponsiveTaskSamples": 0
+  },
+  "comparedWith": "82eae605c6bb33d8e013d731bdecd79a0e3aa51d",
+  "sourceManifestSHA256": "283a1c52e5f4e42db1da96e0ffd29f904f0f401bb2880e9ca08d8fe1df940fa9",
+  "differencesFromPublishedBackendFiles": [],
+  "matchesAllPublishedRuntimeFiles": true
+}

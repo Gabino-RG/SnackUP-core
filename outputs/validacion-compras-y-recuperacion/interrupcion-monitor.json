@@ -1,0 +1,103 @@
+{
+  "sourceSHA256": "8b300a1dfed6dd65301f184a7665168b12895db7771ca96835e5aeb052a58faf",
+  "success": false,
+  "requestedSeconds": 86400.0,
+  "apiWorkers": 1,
+  "isolated": true,
+  "verifiedTLS": true,
+  "scope": "Portal HTML and authenticated purchase/cancellation over HTTPS, without a browser",
+  "backendSnapshot": "1ee56ac4b0f892eb867bd7c26ac478faad933a84af2937082849d4345a0fa86a",
+  "gitBase": "07017bfee209289591170790fb58893b2670a7e4",
+  "monitorSHA256": "0babadc015a3646d2c3821047a6c5d09ca06964981ee2ccd7fdd303fc30e6d26",
+  "portalBuilds": {
+    "students": {
+      "compiledAt": "2026-12-07T21:27:30.866748+00:00",
+      "mainJsSHA256": "41a6944851eb645deeb214aed45f1a93e376b5f87eef72c69d5050ffd3fd9682"
+    },
+    "kitchen": {
+      "compiledAt": "2026-12-07T21:27:54.956882+00:00",
+      "mainJsSHA256": "676d7984568c5adc0f26342eb6fe50e42de463695cb67bec315ccf9874f25a80"
+    },
+    "administration": {
+      "compiledAt": "2026-12-07T21:28:18.884624+00:00",
+      "mainJsSHA256": "b208e7137fded6a260245c7a2b34824f851a1cdf73d3531222f1f1882141f4c7"
+    }
+  },
+  "phase": "stopped",
+  "startedAt": "2026-12-23T03:35:31+00:00",
+  "plannedFinish": "2026-12-24T03:35:31+00:00",
+  "plannedRounds": 1440,
+  "plannedCycles": 288,
+  "probeSeconds": 60,
+  "purchaseSeconds": 300,
+  "slowMs": 1500,
+  "rounds": 8,
+  "missingRounds": 94,
+  "missingCycles": 18,
+  "at": "2026-12-23T05:17:12+00:00",
+  "elapsedSeconds": 6110.103,
+  "monitor": {
+    "readiness": {
+      "samples": 8,
+      "failures": 0,
+      "slow": 0,
+      "alerts": 0,
+      "recoveries": 0,
+      "active": null,
+      "meanMs": 28.991,
+      "maxMs": 37.914
+    },
+    "students": {
+      "samples": 8,
+      "failures": 0,
+      "slow": 0,
+      "alerts": 0,
+      "recoveries": 0,
+      "active": null,
+      "meanMs": 70.122,
+      "maxMs": 372.115
+    },
+    "kitchen": {
+      "samples": 8,
+      "failures": 0,
+      "slow": 0,
+      "alerts": 0,
+      "recoveries": 0,
+      "active": null,
+      "meanMs": 25.753,
+      "maxMs": 70.436
+    },
+    "administration": {
+      "samples": 8,
+      "failures": 0,
+      "slow": 0,
+      "alerts": 0,
+      "recoveries": 0,
+      "active": null,
+      "meanMs": 25.88,
+      "maxMs": 37.645
+    }
+  },
+  "functional": {
+    "logins": 2,
+    "rotatedCredentials": 6,
+    "created": 3,
+    "seenByKitchen": 3,
+    "cancelled": 3,
+    "stockRestored": 3,
+    "passed": 3
+  },
+  "functionalHttp": {
+    "200": 26,
+    "201": 3
+  },
+  "sql": {
+    "orders": 3,
+    "restored": 3,
+    "distinctReceipts": 3,
+    "inventoryMismatches": 0,
+    "deadlocks": 0
+  },
+  "endedAt": "2026-12-23T05:17:13+00:00",
+  "privateWorkspaceRemoved": true
+}

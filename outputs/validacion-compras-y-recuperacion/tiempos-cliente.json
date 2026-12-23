@@ -1,0 +1,31 @@
+{
+  "sourceSHA256": "26e6d207532079a0d149c9ef256e9db9e94dac3f44587e15b80f3c239dc57e20",
+  "attempts": 1000,
+  "createdConnections": 992,
+  "completeResponses": 1000,
+  "newConnectionIncludingTLS": {
+    "count": 992,
+    "p50Ms": 1547.0,
+    "p95Ms": 1641.0,
+    "p99Ms": 1656.0
+  },
+  "beforeSendingHeaders": {
+    "count": 1000,
+    "p50Ms": 1547.0,
+    "p95Ms": 1641.0,
+    "p99Ms": 1641.0
+  },
+  "sendHeadersToResponseHeaders": {
+    "count": 1000,
+    "p50Ms": 1562.0,
+    "p95Ms": 2765.0,
+    "p99Ms": 2890.0
+  },
+  "fromStartToResponseHeaders": {
+    "count": 1000,
+    "p50Ms": 3094.0,
+    "p95Ms": 4235.0,
+    "p99Ms": 4375.0
+  },
+  "slowerThan1500msBeforeHeaders": 686
+}
