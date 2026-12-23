@@ -126,10 +126,13 @@ class SocketIOGateway:
         # Engine.IO debug messages can contain entire authentication packets.
         # Do not let a deployment-wide logging level expose access tokens.
         protocol_log.disabled = True
+        # Send a heartbeat before the 20 s response window. A brief stall
+        # near a ping should not exhaust the client's idle write deadline.
+        # Leave the pong timeout and authorization checks unchanged.
         self.sio = socketio.AsyncServer(async_mode="asgi", transports=["websocket"], allow_upgrades=False,
             cors_allowed_origins=self.settings.public_origins(), cors_credentials=False,
             max_http_buffer_size=16384, logger=protocol_log, engineio_logger=protocol_log, async_handlers=False,
-            ping_interval=25, ping_timeout=20)
+            ping_interval=15, ping_timeout=20)
         self.connections: dict[str, Connection] = {}
         self.queue = asyncio.Queue(maxsize=200)
         self.tasks = []

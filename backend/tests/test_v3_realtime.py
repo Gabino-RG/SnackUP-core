@@ -53,6 +53,15 @@ def access(tokens, identity):
     return tokens[identity]["Authorization"].removeprefix("Bearer ")
 
 
+def test_wire_heartbeat_keeps_margin_for_a_short_stall(client):
+    with client.websocket_connect(PATH, headers={**UPGRADE, "Origin": "http://testserver"}) as ws:
+        opening = packet(ws)
+        assert opening.startswith("0{")
+        handshake = json.loads(opening[1:])
+        assert handshake["pingTimeout"] == 20_000
+        assert 0 < handshake["pingInterval"] <= handshake["pingTimeout"] - 5_000
+
+
 def test_socketio_wire_uses_websocket_handshake_and_filters_order_data(client, app, tokens):
     with connected(client, access(tokens, "student")) as ws:
         assert subscribe(ws, ["room_user_student"])["topics"] == ["user:student:orders"]
