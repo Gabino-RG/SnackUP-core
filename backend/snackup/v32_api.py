@@ -16,7 +16,7 @@ from .operations import _order, _touch, check_optional_version
 from .v3_operations import (Authenticated, BusinessResponse, DB, Limit, Operator, OrderPageResponse,
     Page, PaginationResponse, ProductPageResponse, ProductResponse, ResponseModel,
     StrictInput, Student, VersionInput, _business_for_write, _orders_page, _page_rows,
-    _product_aggregates, business_dto, product_dto)
+    _products_page, business_dto, product_dto)
 from .v32_models import CartItem, Favorite, MealVoucherUse
 from .v32_services import closing_at, release_voucher
 
@@ -82,12 +82,6 @@ def _available_products(actor):
     if actor.role == 'business':
         statement = statement.where(Business.id == actor.business_id)
     return statement
-
-
-def _products_page(db, statement, page, limit):
-    rows, pagination = _page_rows(db, statement, page, limit)
-    aggregates = _product_aggregates(db, [row.id for row in rows])
-    return {'data': [product_dto(row, db, aggregates=aggregates) for row in rows], 'pagination': pagination}
 
 
 @router.get('/products/search', response_model=ProductPageResponse, operation_id='v32SearchProducts')

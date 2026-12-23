@@ -132,7 +132,8 @@ def list_businesses(page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le=
     if q.strip():
         value = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         stmt = stmt.where(Business.name.ilike(f"%{value}%", escape="\\"))
-    return page_result(db, stmt.order_by(Business.name, Business.id), lambda b: business_response(b, db), page, limit)
+    from .v3_operations import _businesses_page
+    return _businesses_page(db, stmt.order_by(Business.name, Business.id), page, limit)
 
 
 @router.get("/admin/businesses/{id}", response_model=BusinessResponse)

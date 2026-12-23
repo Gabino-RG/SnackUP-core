@@ -340,56 +340,49 @@ class OrderHistoryResponse(OrderPageResponse):
     summary: SalesSummaryResponse
 
 
-def _business_aggregates(db: Session, ids) -> dict:
-    ids = list(ids)
-    result = {id: {"ownerId": None, "averageRating": 0.0, "totalRatings": 0, "totalOrders": 0} for id in ids}
-    if not ids:
-        return result
-    for business_id, average, count in db.execute(
-        select(Review.business_id, func.avg(Review.rating), func.count(Review.rating))
-        .where(Review.business_id.in_(ids)).group_by(Review.business_id)
-    ):
-        result[business_id].update(averageRating=round(float(average or 0), 2), totalRatings=count)
-    for business_id, count in db.execute(
-        select(Order.business_id, func.count()).where(Order.business_id.in_(ids)).group_by(Order.business_id)
-    ):
-        result[business_id]["totalOrders"] = count
-    for business_id, owner_id in db.execute(select(User.business_id, User.id).where(
-        User.business_id.in_(ids), User.role == "business", User.is_active.is_(True), User.approval_status == "approved"
-    )):
-        result[business_id]["ownerId"] = owner_id
-    return result
+# The indexed, correlated projections keep the page and its counters in one
+# snapshot. Joining orders directly to reviews would multiply both totals.
+# The active operator is unique per business (uq_active_business_operator).
+_BUSINESS_METRICS = (
+    select(User.id).where(User.business_id == Business.id, User.role == "business",
+                          User.is_active.is_(True), User.approval_status == "approved")
+    .correlate(Business).scalar_subquery(),
+    select(func.avg(Review.rating)).where(Review.business_id == Business.id).correlate(Business).scalar_subquery(),
+    select(func.count(Review.rating)).where(Review.business_id == Business.id).correlate(Business).scalar_subquery(),
+    select(func.count()).select_from(Order).where(Order.business_id == Business.id).correlate(Business).scalar_subquery(),
+)
+_PRODUCT_METRICS = (
+    select(func.avg(ProductReview.rating)).where(ProductReview.product_id == Product.id)
+    .correlate(Product).scalar_subquery(),
+    select(func.count()).select_from(ProductReview).where(ProductReview.product_id == Product.id)
+    .correlate(Product).scalar_subquery(),
+)
 
 
-def business_dto(b: Business, db: Session, *, aggregates=None) -> dict:
-    aggregate = (aggregates if aggregates is not None else _business_aggregates(db, [b.id]))[b.id]
+def business_dto(b: Business, db: Session, *, metrics=None) -> dict:
+    if metrics is None:
+        metrics = db.execute(select(*_BUSINESS_METRICS).select_from(Business).where(Business.id == b.id)).one()
+    owner, average, ratings, orders = metrics
     return {"id": b.id, "name": b.name, "category": b.category, "description": b.description,
             "imageUrl": b.image_url, "coverImageUrl": b.cover_image_url,
             "pickupTimeoutMinutes": b.pickup_timeout_minutes, "autoCloseEnabled": b.auto_close_enabled,
             "closeTimeLocal": b.close_time_local, "postponedCloseAt": iso(b.postponed_close_at),
             "lastAutoCloseDate": b.last_auto_close_date, "isOpen": b.is_open, "isActive": b.is_active, "timezone": b.timezone,
-            "version": b.version, "createdAt": iso(b.created_at), "updatedAt": iso(b.updated_at), **aggregate}
+            "version": b.version, "createdAt": iso(b.created_at), "updatedAt": iso(b.updated_at),
+            "ownerId": owner, "averageRating": round(float(average or 0), 2),
+            "totalRatings": ratings, "totalOrders": orders}
 
 
-def _product_aggregates(db: Session, ids) -> dict:
-    ids = list(ids)
-    result = {id: {"averageRating": 0.0, "totalReviews": 0} for id in ids}
-    if ids:
-        for product_id, average, count in db.execute(
-            select(ProductReview.product_id, func.avg(ProductReview.rating), func.count())
-            .where(ProductReview.product_id.in_(ids)).group_by(ProductReview.product_id)
-        ):
-            result[product_id].update(averageRating=round(float(average or 0), 2), totalReviews=count)
-    return result
-
-
-def product_dto(p: Product, db: Session, *, aggregates=None) -> dict:
-    aggregate = (aggregates if aggregates is not None else _product_aggregates(db, [p.id]))[p.id]
+def product_dto(p: Product, db: Session, *, metrics=None) -> dict:
+    if metrics is None:
+        metrics = db.execute(select(*_PRODUCT_METRICS).select_from(Product).where(Product.id == p.id)).one()
+    average, reviews = metrics
     return {"id": p.id, "businessId": p.business_id, "name": p.name, "description": p.description,
             "category": p.category, "subcategory": p.subcategory, "price": float(p.price),
             "stock": p.stock, "imageUrl": p.image_url, "isAvailable": effective_availability(p),
             "isFeatured": p.is_featured, "preparationMinutes": p.preparation_minutes, "calories": p.calories,
-            "version": p.version, "createdAt": iso(p.created_at), "updatedAt": iso(p.updated_at), **aggregate}
+            "version": p.version, "createdAt": iso(p.created_at), "updatedAt": iso(p.updated_at),
+            "averageRating": round(float(average or 0), 2), "totalReviews": reviews}
 
 
 def order_dto(o: Order, db: Session, actor: User, *, rated_ids=None, voucher_states=None) -> dict:
@@ -424,8 +417,9 @@ def order_dto(o: Order, db: Session, actor: User, *, rated_ids=None, voucher_sta
     return result
 
 
-def _page_rows(db, statement, page, limit):
-    rows = db.scalars(statement.offset((page - 1) * limit).limit(limit)).all()
+def _page_rows(db, statement, page, limit, *, metrics=()):
+    query = statement.offset((page - 1) * limit).limit(limit)
+    rows = db.execute(query.add_columns(*metrics)).all() if metrics else db.scalars(query).all()
     # A partial first page already contains every matching row. Keep COUNT for
     # full pages and later pages, including empty pages beyond the last one.
     # scalars().all() does not deduplicate rows; count and page share the filters.
@@ -433,6 +427,16 @@ def _page_rows(db, statement, page, limit):
         db.scalar(select(func.count()).select_from(statement.order_by(None).subquery())) or 0
     )
     return rows, {"page": page, "limit": limit, "total": total, "totalPages": (total + limit - 1) // limit}
+
+
+def _businesses_page(db, statement, page, limit):
+    rows, pagination = _page_rows(db, statement, page, limit, metrics=_BUSINESS_METRICS)
+    return {"data": [business_dto(row[0], db, metrics=row[1:]) for row in rows], "pagination": pagination}
+
+
+def _products_page(db, statement, page, limit):
+    rows, pagination = _page_rows(db, statement, page, limit, metrics=_PRODUCT_METRICS)
+    return {"data": [product_dto(row[0], db, metrics=row[1:]) for row in rows], "pagination": pagination}
 
 
 def _orders_page(db, statement, actor, page, limit):
@@ -531,9 +535,7 @@ def list_businesses(db: DB, actor: Authenticated, page: Page = 1, limit: Limit =
         statement = statement.where(Business.is_open == isOpen)
     if category is not None:
         statement = statement.where(Business.category == category)
-    rows, pagination = _page_rows(db, statement.order_by(Business.name, Business.id), page, limit)
-    aggregates = _business_aggregates(db, [row.id for row in rows])
-    return {"data": [business_dto(row, db, aggregates=aggregates) for row in rows], "pagination": pagination}
+    return _businesses_page(db, statement.order_by(Business.name, Business.id), page, limit)
 
 
 @router.get("/businesses/{id}", operation_id="v3GetBusiness", response_model=BusinessResponse)
@@ -588,8 +590,13 @@ def set_business_open(id: str, body: BusinessStatusInput, request: Request, db: 
             response_model=ProductPageResponse, response_model_exclude_unset=True)
 def list_products(id: str, db: DB, actor: Authenticated, page: Page = 1, limit: Limit = 20,
                   fields: str | None = None, isAvailable: bool | None = None, category: str | None = None, q: str = ""):
-    _catalog_business(db, actor, id)
     statement = select(Product).where(Product.business_id == id, Product.is_deleted.is_(False))
+    if actor.role == "user":
+        # Check visibility in the same snapshot as the catalog. Only empty
+        # pages need to distinguish a hidden business from an empty catalog.
+        statement = statement.join(Business, Business.id == Product.business_id).where(Business.is_active.is_(True))
+    else:
+        _catalog_business(db, actor, id)
     if isAvailable is not None:
         statement = statement.where(Product.is_available == isAvailable)
     if category is not None:
@@ -597,17 +604,17 @@ def list_products(id: str, db: DB, actor: Authenticated, page: Page = 1, limit: 
     if q:
         search = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         statement = statement.where(Product.name.ilike(f"%{search}%", escape="\\"))
-    rows, pagination = _page_rows(db, statement.order_by(Product.category, Product.name, Product.id), page, limit)
-    aggregates = _product_aggregates(db, [row.id for row in rows])
-    data = [product_dto(row, db, aggregates=aggregates) for row in rows]
+    result = _products_page(db, statement.order_by(Product.category, Product.name, Product.id), page, limit)
+    if actor.role == "user" and not result["data"]:
+        _catalog_business(db, actor, id)
     if fields is not None:
         allowed = {"id", "businessId", "name", "description", "category", "subcategory", "price", "stock",
                    "imageUrl", "isAvailable", "isFeatured", "preparationMinutes", "calories", "version", "createdAt",
                    "updatedAt", "averageRating", "totalReviews"}
         selected = set(fields.split(","))
         require(bool(selected) and selected <= allowed, 422, "INVALID_FIELDS", "Se solicitaron campos no disponibles.")
-        data = [{key: value for key, value in row.items() if key in selected} for row in data]
-    return {"data": data, "pagination": pagination}
+        result["data"] = [{key: value for key, value in row.items() if key in selected} for row in result["data"]]
+    return result
 
 
 @router.get("/products/{id}", operation_id="v3GetProduct", response_model=ProductResponse)

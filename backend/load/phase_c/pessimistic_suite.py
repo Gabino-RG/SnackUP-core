@@ -42,6 +42,122 @@ SERVICE_UNAVAILABLE_CODES = frozenset({
     'INSTITUTION_NOT_CONFIGURED', 'GOOGLE_DISABLED',
 })
 
+# Socket.IO passes a reason string to disconnect callbacks. Never serialize
+# untrusted callback arguments, session IDs, topics or exception messages.
+DISCONNECT_REASONS = {
+    'server disconnect': 'server_disconnect', 'client disconnect': 'client_disconnect',
+    'ping timeout': 'ping_timeout', 'transport close': 'transport_close',
+    'transport error': 'transport_error',
+}
+
+
+def gateway_samples(lines):
+    """Extract only known, numeric WebSocket diagnostics for CI artifacts."""
+    counts = {'connected', 'checked', 'authorized', 'overflow', 'brokerResync',
+              'validationError_pool', 'validationError_sql', 'validationError_other',
+              *(f'transport_{key}' for key in (*DISCONNECT_REASONS.values(), 'unknown')),
+              *(f'close_{key}' for key in ('queue_overflow', 'broker_resync', 'event_auth_error',
+                  'event_auth_denied', 'periodic_auth_error', 'periodic_auth_denied', 'chat_error',
+                  'rate_limit', 'request_error', 'request_denied', 'shutdown'))}
+    peaks = {'queue', 'batchSize', 'validationWaitMs', 'validationMs'}
+
+    def numbers(row, keys):
+        return {key: value for key, value in row.items()
+                if key in keys and type(value) in (float, int) and 0 <= value < 1e15}
+
+    samples = []
+    for line in lines:
+        _, marker, payload = line.partition('snackup_ws_stats ')
+        if not marker or len(payload) > 4096:
+            continue
+        try:
+            row = json.loads(payload)
+        except (ValueError, RecursionError):
+            continue
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), dict) for k in ('counts', 'peaks')):
+            continue
+        sample = numbers(row, {'utc', 'pid', 'active', 'queued', 'lagMs'})
+        if len(sample) == 5:
+            sample.update({k: row[k] for k in ('eventLoopAlive', 'revalidationAlive') if type(row.get(k)) is bool})
+            samples.append(dict(sample, counts=numbers(row['counts'], counts), peaks=numbers(row['peaks'], peaks)))
+    return samples
+
+
+class MixedSockets:
+    """Track only the generator's observations, not inferred server causes."""
+
+    def __init__(self):
+        self.started = time.monotonic()
+        self.started_utc = datetime.now(timezone.utc).isoformat()
+        self.workload_start = self.active_at_start = None
+        self.active = {}  # internal fixture index -> subscription time, if acknowledged
+        self.peak = 0
+        self.reasons = Counter()
+        self.closures = []
+        self.samples = []
+        self.cleaning_up = False
+        self.cleanup_count = 0
+
+    def watch(self, client, index):
+        async def connected():
+            self.connected(index)
+
+        async def disconnected(reason=None, *_):
+            self.disconnected(index, reason)
+
+        client.on('connect', connected)
+        client.on('disconnect', disconnected)
+
+    def connected(self, index):
+        self.active[index] = None
+        self.peak = max(self.peak, len(self.active))
+
+    def subscribed(self, index):
+        # A late ack must not resurrect a connection that already closed.
+        if index in self.active:
+            self.active[index] = time.monotonic()
+
+    def start_workload(self, started):
+        self.workload_start = started
+        self.active_at_start = len(self.active)
+
+    def disconnected(self, index, reason):
+        subscribed = self.active.pop(index, None)
+        if self.cleaning_up:
+            self.cleanup_count += 1
+            return
+        # A client-initiated closure before cleanup is also unexpected.
+        key = DISCONNECT_REASONS.get(reason, 'unknown') if isinstance(reason, str) else 'unknown'
+        self.reasons[key] += 1
+        if len(self.closures) < 1000:  # no more than one row per planned connection
+            now = time.monotonic()
+            self.closures.append({
+                'elapsedMs': round((now - self.started) * 1000),
+                'sinceSubscriptionMs': None if subscribed is None else round((now - subscribed) * 1000),
+                'reason': key, 'activeAfter': len(self.active),
+            })
+
+    async def monitor(self):
+        while True:
+            before = time.monotonic()
+            await asyncio.sleep(5)
+            now = time.monotonic()
+            self.samples.append({'elapsedMs': round((now - self.started) * 1000),
+                                 'active': len(self.active), 'unexpectedDisconnects': self.reasons.total(),
+                                 'generatorLoopDelayMs': max(0, round((now - before - 5) * 1000))})
+
+    def before_cleanup(self):
+        self.cleaning_up = True
+        return {
+            'startedUtc': self.started_utc,
+            'workloadStartMs': None if self.workload_start is None else round((self.workload_start - self.started) * 1000),
+            'peakActive': self.peak, 'activeAtWorkloadStart': self.active_at_start,
+            'activeBeforeCleanup': len(self.active), 'disconnectReasons': dict(self.reasons),
+            'unexpectedDisconnects': self.reasons.total(), 'disconnects': self.closures,
+            'omittedDisconnectRows': self.reasons.total() - len(self.closures),
+            'samples': self.samples,
+        }
+
 
 @dataclass
 class Response:
@@ -446,7 +562,8 @@ class PessimisticRun(runner.Run):
     async def mixed(self):
         from .collaboration_probe import Probe
         self.probe = Probe(self)
-        clients, disconnected, subscribed = [], [], set()
+        clients, subscribed = [], set()
+        sockets = MixedSockets()
         product_deliveries, order_deliveries = Counter(), Counter()
         slots = asyncio.Semaphore(25)
         async def connect(index, who):
@@ -463,12 +580,10 @@ class PessimisticRun(runner.Run):
                         order_deliveries[(index, data['id'], data['version'])] += 1
                         self.received_order_events.add((data['id'], data['version']))
                         self.samples['mixed_order_event'].append((time.time() - datetime.fromisoformat(event['occurredAt']).timestamp()) * 1000)
-                    async def disconnect(*_):
-                        disconnected.append(index)
+                    sockets.watch(sio, index)
                     sio.on('product.updated', product)
                     sio.on('order.updated', order)
                     sio.on('order.created', order)
-                    sio.on('disconnect', disconnect)
                     await sio.connect(runner.BASE, transports=['websocket'], auth={'token': self.sessions[who['email']]['accessToken']},
                                       headers={'Origin': runner.BASE}, wait_timeout=30)
                     clients.append(sio)
@@ -479,8 +594,10 @@ class PessimisticRun(runner.Run):
                     self.check(ack.get('ok'), 'Mixed subscription denied')
                     if ack.get('ok'):
                         subscribed.add(index)
+                        sockets.subscribed(index)
                 except Exception as error:
                     self.check(False, 'Mixed connection: ' + type(error).__name__)
+        monitor = asyncio.create_task(sockets.monitor())
         try:
             await asyncio.gather(*(connect(index, who) for index, who in enumerate(self.students)))
             self.details['mixedConnections'] = len(clients)
@@ -488,6 +605,7 @@ class PessimisticRun(runner.Run):
             self.check(len(clients) == 1000, 'Mixed did not connect 1000 WebSockets')
             self.check(len(subscribed) == 1000, 'Mixed did not confirm 1000 subscriptions')
             started = time.monotonic()
+            sockets.start_workload(started)
             results = await asyncio.gather(self.read_users(1000, MIXED_SECONDS, 'mixed_read'),
                 self.kitchen(1.5, MIXED_SECONDS), self.administration(MIXED_SECONDS), return_exceptions=True)
             for result in results:
@@ -528,19 +646,22 @@ class PessimisticRun(runner.Run):
                 'missingProductDeliveries': len(expected_products - set(product_deliveries)),
                 'unexpectedProductDeliveries': len(set(product_deliveries) - expected_products),
                 'duplicateProductDeliveries': sum(value - 1 for value in product_deliveries.values()),
-                'wrongBusinessDeliveries': wrong_business, 'unexpectedDisconnects': len(disconnected)}
+                'wrongBusinessDeliveries': wrong_business, 'unexpectedDisconnects': sockets.reasons.total()}
             self.check(bool(expected) and received == expected, 'Mixed order event delivery mismatch')
             self.check(len(publications) == len(self.created_orders), 'Mixed stock publications differ from confirmed purchases')
             self.check(set(product_deliveries) == expected_products and not wrong_business, 'Mixed stock event delivery mismatch')
             self.check(all(value == 1 for value in product_deliveries.values()), 'Mixed duplicate stock events')
             self.check(all(value == 1 for value in order_deliveries.values()), 'Mixed duplicate order events')
-            self.check(not disconnected, 'Mixed unexpected WebSocket disconnect')
+            self.check(not sockets.reasons, 'Mixed unexpected WebSocket disconnect')
             for metric in ('mixed_order_event', 'mixed_product_event'):
                 self.check((runner.quantile(self.samples[metric], .95) or math.inf) < 2000, metric + ' p95 >=2000ms')
             self.check((runner.quantile(self.samples['mixed_read'], .95) or math.inf) < 750, 'Mixed read p95 >=750ms')
             self.check(self.statuses['kitchen_transition'][200] > 0, 'Mixed kitchen had no successful transitions')
         finally:
-            await asyncio.gather(*(client.disconnect() for client in clients), return_exceptions=True)
+            monitor.cancel()
+            diagnostics = self.details['mixedWebSockets'] = sockets.before_cleanup()
+            await asyncio.gather(monitor, *(client.disconnect() for client in clients), return_exceptions=True)
+            diagnostics['cleanupDisconnects'] = sockets.cleanup_count
 
     def resource_summary(self):
         by_pid = defaultdict(list)

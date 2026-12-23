@@ -1,15 +1,98 @@
-"""Contract tests for load measurement; no HTTP server or database is needed."""
+"""Contract tests for load measurement; no external service or database is needed."""
 import argparse
 import asyncio
 from collections import Counter, defaultdict
 import json
+import time
 
+import aiohttp
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 import pytest
+import socketio
 
 from load.phase_c.pessimistic_suite import (
-    PessimisticRun, Response, automatic_retry_delay, attempt_once_with_retry,
-    configure_file_limit, execute_all, execute_measured, memory_bytes, response_evidence,
+    MixedSockets, PessimisticRun, Response, automatic_retry_delay, attempt_once_with_retry,
+    configure_file_limit, execute_all, execute_measured, gateway_samples, memory_bytes, response_evidence,
 )
+
+
+def test_gateway_evidence_discards_arbitrary_log_fields_and_sensitive_values():
+    row = {'utc': 23.5, 'pid': 5, 'active': 10, 'lagMs': 0.1, 'queued': 1,
+           'eventLoopAlive': True, 'revalidationAlive': 'private', 'private': 5,
+           'counts': {'close_queue_overflow': 3, 'transport_ping_timeout': 1,
+                      'private': 3, 'authorized': 'private'},
+           'peaks': {'queue': 200, 'validationMs': float('nan'), 'private': 5}}
+    data = gateway_samples(['private', 'snackup_ws_stats {', 'snackup_ws_stats null',
+                            'INFO snackup_ws_stats ' + json.dumps(row)])
+    assert len(data) == 1 and 'private' not in json.dumps(data)
+    assert data[0]['eventLoopAlive'] and data[0]['active'] == 10
+    assert data[0]['counts'] == {'close_queue_overflow': 3, 'transport_ping_timeout': 1}
+    assert data[0]['peaks'] == {'queue': 200}
+
+
+def test_real_websocket_server_disconnect_is_distinct_from_voluntary_teardown():
+    async def exercise():
+        server = socketio.AsyncServer(async_mode='aiohttp')
+        app = web.Application()
+        server.attach(app)
+        tracker = MixedSockets()
+        async with TestServer(app) as site, aiohttp.ClientSession() as session:
+            clients = [socketio.AsyncClient(http_session=session, reconnection=False) for _ in range(2)]
+            try:
+                for index, client in enumerate(clients):
+                    tracker.watch(client, index)
+                    await client.connect(str(site.make_url('/')), transports=['websocket'])
+                    tracker.subscribed(index)
+                tracker.start_workload(time.monotonic())
+                sid = clients[0].get_sid()
+                await server.disconnect(sid)
+                await asyncio.wait_for(clients[0].eio.wait(), timeout=5)
+                observed = tracker.before_cleanup()
+                await clients[1].disconnect()
+                assert observed['peakActive'] == observed['activeAtWorkloadStart'] == 2
+                assert observed['activeBeforeCleanup'] == 1
+                assert observed['unexpectedDisconnects'] == tracker.cleanup_count == 1
+                assert observed['disconnectReasons'] == {'server_disconnect': 1}
+                assert observed['disconnects'][0]['activeAfter'] == 1
+                assert observed['disconnects'][0]['sinceSubscriptionMs'] >= 0
+                assert observed['disconnects'][0]['elapsedMs'] >= observed['workloadStartMs']
+                assert sid not in json.dumps(observed)
+            finally:
+                await asyncio.gather(*(client.disconnect() for client in clients))
+                await server.shutdown()
+
+    asyncio.run(exercise())
+
+
+def test_disconnects_during_setup_and_early_client_closures_cannot_be_hidden():
+    tracker = MixedSockets()
+    tracker.connected(0)
+    tracker.disconnected(0, 'transport error')
+    tracker.subscribed(0)  # late ack
+    tracker.connected(1)
+    tracker.start_workload(time.monotonic())
+    tracker.disconnected(1, 'client disconnect')
+    observed = tracker.before_cleanup()
+    assert observed['disconnects'][0]['sinceSubscriptionMs'] is None
+    assert observed['activeAtWorkloadStart'] == observed['peakActive'] == 1
+    assert observed['activeBeforeCleanup'] == 0
+    assert observed['disconnectReasons'] == {'transport_error': 1, 'client_disconnect': 1}
+    assert observed['unexpectedDisconnects'] == 2
+
+
+def test_disconnect_reports_bound_rows_without_dropping_counts_or_exposing_untrusted_reasons():
+    tracker = MixedSockets()
+    for index in range(1000):
+        tracker.connected(index)
+        tracker.disconnected(index, 'ping timeout /private-detail?token=private')
+    tracker.disconnected(999, {'key': 'private'})
+    tracker.disconnected(999, None)
+    observed = tracker.before_cleanup()
+    assert observed['unexpectedDisconnects'] == 1002
+    assert observed['disconnectReasons'] == {'unknown': 1002}
+    assert len(observed['disconnects']) == 1000 and observed['omittedDisconnectRows'] == 2
+    assert 'private' not in json.dumps(observed)
 
 
 def busy(delay='1'):

@@ -4,8 +4,10 @@ from contextlib import contextmanager
 import pytest
 from sqlalchemy import event, select
 
-from snackup.identity_models import User
-from snackup.operation_models import Business, Product
+from snackup.admin_models import Review
+from snackup.identity_models import AcademicRecord, User
+from snackup.operation_models import Business, Order, Product
+from snackup.review_models import ProductReview
 from snackup.v3_operations import _page_rows
 
 
@@ -61,12 +63,77 @@ def test_partial_catalog_page_retains_fresh_authorization_and_business_scope(app
     assert response.status_code == 200
     assert [row['id'] for row in response.json()['data']] == ['product-1']
     assert response.json()['pagination']['total'] == 1
-    # Fresh joined auth, authorized business, page rows, live product ratings.
-    assert len(statements) == 4
+    # Operator scope is checked explicitly before loading products and ratings.
+    assert len(statements) == 3
     assert client.get('/api/v1/businesses/business-2/products', headers=tokens['operator']).status_code == 403
     with app.state.db.sessions.begin() as db:
         db.get(User, 'operator').is_active = False
     assert client.get('/api/v1/businesses/business-1/products', headers=tokens['operator']).status_code == 403
+
+
+def test_student_catalog_uses_one_snapshot_per_page_and_keeps_fresh_authorization(app, client, tokens):
+    with app.state.db.sessions.begin() as db:
+        db.add_all([Order(id=f'order-{i}', business_id='business-1', student_id='student',
+                          order_number=i, status='completed', customer_name='Alumno', total=10,
+                          pickup_code=f'{i:06d}') for i in range(1, 4)])
+        db.flush()
+        for i, rating in enumerate([0, None, 5], 1):
+            db.add(Review(order_id=f'order-{i}', business_id='business-1', user_id='student', rating=rating))
+            db.add(ProductReview(order_id=f'order-{i}', product_id='product-1', user_id='student', rating=i))
+    with select_count(app.state.db.engine) as statements:
+        businesses = client.get('/api/v1/businesses', headers=tokens['student']).json()
+        products = client.get('/api/v1/businesses/business-1/products', headers=tokens['student']).json()
+        active = client.get('/api/v1/users/me/orders/active', headers=tokens['student']).json()
+    assert len(statements) == 6  # Three fresh auth statements and three page statements.
+    assert active['data'] == []
+    by_id = {row['id']: row for row in businesses['data']}
+    assert set(by_id) == {'business-1', 'business-2'}
+    first, second = by_id['business-1'], by_id['business-2']
+    assert (first['ownerId'], first['totalOrders'], first['totalRatings'], first['averageRating']) == (
+        'operator', 3, 2, 2.5)
+    assert (second['ownerId'], second['totalOrders'], second['totalRatings'], second['averageRating']) == (
+        'other-operator', 0, 0, 0)
+    product, = products['data']
+    assert (product['id'], product['averageRating'], product['totalReviews']) == ('product-1', 2, 3)
+    with app.state.db.sessions.begin() as db:
+        db.get(User, 'operator').is_active = False
+        db.get(Product, 'product-1').stock = 1
+    fresh = client.get('/api/v1/businesses', headers=tokens['student']).json()['data']
+    assert next(row for row in fresh if row['id'] == 'business-1')['ownerId'] is None
+    path = '/api/v1/businesses/business-1/products'
+    assert client.get(path, headers=tokens['student']).json()['data'][0]['stock'] == 1
+    with app.state.db.sessions.begin() as db:
+        db.scalar(select(AcademicRecord).where(AcademicRecord.email == 'student@students.example.edu')).is_active = False
+    denied = client.get(path, headers=tokens['student'])
+    assert denied.status_code == 403 and denied.json()['error']['code'] == 'ACCESS_REVOKED'
+
+
+def test_catalog_preserves_visibility_for_empty_filtered_and_out_of_range_pages(app, client, tokens):
+    path = '/api/v1/businesses/business-1/products'
+    for query, total in [('?page=2&limit=1', 1), ('?category=none', 0)]:
+        response = client.get(path + query, headers=tokens['student'])
+        assert response.status_code == 200 and response.json()['data'] == []
+        assert response.json()['pagination']['total'] == total
+    assert client.get('/api/v1/businesses/missing/products', headers=tokens['student']).status_code == 404
+    with app.state.db.sessions.begin() as db:
+        db.get(Business, 'business-1').is_active = False
+    for query in ['', '?page=2&limit=1', '?category=none']:
+        assert client.get(path + query, headers=tokens['student']).status_code == 404
+    assert client.get(path, headers=tokens['admin']).json()['data'][0]['id'] == 'product-1'
+    assert client.get(path, headers=tokens['other-operator']).status_code == 403
+
+
+def test_admin_business_list_keeps_filtered_counts_and_avoids_per_business_queries(app, client, tokens):
+    with app.state.db.sessions.begin() as db:
+        db.get(Business, 'business-2').is_active = False
+    with select_count(app.state.db.engine) as statements:
+        response = client.get('/api/v1/admin/businesses?includeInactive=true', headers=tokens['admin'])
+    assert response.status_code == 200
+    assert len(statements) == 2
+    assert {row['id']: row['isActive'] for row in response.json()['data']} == {'business-1': True, 'business-2': False}
+    filtered = client.get('/api/v1/admin/businesses?q=Uno&limit=1', headers=tokens['admin']).json()
+    assert filtered['pagination'] == {'total': 1, 'limit': 1, 'page': 1, 'totalPages': 1}
+    assert filtered['data'][0]['ownerId'] == 'operator'
 
 
 def test_empty_active_orders_page_still_checks_live_identity(app, client, tokens):

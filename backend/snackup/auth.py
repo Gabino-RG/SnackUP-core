@@ -1,18 +1,20 @@
 """Password hashing, short lived access JWTs and current database authorization."""
 import hashlib
 from datetime import timezone
+from typing import NamedTuple
 
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import Depends, Request, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select, update
+from sqlalchemy import bindparam, select, update
 from sqlalchemy.orm import Session
 
 from .db import get_db, utcnow
 from .errors import ApiError
 from .identity_models import AcademicRecord, RefreshSession, User
+from .operation_models import Business
 
 PASSWORDS = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 # An actual Argon2 operation also runs for missing accounts. This is not a login.
@@ -68,7 +70,6 @@ def ensure_account(user: User, db: Session) -> None:
                        .execution_options(populate_existing=True))
     active = True
     if user.role == "business":
-        from .operation_models import Business
         active = bool(db.scalar(select(Business.id).where(Business.id == user.business_id,
                                                           Business.is_active.is_(True))))
     ensure_account_state(user, record, active)
@@ -88,58 +89,78 @@ def decode_access_token(token, settings):
     return claims
 
 
+class _RosterStatus(NamedTuple):
+    kind: str
+    is_active: bool
+
+
 def verify_access_tokens(tokens, db, settings):
-    """Fresh authorization in one joined SELECT per batch, without a stale cache."""
-    from .operation_models import Business
+    """Fresh authorization rows for a Socket.IO batch, never cached ORM objects."""
     claims, result = {}, {}
-    for token in tokens:
+    for token in dict.fromkeys(tokens):
         try:
             claims[token] = decode_access_token(token, settings)
         except ApiError:
             result[token] = None
     if not claims:
         return result
-    rows = db.execute(select(RefreshSession, User, AcademicRecord, Business.is_active)
+    # A product change can reach hundreds of students. Materializing three
+    # complete entities per recipient also fetched password/token hashes and
+    # profile data that must never be needed for notification routing.
+    rows = db.execute(select(
+            RefreshSession.id.label('session_id'), RefreshSession.expires_at,
+            RefreshSession.auth_version.label('session_version'), User.id, User.role, User.business_id,
+            User.auth_version, User.approval_status, User.is_active, User.email_verified,
+            AcademicRecord.kind, AcademicRecord.is_active.label('roster_active'),
+            Business.is_active.label('business_active'))
         .join(User, User.id == RefreshSession.user_id)
         .outerjoin(AcademicRecord, AcademicRecord.email == User.email)
         .outerjoin(Business, Business.id == User.business_id)
-        .where(RefreshSession.id.in_({c['sid'] for c in claims.values()})))
-    by_session = {session.id: (session, user, record, active) for session, user, record, active in rows}
+        .where(RefreshSession.id.in_({c['sid'] for c in claims.values()}), RefreshSession.revoked_at.is_(None)))
+    by_session = {row.session_id: row for row in rows}
     now = utcnow()
     for token, c in claims.items():
-        value = by_session.get(c['sid'])
+        row = by_session.get(c['sid'])
         result[token] = None
-        if value is None:
+        if (row is None or row.id != c['sub'] or as_utc(row.expires_at) <= now
+                or c['ver'] != row.auth_version or row.session_version != row.auth_version):
             continue
-        session, user, record, active = value
-        if (user.id != c['sub'] or session.revoked_at is not None or as_utc(session.expires_at) <= now
-                or c['ver'] != user.auth_version or session.auth_version != user.auth_version):
-            continue
+        record = _RosterStatus(row.kind, row.roster_active) if row.kind is not None else None
         try:
-            ensure_account_state(user, record, active)
-            result[token] = user
+            ensure_account_state(row, record, row.business_active)
+            result[token] = row
         except ApiError:
             pass
     return result
 
+
+# Reuse the query structure only. Each verification reads the current session,
+# roster and business in a fresh statement, even after waiting on a write lock.
+# Only User must be an attached ORM entity for the handlers that follow.
+_ACCESS_QUERY = (
+    select(User, RefreshSession.expires_at, RefreshSession.auth_version.label('session_version'),
+           AcademicRecord.kind, AcademicRecord.is_active.label('roster_active'),
+           Business.is_active.label('business_active'))
+    .select_from(RefreshSession)
+    .join(User, User.id == RefreshSession.user_id)
+    .outerjoin(AcademicRecord, AcademicRecord.email == User.email)
+    .outerjoin(Business, Business.id == User.business_id)
+    .where(RefreshSession.id == bindparam('session_id'), User.id == bindparam('subject_id'),
+           RefreshSession.revoked_at.is_(None))
+    .execution_options(populate_existing=True)
+)
+
+
 def verify_access_token(token: str, db: Session, settings) -> User:
     claims = decode_access_token(token, settings)
-    sid = claims['sid']
-    # A joined, fresh snapshot avoids three round trips per authenticated read.
-    # populate_existing also refreshes objects loaded before a write-lock wait.
-    from .operation_models import Business
-    row = db.execute(select(RefreshSession, User, AcademicRecord, Business.is_active)
-        .join(User, User.id == RefreshSession.user_id)
-        .outerjoin(AcademicRecord, AcademicRecord.email == User.email)
-        .outerjoin(Business, Business.id == User.business_id)
-        .where(RefreshSession.id == sid, User.id == claims['sub'])
-        .execution_options(populate_existing=True)).first()
+    row = db.execute(_ACCESS_QUERY, {'session_id': claims['sid'], 'subject_id': claims['sub']}).first()
     if row is None:
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
-    session, user, record, active = row
-    if (session.revoked_at is not None or as_utc(session.expires_at) <= utcnow() or
-            claims.get("ver") != user.auth_version or session.auth_version != user.auth_version):
+    user, expires_at, session_version, kind, roster_active, active = row
+    if (as_utc(expires_at) <= utcnow() or
+            claims.get("ver") != user.auth_version or session_version != user.auth_version):
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
+    record = _RosterStatus(kind, roster_active) if kind is not None else None
     ensure_account_state(user, record, active)
     return user
 

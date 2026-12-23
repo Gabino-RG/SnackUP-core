@@ -6,19 +6,28 @@ acknowledge with ``{ok, topics}``. Credentials never belong in query strings.
 Clients renew access via REST and reconnect; no in-place privilege changes.
 """
 import asyncio
+from collections import Counter
 from contextlib import suppress
 from dataclasses import dataclass, field
+import json
 import logging
+import os
 import time
 from urllib.parse import parse_qs
 
 import socketio
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeout
 
 from .auth import verify_access_token, verify_access_tokens
 from .errors import ApiError
 from .operation_models import Business
 from .portal_scope import PORTALS, SCOPE_KEY, require_browser_entry, require_role_for_portal, role_matches_portal
+
+log = logging.getLogger("snackup.socketio")
+_DISCONNECTS = {name: name.replace(" ", "_") for name in (
+    "server disconnect", "client disconnect", "ping timeout", "transport close", "transport error"
+)}
 
 
 @dataclass(frozen=True)
@@ -124,7 +133,9 @@ class SocketIOGateway:
         self.connections: dict[str, Connection] = {}
         self.queue = asyncio.Queue(maxsize=200)
         self.tasks = []
-        self.overflow = False
+        self.resync_cause = None
+        self.counters = Counter()
+        self.peaks = Counter()
         self.validation_slots = asyncio.Semaphore(2)
         self.handshake_timeout_seconds = 10
         self.sio.on("connect", self._connect)
@@ -158,8 +169,9 @@ class SocketIOGateway:
         valid = set()
         with self.db.sessions() as db:
             users = verify_access_tokens([c.token for _, c in entries], db, self.settings)
-            # Active public destinations are shared by all recipients of an event.
-            active = set(db.scalars(select(Business.id).where(Business.is_active.is_(True))))
+            # Private destinations are checked by identity; checking the public
+            # catalog for every individual order wastes a second round trip.
+            active = None
             for sid, connection in entries:
                 user = users.get(connection.token)
                 if user is None:
@@ -167,17 +179,60 @@ class SocketIOGateway:
                 identity = Identity(user.id, user.role, user.business_id)
                 try:
                     require_browser_entry(self.settings, connection.portal, connection.browser_origin, identity.role)
-                    destinations = _topic_businesses(identity, [topic] if topic else connection.topics)
+                    destinations = _topic_businesses(identity, [topic] if topic else tuple(connection.topics))
                 except ApiError:
                     continue
-                if (identity == connection.identity and destinations <= active
+                if destinations and active is None:
+                    query = select(Business.id).where(Business.is_active.is_(True))
+                    if topic:
+                        query = query.where(Business.id.in_(destinations))
+                    active = set(db.scalars(query))
+                if (identity == connection.identity and (not destinations or destinations <= active)
                         and role_matches_portal(connection.portal, identity.role)):
                     valid.add(sid)
         return valid
 
     async def _batch(self, entries, topic=None):
+        queued = time.monotonic()
         async with self.validation_slots:
-            return await asyncio.to_thread(self._validate_batch, entries, topic)
+            started = time.monotonic()
+            self._peak("validationWaitMs", (started - queued) * 1000)
+            self._peak("batchSize", len(entries))
+            self.counters["checked"] += len(entries)
+            try:
+                valid = await asyncio.to_thread(self._validate_batch, entries, topic)
+            except Exception as exc:
+                category = ("pool" if isinstance(exc, PoolTimeout) else
+                            "sql" if isinstance(exc, OperationalError) else "other")
+                self.counters["validationError_" + category] += 1
+                raise
+            finally:
+                self._peak("validationMs", (time.monotonic() - started) * 1000)
+            self.counters["authorized"] += len(valid)
+            return valid
+
+    def _peak(self, key, value):
+        self.peaks[key] = max(self.peaks[key], round(value, 2))
+
+    async def _stats_loop(self):
+        # Fixed names and numbers only. Never log the exception, token, topic,
+        # connection identifier or payload, even on an authorization failure.
+        interval = 5 if self.settings.environment == "test" else 60
+        while True:
+            start = time.monotonic()
+            await asyncio.sleep(interval)
+            if not self.connections and not self.counters:
+                continue
+            log.info("snackup_ws_stats %s", json.dumps({
+                "pid": os.getpid(), "utc": round(time.time(), 3),
+                "active": len(self.connections), "queued": self.queue.qsize(),
+                "lagMs": round(max(0, time.monotonic() - start - interval) * 1000, 2),
+                "eventLoopAlive": not self.tasks[0].done(),
+                "revalidationAlive": not self.tasks[1].done(),
+                "counts": dict(self.counters), "peaks": dict(self.peaks),
+            }, separators=(",", ":")))
+            self.counters.clear()
+            self.peaks.clear()
 
     async def _connect(self, sid, environ, auth):
         if not isinstance(auth, dict) or set(auth) != {"token"} or not isinstance(auth["token"], str) or len(auth["token"]) > 8192:
@@ -193,6 +248,7 @@ class SocketIOGateway:
         except Exception:
             raise socketio.exceptions.ConnectionRefusedError("AUTH_UNAVAILABLE", {"code": "AUTH_UNAVAILABLE"}) from None
         self.connections[sid] = Connection(auth["token"], identity, portal=portal, browser_origin=browser_origin)
+        self.counters["connected"] += 1
         if scope.get("snackup.authenticated") is not None:
             scope["snackup.authenticated"].set()
         await self.start()
@@ -200,9 +256,13 @@ class SocketIOGateway:
         return True
 
     async def _disconnect(self, sid, reason=None):
+        self.counters["transport_" + _DISCONNECTS.get(reason, "unknown")] += 1
         self.connections.pop(sid, None)
 
-    async def _close(self, sid):
+    async def _close(self, sid, cause):
+        if self.connections.pop(sid, None) is None:
+            return
+        self.counters["close_" + cause] += 1
         eio_sid = self.sio.manager.eio_sid_from_sid(sid, "/")
         with suppress(Exception):
             await self.sio.disconnect(sid)
@@ -211,7 +271,6 @@ class SocketIOGateway:
                 # A disconnected ASGI peer can leave Engine.IO's writer gone
                 # before its queue drains; never hang shutdown on queue.join().
                 await asyncio.wait_for(self.sio.eio.disconnect(eio_sid), timeout=1)
-        self.connections.pop(sid, None)
 
     async def _request(self, sid, payload, subscribe):
         connection = self.connections.get(sid)
@@ -221,7 +280,7 @@ class SocketIOGateway:
             connection.window, connection.messages = time.monotonic(), 0
         connection.messages += 1
         if connection.messages > 120:
-            await self._close(sid)
+            await self._close(sid, "rate_limit")
             return {"ok": False, "error": {"code": "RATE_LIMITED"}}
         if (not isinstance(payload, dict) or set(payload) != {"topics"} or not isinstance(payload["topics"], list)
                 or not 1 <= len(payload["topics"]) <= 64
@@ -234,10 +293,10 @@ class SocketIOGateway:
             await self._validated(connection.token, connection.identity, topics, connection.portal, connection.browser_origin)
         except ApiError as error:
             if error.code != "FORBIDDEN":
-                await self._close(sid)
+                await self._close(sid, "request_denied")
             return {"ok": False, "error": {"code": error.code}}
         except Exception:
-            await self._close(sid)
+            await self._close(sid, "request_error")
             return {"ok": False, "error": {"code": "AUTH_UNAVAILABLE"}}
         for topic in topics:
             if subscribe:
@@ -261,44 +320,65 @@ class SocketIOGateway:
                 connection.window, connection.messages = time.monotonic(), 0
             connection.messages += 1
             if connection.messages > 120:
-                await self._close(sid)
+                await self._close(sid, "rate_limit")
         return {"ok": False, "error": {"code": "INVALID_EVENT"}}
 
     def _enqueue(self, event):
+        topic = event.get("topic")
         if event.get("type") == "resync.required":
-            self.overflow = True
+            self.resync_cause = "broker_resync"
+            self.counters["brokerResync"] += 1
+        elif not self.connections or not isinstance(topic, str) or not topic or next(
+                self.sio.manager.get_participants("/", topic), None) is None:
+            # Redis fans every event out to every worker. Private orders with
+            # no local subscribers must not fill this worker's bounded queue.
+            return
         try:
             self.queue.put_nowait(event)
+            self._peak("queue", self.queue.qsize())
         except asyncio.QueueFull:
             # Bounded memory; force clients to reconcile after reconnecting.
-            self.overflow = True
+            self.counters["overflow"] += 1
+            self.resync_cause = self.resync_cause or "queue_overflow"
 
     async def emit_event(self, event):
         event = sanitized_event(event)
         if event is None:
             return
-        recipients = [(sid, c) for sid, c in self.connections.items() if event['topic'] in c.topics]
+        topic = event["topic"]
+        recipients = [(sid, self.connections[sid]) for sid, _ in self.sio.manager.get_participants("/", topic)
+                      if sid in self.connections and topic in self.connections[sid].topics]
         for offset in range(0, len(recipients), 250):
             entries = recipients[offset:offset + 250]
             try:
-                valid = await self._batch(entries, event['topic'])
+                valid = await self._batch(entries, topic)
+                reason = "event_auth_denied"
             except Exception:
                 valid = set()
+                reason = "event_auth_error"
+            targets, denied = [], []
             for sid, connection in entries:
+                if self.connections.get(sid) is not connection or topic not in connection.topics:
+                    continue
                 if sid not in valid:
-                    await self._close(sid)
-                    continue
-                if self.connections.get(sid) is not connection or event['topic'] not in connection.topics:
-                    continue
-                delivery = event
-                if event['type'] == 'chat.message':
+                    denied.append(sid)
+                elif event['type'] == 'chat.message':
                     try:
                         delivery = await asyncio.to_thread(self._chat_message, connection, event)
                     except Exception:
-                        await self._close(sid)
+                        await self._close(sid, "chat_error")
                         continue
-                if delivery is not None:
-                    await self.sio.emit(event['type'], delivery, to=sid)
+                    if (delivery is not None and self.connections.get(sid) is connection
+                            and topic in connection.topics):
+                        await self.sio.emit(event['type'], delivery, to=sid)
+                else:
+                    targets.append(sid)
+            # Only the revalidated SIDs, never the whole room. Socket.IO can
+            # encode once and enqueue all identical frames in one loop turn.
+            if targets:
+                await self.sio.emit(event["type"], event, to=targets)
+            if denied:
+                await asyncio.gather(*(self._close(sid, reason) for sid in denied))
 
     def _chat_message(self, connection, event):
         from .v32_chat import realtime_message
@@ -311,9 +391,9 @@ class SocketIOGateway:
     async def _event_loop(self):
         while True:
             event = await self.queue.get()
-            if self.overflow:
-                self.overflow = False
-                await asyncio.gather(*(self._close(sid) for sid in list(self.connections)))
+            if self.resync_cause:
+                cause, self.resync_cause = self.resync_cause, None
+                await asyncio.gather(*(self._close(sid, cause) for sid in list(self.connections)))
             await self.emit_event(event)
 
     async def _revalidate_loop(self):
@@ -324,22 +404,25 @@ class SocketIOGateway:
                 batch = entries[offset:offset + 250]
                 try:
                     valid = await self._batch(batch)
+                    reason = "periodic_auth_denied"
                 except Exception:
                     valid = set()
-                for sid, _ in batch:
-                    if sid not in valid:
-                        await self._close(sid)
+                    reason = "periodic_auth_error"
+                denied = [sid for sid, c in batch if sid not in valid and self.connections.get(sid) is c]
+                if denied:
+                    await asyncio.gather(*(self._close(sid, reason) for sid in denied))
 
     async def start(self):
         if not self.tasks:
-            self.tasks = [asyncio.create_task(self._event_loop()), asyncio.create_task(self._revalidate_loop())]
+            self.tasks = [asyncio.create_task(self._event_loop()), asyncio.create_task(self._revalidate_loop()),
+                          asyncio.create_task(self._stats_loop())]
 
     async def stop(self):
         for task in self.tasks:
             task.cancel()
         await asyncio.gather(*self.tasks, return_exceptions=True)
         self.tasks = []
-        await asyncio.gather(*(self._close(sid) for sid in list(self.connections)))
+        await asyncio.gather(*(self._close(sid, "shutdown") for sid in list(self.connections)))
         self.bridge.remove_listener(self._enqueue)
         with suppress(asyncio.TimeoutError):
             await asyncio.wait_for(self.sio.shutdown(), timeout=2)

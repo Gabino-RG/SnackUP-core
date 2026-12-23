@@ -137,6 +137,66 @@ def test_expired_handshake_and_revoked_before_emit_fail_closed(client, app, toke
         assert packet(ws) == "41"
 
 
+def test_batch_delivery_is_exact_and_rechecks_each_recipient(client, app, tokens):
+    gateway = app.state.socketio_gateway
+    topic = "business:business-1:products"
+    with (connected(client, access(tokens, "student")) as student,
+          connected(client, access(tokens, "other-student")) as revoked,
+          connected(client, access(tokens, "operator")) as operator,
+          connected(client, access(tokens, "admin")) as outside):
+        for ws in (student, revoked, operator):
+            assert subscribe(ws, [topic])["ok"]
+        assert subscribe(outside, ["business:business-2:products"])["ok"]
+        with app.state.db.sessions.begin() as db:
+            db.get(User, "other-student").auth_version += 1
+        client.portal.call(gateway.emit_event, {
+            "id": "item-1", "type": "product.updated", "topic": topic,
+            "data": {"id": "p1", "stock": 10, "pickupCode": "PRIVATE"}})
+        assert packet(revoked) == "41"
+        for ws in (student, operator):
+            kind, event = json.loads(packet(ws)[2:])
+            assert kind == "product.updated" and event["data"] == {"id": "p1", "stock": 10}
+        # A stray event or a duplicate would be received before this ACK.
+        for ws in (student, operator, outside):
+            assert subscribe(ws, ["business:business-1"], number=2)["ok"]
+
+
+def test_unrelated_broadcasts_do_not_evict_local_subscribers(client, app, tokens):
+    gateway = app.state.socketio_gateway
+
+    def publish():
+        for i in range(gateway.queue.maxsize + 1):
+            gateway._enqueue({"topic": f"user:absent-{i}:orders", "type": "order.updated", "data": {}})
+        assert gateway.queue.empty() and gateway.resync_cause is None
+        gateway._enqueue({"topic": "user:student:orders", "type": "order.updated",
+                          "id": "local", "data": {"id": "own", "version": 1}})
+
+    with connected(client, access(tokens, "student")) as ws:
+        assert subscribe(ws, ["room_user_student"])["ok"]
+        client.portal.call(publish)
+        assert json.loads(packet(ws)[2:])[1]["id"] == "local"
+        client.portal.call(gateway._enqueue, {"type": "resync.required"})
+        assert packet(ws) == "41"
+        assert gateway.counters["close_broker_resync"] == 1
+
+
+def test_batch_fails_closed_when_authorization_unavailable(client, app, tokens, monkeypatch):
+    from sqlalchemy.exc import TimeoutError
+    gateway = app.state.socketio_gateway
+
+    def unavailable(*args):
+        raise TimeoutError("do not log session details")
+
+    with connected(client, access(tokens, "student")) as ws:
+        assert subscribe(ws, ["room_user_student"])["ok"]
+        monkeypatch.setattr(gateway, "_validate_batch", unavailable)
+        client.portal.call(gateway.emit_event, {
+            "type": "order.updated", "topic": "user:student:orders", "data": {"id": "own"}})
+        assert packet(ws) == "41"
+        assert gateway.counters["validationError_pool"] == 1
+        assert gateway.counters["close_event_auth_error"] == 1
+
+
 def test_periodic_revocation_disconnects_an_idle_connection(client, app, tokens):
     app.state.settings.websocket_revalidate_seconds = 1
     token = access(tokens, "operator")

@@ -253,6 +253,14 @@ jobs:
               version = subprocess.run(['docker', 'compose', '--env-file', '/dev/null', 'exec', '-T', service, *command], capture_output=True, text=True)
               versions[label] = {'exitCode': version.returncode, 'version': version.stdout.strip()[:300]}
           (target / 'services.json').write_text(json.dumps({'commit': os.environ['GITHUB_SHA'], 'diagnosticExitCode': result.returncode, 'services': safe, 'health': health, 'versions': versions}, indent=2) + '\n')
+          # Keep only numeric counters from the bounded log tail. Logs can
+          # rotate during a run, so these samples are diagnostic, not totals.
+          from load.phase_c.pessimistic_suite import gateway_samples
+          logs = subprocess.run(['docker', 'compose', '--env-file', '/dev/null', 'logs', '--no-log-prefix', '--no-color', 'app'],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+          (target / 'websocket-workers.json').write_text(json.dumps({
+              'exitCode': logs.returncode, 'source': 'rotating-service-log',
+              'samples': gateway_samples(logs.stdout.splitlines())}, indent=2) + '\n')
           PY
       - name: Remove only this temporary CI project and fixture credentials
         if: always()
