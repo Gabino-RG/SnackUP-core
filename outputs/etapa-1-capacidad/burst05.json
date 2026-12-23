@@ -1,0 +1,158 @@
+{
+  "label": "burst05",
+  "reportSha256": "bcbedb1a9e306874179883e2d100972797e17cf23b402a95c6fdefc404a72ecd",
+  "snapshot": {
+    "gitBase": "1d86dd9878c32de6d705eb5c500bf369ce222f0d",
+    "snapshotSHA256": "3e2273a0537fa96aa1991c82b90a1b94613c83551154073eb7d604d53aaefe09",
+    "startedAt": "2026-12-23T03:06:20.177959+00:00",
+    "finishedAt": "2026-12-23T03:08:06.829249+00:00",
+    "workers": 8,
+    "servicesRequestedLogicalCPUs": 8,
+    "configuration": {
+      "sqlPoolPerWorker": 8,
+      "sqlOverflowPerWorker": 3,
+      "writeConcurrencyPerWorker": 2,
+      "passwordConcurrencyPerWorker": 2,
+      "postgresql": "17.11, new disposable cluster with SCRAM",
+      "redis": "7.4.11, private loopback TCP",
+      "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+      "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+      "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+    },
+    "backendIsSnapshotOfWorkingFiles": true,
+    "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+    "servicesAffinityBeforeStart": 21845,
+    "generatorAffinity": 16711680,
+    "childAffinity": {
+      "redis": 21845,
+      "api-0": 21845,
+      "api-1": 21845,
+      "api-2": 21845,
+      "api-3": 21845,
+      "api-4": 21845,
+      "api-5": 21845,
+      "api-6": 21845,
+      "api-7": 21845,
+      "jobs": 21845,
+      "caddy": 21845
+    },
+    "postgresAffinity": 21845
+  },
+  "cleanup": {
+    "caddy": "stopped",
+    "jobs": "stopped",
+    "api-7": "stopped",
+    "api-6": "stopped",
+    "api-5": "stopped",
+    "api-4": "stopped",
+    "api-3": "stopped",
+    "api-2": "stopped",
+    "api-1": "stopped",
+    "api-0": "stopped",
+    "redis": "stopped",
+    "postgres": "stopped",
+    "statsRows": 0,
+    "privateWorkspaceRemoved": true
+  },
+  "scenario": "burst",
+  "profile": "Windows native, isolated loopback, not a Linux constrained test",
+  "elapsedSeconds": 37.42199999999866,
+  "success": false,
+  "failures": {
+    "Burst first-attempt error rate >=1%": 1,
+    "Burst first-attempt p95 >=1500ms": 1
+  },
+  "details": {
+    "integrity": {
+      "negativeStock": 0,
+      "duplicateNumbers": 0,
+      "duplicateCodes": 0,
+      "duplicateKeys": 0,
+      "inventoryMismatch": 0,
+      "pendingOutbox": 0,
+      "deadlocks": 0,
+      "orders": 1000
+    },
+    "burst": {
+      "intents": 1000,
+      "firstAttempt": {
+        "attempts": 1000,
+        "status": {
+          "201": 813,
+          "503": 187
+        },
+        "successfulBodies": 813,
+        "successfulOrderIds": 813
+      },
+      "automaticRetry": {
+        "attempts": 187,
+        "status": {
+          "201": 187
+        },
+        "successfulBodies": 187,
+        "successfulOrderIds": 187
+      },
+      "confirmedAfterAutomaticPolicy": 1000,
+      "unconfirmedBeforeManualRecovery": 0,
+      "automaticRetryLimit": 1,
+      "retryAfterMaximumSeconds": 5,
+      "jitterMaximumSeconds": 1.499,
+      "unresolvedAfterManualRecovery": 0,
+      "manualRecoveryBudgetSeconds": 300,
+      "confirmedIncludingManual": 1000,
+      "uniqueConfirmedOrderIds": 1000,
+      "sqlOrdersBeforeCancellation": 1000
+    },
+    "cleanup": [
+      {
+        "intended": 1000,
+        "confirmed": 1000,
+        "maximumAttempts": 3,
+        "concurrency": 4
+      }
+    ]
+  },
+  "metrics": {
+    "burst_first": {
+      "count": 1000,
+      "p50Ms": 6688.029,
+      "p95Ms": 8375.145,
+      "p99Ms": 8451.726,
+      "status": {
+        "201": 813,
+        "503": 187
+      },
+      "errorCodes": {
+        "SERVICE_BUSY": 187
+      }
+    },
+    "burst_automatic_intent": {
+      "count": 1000,
+      "p50Ms": 6687.0,
+      "p95Ms": 10454.0,
+      "p99Ms": 10734.0,
+      "status": {},
+      "errorCodes": {}
+    },
+    "burst_automatic_retry": {
+      "count": 187,
+      "p50Ms": 58.989,
+      "p95Ms": 158.668,
+      "p99Ms": 254.786,
+      "status": {
+        "201": 187
+      },
+      "errorCodes": {}
+    },
+    "burst_cleanup": {
+      "count": 1000,
+      "p50Ms": 32.614,
+      "p95Ms": 49.471,
+      "p99Ms": 79.281,
+      "status": {
+        "200": 1000
+      },
+      "errorCodes": {}
+    }
+  }
+}

@@ -1,0 +1,922 @@
+{
+  "artifactId": "17620861579",
+  "artifactSha256": "934cef2198d189d3637af947305b01ecb9a5a0ed4d2e15ea492c2ccd273bae74",
+  "summary": {
+    "profile": "2cpu-2gib-total",
+    "scenarioOrder": [
+      "smoke",
+      "finite",
+      "idempotency",
+      "logins",
+      "reads",
+      "writes",
+      "burst",
+      "realtime",
+      "mixed"
+    ],
+    "results": [
+      {
+        "scenario": "smoke",
+        "success": true,
+        "elapsedSeconds": 67.27779484299998,
+        "failures": {},
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "finite",
+        "success": true,
+        "elapsedSeconds": 4.688186714999972,
+        "failures": {},
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "idempotency",
+        "success": true,
+        "elapsedSeconds": 6.439160264999998,
+        "failures": {},
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "logins",
+        "success": false,
+        "elapsedSeconds": 74.14945544099999,
+        "failures": {
+          "P7b p95 >=3s": 1
+        },
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "reads",
+        "success": false,
+        "elapsedSeconds": 552.978938424,
+        "failures": {
+          "read_1000 steady p95 >=750ms": 1,
+          "read_1000 steady p99 >=2000ms": 1,
+          "Read 500 steady CPU >=75% or unavailable": 1,
+          "Read 1000 steady CPU >=75% or unavailable": 1
+        },
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "writes",
+        "success": true,
+        "elapsedSeconds": 432.39051651600005,
+        "failures": {},
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "burst",
+        "success": false,
+        "elapsedSeconds": 108.360837059,
+        "failures": {
+          "Burst first-attempt error rate >=1%": 1,
+          "Burst first-attempt p95 >=1500ms": 1,
+          "Burst capacity: unconfirmed intents after the single automatic retry": 1
+        },
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "realtime",
+        "success": true,
+        "elapsedSeconds": 316.175930503,
+        "failures": {},
+        "executionState": "executed",
+        "measurementValid": true
+      },
+      {
+        "scenario": "mixed",
+        "success": false,
+        "elapsedSeconds": 798.6756542460002,
+        "failures": {
+          "mixed_read HTTP failure": 29325,
+          "P9 student read": 14354,
+          "P9 kitchen read": 33,
+          "kitchen_stats HTTP failure": 16,
+          "Collaboration probe: administrator sees same detailed rating": 3,
+          "admin_reviews HTTP failure": 4,
+          "Collaboration probe: kitchen reads exact student message": 2,
+          "admin_businesses HTTP failure": 6,
+          "admin_users HTTP failure": 5,
+          "Collaboration probe: student reads exact kitchen reply": 6,
+          "P9 transition error": 31,
+          "P9 create failed": 15,
+          "Collaboration probe: rating reflected in student order": 1,
+          "P9 acceptance p95": 1,
+          "P9 creation p95": 1,
+          "Collaboration probe: chatRoundTrips matches selected orders": 1,
+          "Collaboration probe: ratingsVisibleToAdmin matches selected orders": 1,
+          "Mixed order event delivery mismatch": 1,
+          "Mixed read p95 >=750ms": 1
+        },
+        "executionState": "executed",
+        "measurementValid": true
+      }
+    ],
+    "expectedApiWorkers": 2,
+    "resourceLimits": {
+      "success": true,
+      "checks": {
+        "samplesPresent": true,
+        "allSamplesReadable": true,
+        "exactThreeServices": true,
+        "generatorOnSeparateCpuSet": true,
+        "configuredBudgetIsExactlyTwoGiB": true,
+        "effectiveCgroupLimitsApplied": true,
+        "sharedTwoCpuSet": true,
+        "noAdditionalSwap": true,
+        "noOomOrRestart": true,
+        "allServicesRunning": true,
+        "containerIdentityStable": true,
+        "selectedWorkerRuntimeSettings": true,
+        "tlsRuntimeSettings": true
+      },
+      "samples": 477,
+      "expectedApiWorkers": 2,
+      "sampledCombinedPeakBytes": 1625100288,
+      "cgroupPeakBytesByService": {
+        "app": 1112543232,
+        "db": 243638272,
+        "tls": 311488512
+      },
+      "configuredBudgetBytesByService": {
+        "app": 1207959552,
+        "db": 536870912,
+        "tls": 402653184
+      },
+      "configuredTotalBytes": 2147483648,
+      "host": {
+        "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+        "logicalProcessors": 4,
+        "model": "AMD EPYC 7763 64-Core Processor",
+        "totalRamKiB": 16366600,
+        "totalSwapKiB": 3145724
+      },
+      "limits": [
+        "The 2 GiB budget covers app, PostgreSQL and TLS containers together; it excludes the host OS, Docker daemon, build and generator.",
+        "All service processes share logical CPUs 0-1. The generator is restricted to CPUs 2-3.",
+        "This is not proof that a complete 2 GiB virtual machine has enough RAM for its operating system and services."
+      ]
+    },
+    "success": false,
+    "scope": "Only recorded endpoints and roles; not a claim of exhaustive UI coverage",
+    "temporaryData": true,
+    "commit": "cd53139b9856320a44cac95653de72ecc189eef5",
+    "generatorFileLimits": {
+      "soft": 65536,
+      "hard": 65536,
+      "minimumRequired": 4096
+    }
+  },
+  "cleanup": {
+    "success": true,
+    "cleanupExitCode": 0,
+    "containersRemaining": false,
+    "volumesRemaining": false,
+    "privateDirectoryRemoved": true
+  },
+  "checks": {
+    "success": false,
+    "checks": {
+      "summary": false,
+      "selectedWorkersRecorded": true,
+      "allScenariosRecorded": true,
+      "allScenariosExecuted": true,
+      "allMeasurementsValid": true,
+      "frontend-before": true,
+      "frontend-after": true,
+      "resources-before": true,
+      "resources-after": true,
+      "resources-validation": true,
+      "browsers-before": true,
+      "browsers-after": true,
+      "beforeAndAfterSameConstrainedContainers": true
+    },
+    "errors": {},
+    "expectedApiWorkers": 2,
+    "browserTlsLimitation": "Playwright accepts the ephemeral self-signed certificate; HTTP smoke and load generators validate this CA and hostname."
+  },
+  "logins": {
+    "scenario": "logins",
+    "profile": "2cpu-2gib-total",
+    "elapsedSeconds": 74.14945544099999,
+    "success": false,
+    "failures": {
+      "P7b p95 >=3s": 1
+    },
+    "measurementValid": true,
+    "executionState": "executed",
+    "details": {
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 0
+      }
+    },
+    "metrics": {
+      "login_wave": {
+        "count": 600,
+        "p50Ms": 2595.072,
+        "p95Ms": 4484.086,
+        "p99Ms": 4793.818,
+        "status": {
+          "200": 600
+        },
+        "errorCodes": {}
+      }
+    }
+  },
+  "reads": {
+    "scenario": "reads",
+    "profile": "2cpu-2gib-total",
+    "elapsedSeconds": 552.978938424,
+    "success": false,
+    "failures": {
+      "read_1000 steady p95 >=750ms": 1,
+      "read_1000 steady p99 >=2000ms": 1,
+      "Read 500 steady CPU >=75% or unavailable": 1,
+      "Read 1000 steady CPU >=75% or unavailable": 1
+    },
+    "measurementValid": true,
+    "executionState": "executed",
+    "details": {
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 0
+      }
+    },
+    "metrics": {
+      "read_50_ramp": {
+        "count": 234,
+        "p50Ms": 7.451,
+        "p95Ms": 14.098,
+        "p99Ms": 22.03,
+        "status": {
+          "200": 234
+        },
+        "errorCodes": {}
+      },
+      "read_50": {
+        "count": 1806,
+        "p50Ms": 6.822,
+        "p95Ms": 11.712,
+        "p99Ms": 20.974,
+        "status": {
+          "200": 1806
+        },
+        "errorCodes": {}
+      },
+      "read_100_ramp": {
+        "count": 477,
+        "p50Ms": 6.768,
+        "p95Ms": 14.059,
+        "p99Ms": 18.86,
+        "status": {
+          "200": 477
+        },
+        "errorCodes": {}
+      },
+      "read_100": {
+        "count": 3558,
+        "p50Ms": 6.639,
+        "p95Ms": 14.511,
+        "p99Ms": 23.571,
+        "status": {
+          "200": 3558
+        },
+        "errorCodes": {}
+      },
+      "read_300_ramp": {
+        "count": 1409,
+        "p50Ms": 7.97,
+        "p95Ms": 23.839,
+        "p99Ms": 33.153,
+        "status": {
+          "200": 1409
+        },
+        "errorCodes": {}
+      },
+      "read_300": {
+        "count": 10756,
+        "p50Ms": 8.628,
+        "p95Ms": 31.882,
+        "p99Ms": 54.241,
+        "status": {
+          "200": 10756
+        },
+        "errorCodes": {}
+      },
+      "read_500_ramp": {
+        "count": 2302,
+        "p50Ms": 16.953,
+        "p95Ms": 118.872,
+        "p99Ms": 150.409,
+        "status": {
+          "200": 2302
+        },
+        "errorCodes": {}
+      },
+      "read_500": {
+        "count": 17771,
+        "p50Ms": 22.421,
+        "p95Ms": 111.316,
+        "p99Ms": 164.523,
+        "status": {
+          "200": 17771
+        },
+        "errorCodes": {}
+      },
+      "read_1000_ramp": {
+        "count": 3611,
+        "p50Ms": 448.389,
+        "p95Ms": 2309.953,
+        "p99Ms": 2645.853,
+        "status": {
+          "200": 3611
+        },
+        "errorCodes": {}
+      },
+      "read_1000": {
+        "count": 21244,
+        "p50Ms": 1785.825,
+        "p95Ms": 2384.263,
+        "p99Ms": 2734.446,
+        "status": {
+          "200": 21244
+        },
+        "errorCodes": {}
+      }
+    }
+  },
+  "burst": {
+    "scenario": "burst",
+    "profile": "2cpu-2gib-total",
+    "elapsedSeconds": 108.360837059,
+    "success": false,
+    "failures": {
+      "Burst first-attempt error rate >=1%": 1,
+      "Burst first-attempt p95 >=1500ms": 1,
+      "Burst capacity: unconfirmed intents after the single automatic retry": 1
+    },
+    "measurementValid": true,
+    "executionState": "executed",
+    "details": {
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 1000
+      },
+      "burst": {
+        "intents": 1000,
+        "firstAttempt": {
+          "attempts": 1000,
+          "status": {
+            "503": 750,
+            "201": 250
+          },
+          "successfulBodies": 250,
+          "successfulOrderIds": 250
+        },
+        "automaticRetry": {
+          "attempts": 750,
+          "status": {
+            "201": 359,
+            "503": 391
+          },
+          "successfulBodies": 359,
+          "successfulOrderIds": 359
+        },
+        "confirmedAfterAutomaticPolicy": 609,
+        "unconfirmedBeforeManualRecovery": 391,
+        "automaticRetryLimit": 1,
+        "retryAfterMaximumSeconds": 5,
+        "jitterMaximumSeconds": 1.499,
+        "manualRecoveryRounds": [
+          {
+            "round": 1,
+            "rate": 5,
+            "attempts": 391,
+            "remainingUnconfirmed": 0
+          }
+        ],
+        "unresolvedAfterManualRecovery": 0,
+        "manualRecoveryBudgetSeconds": 300,
+        "confirmedIncludingManual": 1000,
+        "uniqueConfirmedOrderIds": 1000,
+        "sqlOrdersBeforeCancellation": 1000
+      },
+      "cleanup": [
+        {
+          "intended": 1000,
+          "confirmed": 1000,
+          "maximumAttempts": 3,
+          "concurrency": 4
+        }
+      ],
+      "arrivals": [
+        {
+          "rate": 5,
+          "seconds": 78.2,
+          "launched": 391,
+          "elapsed": 78.02022087900014
+        }
+      ]
+    },
+    "metrics": {
+      "burst_first": {
+        "count": 1000,
+        "p50Ms": 6935.973,
+        "p95Ms": 7206.235,
+        "p99Ms": 7244.095,
+        "status": {
+          "201": 250,
+          "503": 750
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 750
+        }
+      },
+      "burst_automatic_intent": {
+        "count": 1000,
+        "p50Ms": 12524.437,
+        "p95Ms": 14435.326,
+        "p99Ms": 14603.533,
+        "status": {},
+        "errorCodes": {}
+      },
+      "burst_automatic_retry": {
+        "count": 750,
+        "p50Ms": 5007.752,
+        "p95Ms": 5041.204,
+        "p99Ms": 5078.718,
+        "status": {
+          "201": 359,
+          "503": 391
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 391
+        }
+      },
+      "burst_manual_recovery": {
+        "count": 391,
+        "p50Ms": 19.708,
+        "p95Ms": 31.625,
+        "p99Ms": 43.583,
+        "status": {
+          "201": 391
+        },
+        "errorCodes": {}
+      },
+      "burst_cleanup": {
+        "count": 1000,
+        "p50Ms": 54.719,
+        "p95Ms": 101.417,
+        "p99Ms": 132.854,
+        "status": {
+          "200": 1000
+        },
+        "errorCodes": {}
+      }
+    }
+  },
+  "mixed": {
+    "scenario": "mixed",
+    "profile": "2cpu-2gib-total",
+    "elapsedSeconds": 798.6756542460002,
+    "success": false,
+    "failures": {
+      "mixed_read HTTP failure": 29325,
+      "P9 student read": 14354,
+      "P9 kitchen read": 33,
+      "kitchen_stats HTTP failure": 16,
+      "Collaboration probe: administrator sees same detailed rating": 3,
+      "admin_reviews HTTP failure": 4,
+      "Collaboration probe: kitchen reads exact student message": 2,
+      "admin_businesses HTTP failure": 6,
+      "admin_users HTTP failure": 5,
+      "Collaboration probe: student reads exact kitchen reply": 6,
+      "P9 transition error": 31,
+      "P9 create failed": 15,
+      "Collaboration probe: rating reflected in student order": 1,
+      "P9 acceptance p95": 1,
+      "P9 creation p95": 1,
+      "Collaboration probe: chatRoundTrips matches selected orders": 1,
+      "Collaboration probe: ratingsVisibleToAdmin matches selected orders": 1,
+      "Mixed order event delivery mismatch": 1,
+      "Mixed read p95 >=750ms": 1
+    },
+    "measurementValid": true,
+    "executionState": "executed",
+    "details": {
+      "mixedConnections": 1000,
+      "mixedConfirmedSubscriptions": 1000,
+      "created": 885,
+      "delivered": 885,
+      "mixed": {
+        "steadySeconds": 600,
+        "elapsedIncludingDrainSeconds": 784.141882503,
+        "expectedOrderDeliveries": 3559,
+        "receivedOrderDeliveries": 3560,
+        "missingOrderDeliveries": 0,
+        "unexpectedOrderDeliveries": 1,
+        "duplicateOrderDeliveries": 0,
+        "productPublications": 885,
+        "expectedProductDeliveries": 221250,
+        "receivedProductDeliveries": 221250,
+        "missingProductDeliveries": 0,
+        "unexpectedProductDeliveries": 0,
+        "duplicateProductDeliveries": 0,
+        "wrongBusinessDeliveries": 0,
+        "unexpectedDisconnects": 0
+      },
+      "collaboration": {
+        "selectedOrders": 20,
+        "chatRoundTrips": 12,
+        "selectedDelivered": 20,
+        "ratingsCreated": 20,
+        "ratingsVisibleToAdmin": 17,
+        "businessAggregatesVerified": 4,
+        "sampleEveryOrders": 31,
+        "sampleMaximum": 20,
+        "chatTransport": "real authenticated HTTP",
+        "ratingTransport": "real authenticated HTTP plus order.updated websocket",
+        "productRatingsIncluded": false
+      },
+      "administration": {
+        "cycles": 14,
+        "plannedSeconds": 600,
+        "requests": {
+          "admin_businesses": 14,
+          "admin_users": 14,
+          "admin_reviews": 14,
+          "kitchen_stats": 56
+        }
+      },
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 885
+      },
+      "arrivals": [
+        {
+          "rate": 1.5,
+          "seconds": 600,
+          "launched": 900,
+          "elapsed": 602.078158863
+        }
+      ],
+      "mixedWebSockets": {
+        "startedUtc": "2026-12-23T02:39:35.475646+00:00",
+        "workloadStartMs": 13317,
+        "peakActive": 1000,
+        "activeAtWorkloadStart": 1000,
+        "activeBeforeCleanup": 1000,
+        "unexpectedDisconnects": 0,
+        "disconnectReasons": {},
+        "cleanupDisconnects": 1000,
+        "measurements": 159,
+        "minimumActiveAfterRamp": 1000
+      }
+    },
+    "metrics": {
+      "mixed_subscriber_identity": {
+        "count": 1000,
+        "p50Ms": 100.198,
+        "p95Ms": 200.527,
+        "p99Ms": 345.453,
+        "status": {
+          "200": 1000
+        },
+        "errorCodes": {}
+      },
+      "admin_businesses": {
+        "count": 14,
+        "p50Ms": 5154.464,
+        "p95Ms": 6887.498,
+        "p99Ms": 6887.498,
+        "status": {
+          "200": 8,
+          "503": 6
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 6
+        }
+      },
+      "kitchen_read": {
+        "count": 498,
+        "p50Ms": 120.77,
+        "p95Ms": 5240.071,
+        "p99Ms": 5614.485,
+        "status": {
+          "200": 465,
+          "503": 33
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 33
+        }
+      },
+      "mixed_read": {
+        "count": 80523,
+        "p50Ms": 5105.258,
+        "p95Ms": 5831.394,
+        "p99Ms": 6432.712,
+        "status": {
+          "200": 51198,
+          "503": 29325
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 29325
+        }
+      },
+      "kitchen_create": {
+        "count": 900,
+        "p50Ms": 1560.479,
+        "p95Ms": 4856.977,
+        "p99Ms": 5440.722,
+        "status": {
+          "201": 885,
+          "503": 15
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 15
+        }
+      },
+      "admin_users": {
+        "count": 14,
+        "p50Ms": 5155.812,
+        "p95Ms": 6350.83,
+        "p99Ms": 6350.83,
+        "status": {
+          "200": 9,
+          "503": 5
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 5
+        }
+      },
+      "mixed_product_event": {
+        "count": 221250,
+        "p50Ms": 450.34,
+        "p95Ms": 1180.862,
+        "p99Ms": 1601.196,
+        "status": {},
+        "errorCodes": {}
+      },
+      "probe_chat_open": {
+        "count": 20,
+        "p50Ms": 1112.111,
+        "p95Ms": 4613.357,
+        "p99Ms": 5334.204,
+        "status": {
+          "200": 20
+        },
+        "errorCodes": {}
+      },
+      "admin_reviews": {
+        "count": 14,
+        "p50Ms": 4830.204,
+        "p95Ms": 5535.915,
+        "p99Ms": 5535.915,
+        "status": {
+          "200": 10,
+          "503": 4
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 4
+        }
+      },
+      "probe_chat_student_send": {
+        "count": 20,
+        "p50Ms": 1279.502,
+        "p95Ms": 3645.648,
+        "p99Ms": 4910.77,
+        "status": {
+          "201": 20
+        },
+        "errorCodes": {}
+      },
+      "kitchen_stats": {
+        "count": 56,
+        "p50Ms": 5099.172,
+        "p95Ms": 5755.646,
+        "p99Ms": 6286.023,
+        "status": {
+          "200": 40,
+          "503": 16
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 16
+        }
+      },
+      "probe_chat_kitchen_read": {
+        "count": 20,
+        "p50Ms": 5035.647,
+        "p95Ms": 5207.853,
+        "p99Ms": 5430.652,
+        "status": {
+          "200": 18,
+          "503": 2
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 2
+        }
+      },
+      "probe_chat_kitchen_send": {
+        "count": 18,
+        "p50Ms": 1178.573,
+        "p95Ms": 4608.225,
+        "p99Ms": 4608.225,
+        "status": {
+          "201": 18
+        },
+        "errorCodes": {}
+      },
+      "kitchen_transition": {
+        "count": 5848,
+        "p50Ms": 152.639,
+        "p95Ms": 3275.741,
+        "p99Ms": 5132.589,
+        "status": {
+          "200": 3540,
+          "409": 2277,
+          "503": 31
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 31
+        }
+      },
+      "probe_chat_student_read": {
+        "count": 18,
+        "p50Ms": 5034.6,
+        "p95Ms": 5743.951,
+        "p99Ms": 5743.951,
+        "status": {
+          "200": 12,
+          "503": 6
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 6
+        }
+      },
+      "mixed_order_event": {
+        "count": 3560,
+        "p50Ms": 256.359,
+        "p95Ms": 660.67,
+        "p99Ms": 1346.573,
+        "status": {},
+        "errorCodes": {}
+      },
+      "student_read": {
+        "count": 25267,
+        "p50Ms": 5462.169,
+        "p95Ms": 6781.273,
+        "p99Ms": 7060.53,
+        "status": {
+          "503": 14354,
+          "200": 10913
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 14354
+        }
+      },
+      "probe_student_rating": {
+        "count": 20,
+        "p50Ms": 141.95,
+        "p95Ms": 3085.508,
+        "p99Ms": 4081.259,
+        "status": {
+          "201": 20
+        },
+        "errorCodes": {}
+      },
+      "probe_student_rated_order": {
+        "count": 20,
+        "p50Ms": 40.288,
+        "p95Ms": 5111.536,
+        "p99Ms": 5171.019,
+        "status": {
+          "200": 19,
+          "503": 1
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 1
+        }
+      },
+      "probe_admin_reviews": {
+        "count": 20,
+        "p50Ms": 31.627,
+        "p95Ms": 5180.234,
+        "p99Ms": 6366.268,
+        "status": {
+          "503": 3,
+          "200": 17
+        },
+        "errorCodes": {
+          "SERVICE_BUSY": 3
+        }
+      },
+      "acceptance": {
+        "count": 885,
+        "p50Ms": 86281.492,
+        "p95Ms": 236999.176,
+        "p99Ms": 263673.212,
+        "status": {},
+        "errorCodes": {}
+      },
+      "probe_admin_rating_aggregate": {
+        "count": 4,
+        "p50Ms": 11.137,
+        "p95Ms": 25.254,
+        "p99Ms": 25.254,
+        "status": {
+          "200": 4
+        },
+        "errorCodes": {}
+      }
+    }
+  },
+  "realtime": {
+    "scenario": "realtime",
+    "profile": "2cpu-2gib-total",
+    "elapsedSeconds": 316.175930503,
+    "success": true,
+    "failures": {},
+    "measurementValid": true,
+    "executionState": "executed",
+    "details": {
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 0
+      }
+    },
+    "metrics": {
+      "toggle": {
+        "count": 236,
+        "p50Ms": 16.312,
+        "p95Ms": 72.645,
+        "p99Ms": 172.935,
+        "status": {
+          "200": 236
+        },
+        "errorCodes": {}
+      },
+      "product_event": {
+        "count": 59000,
+        "p50Ms": 167.643,
+        "p95Ms": 334.288,
+        "p99Ms": 413.357,
+        "status": {},
+        "errorCodes": {}
+      }
+    }
+  },
+  "observedGatewayRotatingTail": {
+    "observedRows": 207,
+    "observedCounts": {
+      "checked": 158411,
+      "authorized": 158411,
+      "transport_client_disconnect": 1000
+    },
+    "observedPeaks": {
+      "queue": 7,
+      "validationWaitMs": 3.9,
+      "batchSize": 250,
+      "validationMs": 1516.69
+    },
+    "maxLagMs": 1056.74,
+    "unresponsiveTaskSamples": 0
+  }
+}

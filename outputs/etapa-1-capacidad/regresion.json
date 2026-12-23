@@ -1,0 +1,78 @@
+{
+  "githubRun": "https://github.com/Gabino-RG/SnackUP-core/actions/runs/51226481390",
+  "githubCommit": "921237da3e8ade8206bc6154647f65fd449d66de",
+  "githubConclusion": "failure",
+  "artifactId": 17618348900,
+  "artifactSHA256": "87770cde580ca94d58ec572b226663d5c3e9c4dcf6bbddf8b20a9f83741e7c78",
+  "linuxPostgres": {
+    "counts": {
+      "passed": 641,
+      "skipped": 33
+    },
+    "skips": {
+      "Windows control script": 33
+    }
+  },
+  "windows": {
+    "mode": "smoke-mailbox",
+    "startedAt": "2026-12-23T02:38:07+00:00",
+    "versions": {
+      "python": "3.12.16",
+      "caddy": "v2.11.8",
+      "postgres": "17.11",
+      "redis": "7.4.11"
+    },
+    "postgresStopped": true,
+    "redisStopped": true,
+    "temporaryDirectoryRemoved": true,
+    "stage": "complete",
+    "gitBase": "1d86dd9878c32de6d705eb5c500bf369ce222f0d",
+    "snapshotSHA256": "3a88ab70fa1f8613de0cbcd8082c267cee42e766ce7225304e3554edeb64b533",
+    "isolatedPostgresVerified": true,
+    "isolatedRedisVerified": true,
+    "exitCode": 0,
+    "pytestSeconds": 47.891,
+    "counts": {
+      "passed": 36,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "localMailboxControl": {
+      "passed": 33,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "selectedCaseNames": {
+      "passed": [
+        "test_all_panel_contract_routes_exist_and_snapshot_matches_frontend",
+        "test_real_redis_rate_limit_and_outbox_publish",
+        "test_proxy_keeps_three_origins_separate_and_assets_are_not_html"
+      ]
+    },
+    "sourcesUnchangedDuringRun": true,
+    "passedExecutedTests": true,
+    "elapsedSeconds": 57.266,
+    "finishedAt": "2026-12-23T02:39:04+00:00"
+  },
+  "audit": {
+    "source": "https://google.github.io/osv.dev/post-v1-querybatch/",
+    "scope": "Known OSV advisories for exact PyPI/Pub lock entries; excludes SDK/OS/container packages and unknown vulnerabilities",
+    "checkedAt": "2026-12-23T02:17:53.050242+00:00",
+    "complete": true,
+    "findings": [
+      {
+        "ecosystem": "PyPI",
+        "name": "pillow",
+        "version": "13.0.0",
+        "lockfiles": [
+          "backend/requirements.lock"
+        ],
+        "id": "GHSA-rr9w-vmjp-9cg9",
+        "url": "https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9"
+      }
+    ],
+    "packageVersionsChecked": 209
+  }
+}
