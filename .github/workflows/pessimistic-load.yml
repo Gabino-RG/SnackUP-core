@@ -8,6 +8,12 @@ on:
         type: choice
         default: '1'
         options: ['1', '2']
+      scenario:
+        description: 'Full suite or the 1,000-subscriber mixed workload alone'
+        required: true
+        type: choice
+        default: 'all'
+        options: ['all', 'mixed']
   push:
     branches: [codex/integracion-local-completa]
     paths:
@@ -27,13 +33,13 @@ permissions:
   contents: read
 jobs:
   complete-app:
-    if: github.ref == 'refs/heads/codex/integracion-local-completa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load-2gib]') || contains(github.event.head_commit.message, '[load-2gib-ab]'))
+    if: github.ref == 'refs/heads/codex/integracion-local-completa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load-2gib]') || contains(github.event.head_commit.message, '[load-2gib-ab]') || contains(github.event.head_commit.message, '[mixed-2gib]'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        workers: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.workers || '1') || contains(github.event.head_commit.message, '[load-2gib-ab]') && '["1","2"]' || '["1"]') }}
+        workers: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.workers || '1') || contains(github.event.head_commit.message, '[load-2gib-ab]') && '["1","2"]' || contains(github.event.head_commit.message, '[mixed-2gib]') && '["2"]' || '["1"]') }}
     concurrency:
       group: pessimistic-load-${{ github.ref }}-${{ github.sha }}-workers-${{ matrix.workers }}
       cancel-in-progress: true
@@ -46,6 +52,7 @@ jobs:
       SNACKUP_LOAD_IMAGE: snackup-pessimistic-ci:${{ github.run_id }}-${{ github.run_attempt }}-workers-${{ matrix.workers }}
       SERVER_CPUS: 0-1
       WORKERS: ${{ matrix.workers }}
+      LOAD_SCENARIO: ${{ (github.event_name == 'workflow_dispatch' && inputs.scenario == 'mixed' || github.event_name == 'push' && contains(github.event.head_commit.message, '[mixed-2gib]') && !contains(github.event.head_commit.message, '[load-2gib-ab]') && !contains(github.event.head_commit.message, '[load-2gib]')) && 'mixed' || 'all' }}
       PASSWORD_CONCURRENCY: '2'
       APP_MEMORY: 1152m
       DB_MEMORY: 512m
@@ -155,9 +162,9 @@ jobs:
       - name: Check all three screens in Chromium and WebKit before load
         continue-on-error: true
         run: taskset -c 2,3 node deploy/smoke_browsers.cjs reports/pessimistic/browsers-before.json
-      - name: Run every pessimistic scenario sequentially without suppressing failures
+      - name: Run ${{ env.LOAD_SCENARIO }} under constrained resources without suppressing failures
         id: suite
-        run: taskset -c 2,3 python -m load.phase_c.pessimistic_suite --fixtures "$RUNNER_TEMP/snackup-pessimistic/accounts.json" --output-dir reports/pessimistic
+        run: taskset -c 2,3 python -m load.phase_c.pessimistic_suite --scenario "$LOAD_SCENARIO" --fixtures "$RUNNER_TEMP/snackup-pessimistic/accounts.json" --output-dir reports/pessimistic
       - name: Fetch all three portals and assets through verified HTTPS after load
         if: always() && steps.fixtures.outcome == 'success'
         continue-on-error: true
@@ -173,11 +180,12 @@ jobs:
         if: always()
         run: |
           taskset -c 2,3 python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           from load.phase_c.pessimistic_suite import SCENARIOS
           from load.phase_c.verify_pessimistic_limits import selected_workers, validate_history
           expected_workers = selected_workers()
+          expected = {'all': list(SCENARIOS), 'mixed': ['mixed']}[os.environ['LOAD_SCENARIO']]
           directory = Path('reports/pessimistic')
           checks, errors = {}, {}
           samples = []
@@ -190,9 +198,9 @@ jobs:
                       samples.extend(report['samples'])
                   if filename == 'summary':
                       checks['selectedWorkersRecorded'] = report.get('expectedApiWorkers') == expected_workers
-                      checks['allScenariosRecorded'] = report['scenarioOrder'] == list(SCENARIOS) and [row['scenario'] for row in report['results']] == list(SCENARIOS)
-                      checks['allScenariosExecuted'] = checks['allScenariosRecorded'] and all(row.get('executionState') == 'executed' for row in report['results'])
-                      checks['allMeasurementsValid'] = checks['allScenariosRecorded'] and all(row.get('measurementValid') is True for row in report['results'])
+                      checks['requestedScenariosRecorded'] = report['scenarioOrder'] == expected and [row['scenario'] for row in report['results']] == expected
+                      checks['requestedScenariosExecuted'] = checks['requestedScenariosRecorded'] and all(row.get('executionState') == 'executed' for row in report['results'])
+                      checks['allMeasurementsValid'] = checks['requestedScenariosRecorded'] and all(row.get('measurementValid') is True for row in report['results'])
               except Exception as error:
                   checks[filename] = False
                   errors[filename] = type(error).__name__
@@ -207,7 +215,7 @@ jobs:
                   errors[filename] = type(error).__name__
           checks['beforeAndAfterSameConstrainedContainers'] = len(samples) == 2 and validate_history(samples, expected_workers=expected_workers)['success']
           result = {'success': bool(checks) and all(checks.values()), 'checks': checks, 'errors': errors,
-                    'expectedApiWorkers': expected_workers,
+                    'expectedApiWorkers': expected_workers, 'expectedScenarios': expected,
                     'browserTlsLimitation': 'Playwright accepts the ephemeral self-signed certificate; HTTP smoke and load generators validate this CA and hostname.'}
           directory.mkdir(parents=True, exist_ok=True)
           (directory / 'ci-validation.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -288,7 +296,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pessimistic-2cpu-2gib-workers-${{ env.WORKERS }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: pessimistic-2cpu-2gib-workers-${{ env.WORKERS }}-${{ github.run_id }}-${{ github.run_attempt }}${{ env.LOAD_SCENARIO == 'mixed' && '-mixed-only' || '' }}
           path: |
             backend/reports/pessimistic/*.json
             backend/reports/pessimistic/resources-samples.jsonl
