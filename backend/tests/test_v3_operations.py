@@ -326,6 +326,11 @@ def test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory(a
         assert db.get(Business, 'business-1').next_order_number == 3
         for model in (Order, OrderItem, IdempotencyRecord, OrderTransition):
             assert db.scalar(select(func.count()).select_from(model)) == 2
+        assert db.scalar(select(func.count()).select_from(OutboxEvent)) == 8
+        receipts = db.scalars(select(IdempotencyRecord.response_json)).all()
+        assert {r['id']: r['pickupCode'] for r in receipts} == {
+            first.json()['id']: 'ABC123', second.json()['id']: 'XYZ456',
+        }
 
 
 def test_code_collision_exhaustion_rolls_back_outer_transaction(app, client, headers, monkeypatch):
@@ -335,8 +340,9 @@ def test_code_collision_exhaustion_rolls_back_outer_transaction(app, client, hea
     rejected = purchase(client, headers, identity='other-student')
     assert rejected.status_code == 503, rejected.text
     with app.state.db.sessions() as db:
-        assert db.scalar(select(func.count()).select_from(Order)) == 1
-        assert db.scalar(select(func.count()).select_from(IdempotencyRecord)) == 1
+        for model in (Order, OrderItem, IdempotencyRecord, OrderTransition):
+            assert db.scalar(select(func.count()).select_from(model)) == 1
+        assert db.scalar(select(func.count()).select_from(OutboxEvent)) == 4
         assert db.get(Product, 'product-1').stock == 9
         assert db.get(Business, 'business-1').next_order_number == 2
 

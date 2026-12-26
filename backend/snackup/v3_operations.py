@@ -673,8 +673,11 @@ def delete_product(id: str, request: Request, db: DB, actor: Operator, body: Ver
 
 @router.post("/orders", status_code=201, operation_id="v3CreateOrder",
              response_model=OrderResponse, response_model_exclude_unset=True)
-def create_order(body: CreateOrderInput, request: Request, db: DB, actor: Student,
+def create_order(body: CreateOrderInput, request: Request, db: DB, actor: Annotated[User, Depends(current_user)],
                  idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=32, max_length=36)]):
+    # This bounded write immediately uses the same session. Avoid returning the
+    # connection to the pool only to check it out again for the buyer lock.
+    require_student(actor)
     try:
         key = str(UUID(idempotency_key))
     except (ValueError, AttributeError):

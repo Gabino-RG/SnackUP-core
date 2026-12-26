@@ -260,11 +260,15 @@ def test_cross_business_concurrent_code_collision_retries_only_the_failed_insert
             assert db.scalar(select(func.count()).select_from(model)) == 2
 
 
-@pytest.mark.parametrize('operation', ['create', 'accept', 'product_update', 'business_status'])
+@pytest.mark.parametrize('operation', ['create', 'create_stock', 'accept', 'product_update', 'business_status'])
 def test_waiting_mutation_observes_committed_session_family_revocation(app, client, tokens, operation):
     require_postgres(app)
     if operation == 'create':
         identity, locked_model, locked_id, table = 'student', User, 'student', 'users'
+        request = command(tokens[identity])
+    elif operation == 'create_stock':
+        # The first authorization and buyer lock have already succeeded.
+        identity, locked_model, locked_id, table = 'student', Product, 'product-1', 'products'
         request = command(tokens[identity])
     elif operation == 'accept':
         created = purchase(client, tokens)
@@ -321,6 +325,8 @@ def test_waiting_mutation_observes_committed_session_family_revocation(app, clie
         assert db.get(Product, 'product-1').stock == (9 if expected_orders else 10)
         assert db.get(Product, 'product-1').name == 'Torta'
         assert db.get(Business, 'business-1').is_open
+        assert db.get(Business, 'business-1').next_order_number == 1 + expected_orders
+        assert db.scalar(select(func.count()).select_from(IdempotencyRecord)) == expected_orders
         assert db.scalar(select(func.count()).select_from(OutboxEvent)) == (4 if expected_orders else 0)
         if operation == 'accept':
             assert db.get(Order, locked_id).status == 'pending'

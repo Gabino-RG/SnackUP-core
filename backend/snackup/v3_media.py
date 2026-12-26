@@ -4,10 +4,9 @@ from .auth import request_user
 import io
 from pathlib import Path
 from typing import Annotated, Literal
-import warnings
 
 from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import ImageOps
 from pydantic import BaseModel
 from sqlalchemy import or_, or_, select
 from sqlalchemy.orm import Session
@@ -16,6 +15,7 @@ from .auth import current_user, ensure_account
 from .common import require
 from .db import get_db, new_id, utcnow
 from .identity_models import User
+from .media_validation import validated_image
 from .operation_models import Business, MediaFile, Product
 
 router = APIRouter(tags=['Medios V3'])
@@ -23,7 +23,6 @@ DB = Annotated[Session, Depends(get_db, scope='function')]
 Authenticated = Annotated[User, Depends(request_user)]
 Purpose = Literal['product', 'business', 'avatar', 'review']
 MAX_BYTES = 5 * 1024 * 1024
-FORMATS = {'JPEG': 'image/jpeg', 'PNG': 'image/png', 'WEBP': 'image/webp'}
 
 
 class MediaResponse(BaseModel):
@@ -83,24 +82,12 @@ def upload_media(request: Request, db: DB, user: Authenticated,
     business_id = _business_scope(db, user, purpose, businessId)
     data = file.file.read(MAX_BYTES + 1)
     require(0 < len(data) <= MAX_BYTES, 413, 'PAYLOAD_TOO_LARGE', 'La imagen admite hasta 5 MB.')
-    require(file.content_type in FORMATS.values(), 422, 'INVALID_IMAGE', 'Usa JPEG, PNG o WebP.')
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter('error', Image.DecompressionBombWarning)
-            # MIME is supplied by the client: restrict decoders before parsing too.
-            with Image.open(io.BytesIO(data), formats=tuple(FORMATS)) as source:
-                require(source.format in FORMATS and FORMATS[source.format] == file.content_type,
-                        422, 'INVALID_IMAGE', 'El contenido no coincide con el tipo declarado.')
-                require(source.width * source.height <= 20_000_000, 422, 'INVALID_IMAGE', 'La imagen es demasiado grande.')
-                source.load()
-                processed = ImageOps.exif_transpose(source).convert('RGBA' if 'A' in source.getbands() else 'RGB')
-                processed.thumbnail((1600, 1600))
-                output = io.BytesIO()
-                processed.save(output, 'WEBP', quality=85, method=4)
-                width, height = processed.size
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
-        from .errors import ApiError
-        raise ApiError(422, 'INVALID_IMAGE', 'No se pudo validar la imagen.') from None
+    with validated_image(data, file.content_type, invalid_message='No se pudo validar la imagen.') as source:
+        processed = ImageOps.exif_transpose(source).convert('RGBA' if 'A' in source.getbands() else 'RGB')
+        processed.thumbnail((1600, 1600))
+        output = io.BytesIO()
+        processed.save(output, 'WEBP', quality=85, method=4)
+        width, height = processed.size
     identity = new_id()
     filename = identity + '.webp'
     settings = request.app.state.settings

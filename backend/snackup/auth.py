@@ -157,17 +157,50 @@ _CHECKOUT_QUERY = (
                & (IdempotencyRecord.key == bindparam('checkout_key')))
 )
 
+_LOCKED_BUYER_ACCESS = (
+    select(RefreshSession.expires_at, RefreshSession.auth_version,
+           AcademicRecord.kind, AcademicRecord.is_active)
+    .select_from(RefreshSession)
+    .outerjoin(AcademicRecord, AcademicRecord.email == bindparam("buyer_email"))
+    .where(RefreshSession.id == bindparam("session_id"), RefreshSession.user_id == bindparam("subject_id"),
+           RefreshSession.revoked_at.is_(None))
+)
+
 
 def _validated_user(row, claims) -> User:
     if row is None:
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
     user, expires_at, session_version, kind, roster_active, active = row[:6]
+    return _authorize_session(user, claims, expires_at, session_version, kind, roster_active, active)
+
+
+def _authorize_session(user, claims, expires_at, session_version, kind, roster_active, active):
     if (as_utc(expires_at) <= utcnow() or
             claims.get("ver") != user.auth_version or session_version != user.auth_version):
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
     record = _RosterStatus(kind, roster_active) if kind is not None else None
     ensure_account_state(user, record, active)
     return user
+
+
+def recheck_locked_buyer(request: Request, db: Session, buyer: User) -> None:
+    """Re-read the volatile session and roster after waiting for stock.
+
+    The buyer was refreshed under a user lock in checkout_context. Concurrent
+    account edits cannot change this row until commit, but logout can still
+    revoke the session while the checkout waits.
+    """
+    from .portal_scope import require_portal_role
+    claims = decode_access_token(_request_token(request), request.app.state.settings)
+    if claims["sub"] != buyer.id or buyer.role != "user":
+        raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
+    row = db.execute(_LOCKED_BUYER_ACCESS, {
+        "session_id": claims["sid"], "subject_id": buyer.id, "buyer_email": buyer.email,
+    }).first()
+    if row is None:
+        raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
+    _authorize_session(buyer, claims, *row, active=None)
+    require_portal_role(request, buyer.role)
 
 
 def verify_access_token(token: str, db: Session, settings) -> User:

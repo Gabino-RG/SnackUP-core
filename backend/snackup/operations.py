@@ -9,7 +9,6 @@ import logging
 import re
 import secrets
 import string
-import warnings
 from datetime import date as Date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -17,18 +16,18 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Body, Depends, File, Form, Header, Query, Request, Response, UploadFile
-from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
-from sqlalchemy import and_, bindparam, case, func, or_, select, text, update
+from sqlalchemy import and_, bindparam, case, func, or_, select, true, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, lazyload
+from sqlalchemy.orm import Session, aliased, load_only
 from sqlalchemy.orm.attributes import set_committed_value
 
-from .auth import as_utc, checkout_context, current_user, require_business, require_student
+from .auth import as_utc, checkout_context, current_user, recheck_locked_buyer, require_business, require_student
 from .common import iso, page_result, require, validate_body, version_check
 from .db import emit_event, get_db, new_id, utcnow
 from .errors import ApiError
 from .identity_models import User
+from .media_validation import validated_image
 from .operation_models import Business, IdempotencyRecord, MediaFile, Order, OrderItem, OrderTransition, Product
 from .v32_models import CartItem
 
@@ -266,22 +265,11 @@ def upload_product_image(request: Request, db: DB, user: Operator,
     content = file.file.read(5 * 1024 * 1024 + 1)
     require(0 < len(content) <= 5 * 1024 * 1024, 413 if content else 422,
             "FILE_TOO_LARGE" if content else "INVALID_IMAGE", "La imagen debe contener entre 1 byte y 5 MiB.")
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            # Reject unaccepted formats before their parsers process untrusted bytes.
-            with Image.open(io.BytesIO(content), formats=("JPEG", "PNG", "WEBP")) as source:
-                require(source.format in ("JPEG", "PNG", "WEBP"), 422, "INVALID_IMAGE", "Usa JPEG, PNG o WebP.")
-                require(source.width * source.height <= 20_000_000 and max(source.size) <= 8192,
-                        422, "INVALID_IMAGE", "La imagen excede las dimensiones permitidas.")
-                require(getattr(source, "n_frames", 1) == 1, 422, "INVALID_IMAGE", "Usa una imagen sin animación.")
-                source.load()
-                # Re-encode raster pixels; discard metadata and any appended executable payload.
-                converted = source.convert("RGBA" if "A" in source.getbands() else "RGB")
-                encoded = io.BytesIO()
-                converted.save(encoded, format="WEBP", quality=85, method=4)
-    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
-        raise ApiError(422, "INVALID_IMAGE", "El archivo no es una imagen válida.") from None
+    with validated_image(content, file.content_type, invalid_message="El archivo no es una imagen válida.") as source:
+        # Re-encode raster pixels; discard metadata and any appended executable payload.
+        converted = source.convert("RGBA" if "A" in source.getbands() else "RGB")
+        encoded = io.BytesIO()
+        converted.save(encoded, format="WEBP", quality=85, method=4)
     data = encoded.getvalue()
     media_id = new_id()
     filename = f"{media_id}.webp"
@@ -593,11 +581,17 @@ def _order_request_hash(body, *, canonical: bool):
 _LOCK_BUYER = select(User.id).where(User.id == bindparam("buyer")).with_for_update(key_share=True)
 _LOCK_BUSINESS = (
     select(Business).where(Business.id == bindparam("shop"))
+    .options(load_only(Business.id, Business.is_active, Business.is_open, Business.timezone,
+                       Business.auto_close_enabled, Business.close_time_local, Business.postponed_close_at,
+                       Business.last_auto_close_date))
     .with_for_update(read=True, key_share=True).execution_options(populate_existing=True)
 )
+_STOCK_FIELDS = ("id", "business_id", "name", "price", "stock", "is_available",
+                 "manual_available", "is_deleted", "deleted_at", "version")
+_STOCK_FILTER = and_(Product.id.in_(bindparam("products", expanding=True)), Product.business_id == bindparam("shop"))
 _LOCK_PRODUCTS = (
-    select(Product).where(Product.id.in_(bindparam("products", expanding=True)),
-                          Product.business_id == bindparam("shop"))
+    select(Product).where(_STOCK_FILTER)
+    .options(load_only(*(getattr(Product, name) for name in _STOCK_FIELDS)))
     .order_by(Product.id).with_for_update().execution_options(populate_existing=True)
 )
 _NEXT_NUMBER = (
@@ -608,19 +602,38 @@ _NEXT_NUMBER = (
     .execution_options(synchronize_session=False)
 )
 
-# SQLAlchemy's PostgreSQL ON CONFLICT construct is not compilation-cacheable.
-# Keep the partial unique index as arbiter and return a tracked ORM instance.
-_INSERT_ORDER_PG = select(Order).options(lazyload(Order.items)).from_statement(text("""
-    INSERT INTO orders (
-        id, pickup_code, business_id, student_id, order_number, customer_name,
-        customer_institutional_id, total, subtotal, created_at, updated_at, version,
-        status, payment_method, payment_status, stock_restored, scheduled_pickup_time
-    ) VALUES (
-        :id, :pickup_code, :business_id, :student_id, :order_number, :customer_name,
-        :customer_institutional_id, :total, :subtotal, :created_at, :updated_at, :version,
-        :status, :payment_method, :payment_status, :stock_restored, :scheduled_pickup_time
-    ) ON CONFLICT (pickup_code) WHERE length(pickup_code) = 6 DO NOTHING RETURNING *
-"""))
+
+def _pg_purchase_locks():
+    # Evaluating count(*) consumes every row of the ordered locking CTE before
+    # UPDATE can take the business counter. A buyer waiting for product A must
+    # not block product B. The counter itself still uses the live stored value.
+    stock = (select(*(getattr(Product, name) for name in _STOCK_FIELDS)).where(_STOCK_FILTER)
+             .order_by(Product.id).with_for_update().cte("locked_stock").prefix_with("MATERIALIZED"))
+    counter = (_NEXT_NUMBER.where(select(func.count()).select_from(stock).scalar_subquery() > 0)
+               .values(updated_at=func.clock_timestamp()).cte("numbered"))
+    product = aliased(Product, stock)
+    return (select(product, counter.c.next_order_number, counter.c.version, counter.c.updated_at)
+            .select_from(stock.join(counter, true()))
+            .options(load_only(*(getattr(product, name) for name in _STOCK_FIELDS)))
+            .execution_options(populate_existing=True))
+
+
+_PG_PURCHASE_LOCKS = _pg_purchase_locks()
+
+
+def _lock_purchase(db, business, product_ids):
+    params = {"shop": business.id, "products": product_ids}
+    if db.get_bind().dialect.name == "postgresql":
+        rows = db.execute(_PG_PURCHASE_LOCKS, params).all()
+        if not rows:
+            return []  # All requested products are invalid. No number allocated.
+        products, counter = [row[0] for row in rows], rows[0]
+    else:
+        products = db.scalars(_LOCK_PRODUCTS, params).all()
+        counter = db.execute(_NEXT_NUMBER, {"shop": business.id, "stamp": utcnow()}).one()
+    for attribute in ("next_order_number", "version", "updated_at"):
+        set_committed_value(business, attribute, getattr(counter, attribute))
+    return products
 
 
 def create_order_transaction(body, request: Request, db: Session, user: User,
@@ -665,15 +678,12 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     from .v32_services import closing_at, validate_schedule
     require(b.is_open, 409, "BUSINESS_CLOSED", "El local no está recibiendo pedidos.")
     product_ids = sorted(item.productId for item in body.items)
-    products = db.scalars(_LOCK_PRODUCTS, {"shop": b.id, "products": product_ids}).all()
     # Allocate only after the stock locks, using the current stored value rather
     # than the earlier shared-lock snapshot. UPDATE takes NO KEY UPDATE, which
     # coexists with the other transactions' KEY SHARE catalog guards. Failure
     # anywhere below rolls the number/version back with the whole reservation.
-    counter = db.execute(_NEXT_NUMBER, {"shop": b.id, "stamp": utcnow()}).one()
-    for attribute in ('next_order_number', 'version', 'updated_at'):
-        set_committed_value(b, attribute, getattr(counter, attribute))
-    current_user(request, db)
+    products = _lock_purchase(db, b, product_ids)
+    recheck_locked_buyer(request, db, user)
     by_id = {p.id: p for p in products}
     invalid_ids, unavailable_ids = [], []
     for item in body.items:
@@ -713,17 +723,17 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
                   stock_restored=False, scheduled_pickup_time=scheduled)
     batch = canonical and serializer is not None and db.get_bind().dialect.name == 'postgresql'
     if batch:
-        # One statement replaces SAVEPOINT/INSERT/RELEASE for the only expected
-        # conflict. The partial unique index still arbitrates across businesses;
-        # other integrity failures abort the outer transaction normally.
-        for _ in range(8):
-            order = db.scalars(_INSERT_ORDER_PG, {
-                **values, "id": new_id(), "pickup_code": generate_pickup_code(),
-            }).first()
-            if order is not None:
-                break
-        else:
-            raise ApiError(503, "CODE_GENERATION_UNAVAILABLE", "No fue posible crear el pedido. Intenta nuevamente.")
+        from .checkout_pg import insert_voucher_order, persist_reservation
+        # This object is only for serialization. The PG batch owns the INSERT.
+        order = Order(id=new_id(), pickup_code=generate_pickup_code(), **values)
+        if order.payment_method == "ValeComida":
+            for attempt in range(8):
+                if attempt:
+                    order.pickup_code = generate_pickup_code()
+                if insert_voucher_order(db, order, values):
+                    break
+            else:
+                raise ApiError(503, "CODE_GENERATION_UNAVAILABLE", "No fue posible crear el pedido. Intenta nuevamente.")
     elif canonical:
         # A savepoint confines a rare code collision without consuming inventory,
         # the per-local number, or the idempotency key in the outer transaction.
@@ -766,13 +776,20 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
             events.append(_product_update(p))
     events.extend(_order_notifications(order, created=True))
     if batch:
-        from .checkout_pg import persist_reservation
         # PG inserts the lines and updates stock together. Avoid ORM cascades
         # and early stock updates during DTO construction (including vouchers).
         set_committed_value(order, "items", lines)
+        # A conflict did not consume any rows. Retry only the code and its
+        # receipt, never the stock calculation, events or number allocation.
         with db.no_autoflush:
-            result = serializer(order, db, user)
-        persist_reservation(db, order, changed, events, idempotency_key, payload_hash, result)
+            for attempt in range(8):
+                if attempt:
+                    order.pickup_code = generate_pickup_code()
+                result = serializer(order, db, user)
+                if persist_reservation(db, order, changed, events, idempotency_key, payload_hash, result, values):
+                    break
+            else:
+                raise ApiError(503, "CODE_GENERATION_UNAVAILABLE", "No fue posible crear el pedido. Intenta nuevamente.")
     else:
         order.items.extend(lines)
         for event in events:

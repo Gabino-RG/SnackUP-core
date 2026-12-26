@@ -6,45 +6,72 @@ from sqlalchemy import text
 from .db import new_id, utcnow
 
 
-# All products have already been locked and priced. Only the caller calculates
-# quantities, availability and versions. A failed substatement rolls back the
-# entire purchase, including its number and the preceding order INSERT.
-_RESERVE = text("""
-    WITH changed AS (
+_ORDER = """
+    INSERT INTO orders (
+        id, pickup_code, business_id, student_id, order_number, customer_name,
+        customer_institutional_id, total, subtotal, created_at, updated_at, version,
+        status, payment_method, payment_status, stock_restored, scheduled_pickup_time
+    ) VALUES (
+        :oid, :code, :business_id, :student_id, :order_number, :customer_name,
+        :customer_institutional_id, :total, :subtotal, :created_at, :updated_at, :version,
+        :status, :payment_method, :payment_status, :stock_restored, :scheduled_pickup_time
+    ) ON CONFLICT (pickup_code) WHERE length(pickup_code) = 6 DO NOTHING RETURNING id
+"""
+
+# Each write depends on the order returned by the INSERT. A pickup-code
+# collision must write nothing, including stock, receipt and notifications.
+_DETAILS = """
+    , changed AS (
         UPDATE products AS p SET stock = s.stock, is_available = s.available,
             version = s.version, updated_at = s.updated_at
         FROM json_to_recordset(CAST(:stock AS json)) AS s(
             id text, stock integer, available boolean, version integer, updated_at timestamptz)
         WHERE p.id = s.id AND p.business_id = :shop AND p.version = s.version - 1
+          AND EXISTS (SELECT FROM inserted)
         RETURNING p.id
     ), lines AS (
         INSERT INTO order_items (id, order_id, product_id, name, price, quantity, notes, reserved_quantity)
-        SELECT id, :oid, product_id, name, price, quantity, notes, reserved_quantity
+        SELECT i.id, inserted.id, product_id, name, price, quantity, notes, reserved_quantity
         FROM json_to_recordset(CAST(:items AS json)) AS i(
             id text, product_id text, name text, price numeric, quantity integer, notes text,
-            reserved_quantity integer)
+            reserved_quantity integer) CROSS JOIN inserted
         RETURNING id
     ), receipt AS (
         INSERT INTO idempotency_records
             (id, user_id, key, payload_hash, order_id, response_json, created_at, updated_at)
-        VALUES (:receipt, :buyer, :key, :digest, :oid, CAST(:result AS json), :stamp, :stamp)
+        SELECT :receipt, :buyer, :key, :digest, id, CAST(:result AS json), :stamp, :stamp FROM inserted
     ), history AS (
         INSERT INTO order_transitions
             (id, order_id, actor_id, to_status, version, action, actor_role, created_at)
-        VALUES (:transition, :oid, :buyer, 'pending', 1, 'created', 'ALUMNO', :stamp)
+        SELECT :transition, id, :buyer, 'pending', 1, 'created', 'ALUMNO', :stamp FROM inserted
     ), events AS (
         INSERT INTO outbox_events (event_id, topic, event_type, data, created_at, publish_attempts)
         SELECT event_id, topic, event_type, data, :stamp, 0
         FROM json_to_recordset(CAST(:events AS json)) AS e(
-            event_id text, topic text, event_type text, data json)
+            event_id text, topic text, event_type text, data json) CROSS JOIN inserted
         RETURNING id
     )
     SELECT (SELECT count(*) FROM changed), (SELECT count(*) FROM lines), (SELECT count(*) FROM events)
-""")
+    FROM inserted
+"""
+
+_RESERVE = text("WITH inserted AS (" + _ORDER + ")" + _DETAILS)
+# A meal voucher references the order and must be visible to its DTO query,
+# so it still needs an earlier INSERT in the same transaction.
+_VOUCHER_ORDER = text(_ORDER)
+_VOUCHER_DETAILS = text("WITH inserted AS (SELECT id FROM orders WHERE id = :oid)" + _DETAILS)
 
 
-def persist_reservation(db, order, products, events, key, digest, result):
+def insert_voucher_order(db, order, values):
+    return db.connection().scalar(_VOUCHER_ORDER, {
+        **values, "oid": order.id, "code": order.pickup_code,
+    }) is not None
+
+
+def persist_reservation(db, order, products, events, key, digest, result, values):
+    voucher = order.payment_method == "ValeComida"
     params = {
+        **values, "code": order.pickup_code,
         "oid": order.id, "buyer": order.student_id, "shop": order.business_id,
         "key": key, "digest": digest, "result": json.dumps(result),
         "stamp": utcnow(), "receipt": new_id(), "transition": new_id(),
@@ -63,10 +90,15 @@ def persist_reservation(db, order, products, events, key, digest, result):
             for topic, kind, data in events
         ]),
     }
-    counts = db.connection().execute(_RESERVE, params).one()
+    counts = db.connection().execute(_VOUCHER_DETAILS if voucher else _RESERVE, params).one_or_none()
+    if counts is None and not voucher:
+        return False
+    if counts is None:
+        raise RuntimeError("Missing voucher order")
     if tuple(counts) != (len(products), len(order.items), len(events)):
         raise RuntimeError("Incomplete reservation write")
     # The statement above already wrote these locked columns. Discard their
     # pending ORM history so a later flush cannot apply a second update.
     for product in products:
         db.expire(product, ["stock", "is_available", "version", "updated_at"])
+    return True

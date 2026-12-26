@@ -203,7 +203,7 @@ Los promedios y contadores se calculan a partir de filas confirmadas. Las reseñ
 
 `POST /media` usa `multipart/form-data` con `file`, `purpose` y, cuando corresponde, `businessId`. Los propósitos admitidos son `product`, `business`, `avatar`, `review`. Cocina gestiona imágenes de su local y productos; Administración puede cargar la imagen de un negocio identificado; cada cuenta gestiona su avatar; el alumno puede cargar medios destinados a reseñas.
 
-La API acepta JPEG, PNG y WebP de hasta 5 MiB, decodifica el contenido, comprueba que coincida con su MIME declarado, limita el tamaño descomprimido, normaliza orientación y recodifica a WebP con máximo 1600 × 1600. La respuesta es `{id,url,width,height}`. No se confía en el nombre original del archivo.
+La API acepta imágenes estáticas JPEG, PNG y WebP de hasta 5 MiB, 20 millones de píxeles y 8192 píxeles por lado. Tanto V3 como la ruta de catálogo anterior solo habilitan el decodificador correspondiente al tipo MIME declarado. Si el contenido no coincide, tiene varios fotogramas o supera los límites de dimensiones, devuelven HTTP 422 con `INVALID_IMAGE`. V3 normaliza la orientación y recodifica a WebP con un máximo de 1600 × 1600. La respuesta es `{id,url,width,height}`. No se confía en el nombre original del archivo.
 
 Para asociar una URL a producto/negocio/avatar, el servidor comprueba el registro del archivo, propósito, propietario o negocio y ausencia de baja. Una URL externa o una imagen de otra cuenta no sustituye esta autorización.
 
