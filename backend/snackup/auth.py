@@ -157,9 +157,16 @@ _CHECKOUT_QUERY = (
                & (IdempotencyRecord.key == bindparam('checkout_key')))
 )
 
-# Only the buyer is locked, never the session, roster, or optional business.
-# READ COMMITTED requires a separate statement after this lock to see a
-# concurrent logout or the receipt committed by an earlier identical request.
+
+class _CheckoutAccess(NamedTuple):
+    """Verified immutable token fields, scoped to a single transaction."""
+    sub: str
+    sid: str
+    version: int
+    valid_from: int
+    expires: int
+
+
 class LockedBuyer(NamedTuple):
     id: str
     email: str
@@ -169,10 +176,15 @@ class LockedBuyer(NamedTuple):
     approval_status: str
     email_verified: bool
     is_active: bool
+    access: _CheckoutAccess
 
 
+# Only the buyer is locked, never the session, roster, or optional business.
+# READ COMMITTED requires a separate statement after this lock to see a
+# concurrent logout or the receipt committed by an earlier identical request.
+_BUYER_COLUMNS = tuple(getattr(User, name) for name in LockedBuyer._fields if name != "access")
 _LOCK_CHECKOUT_ACTOR = _ACCESS_QUERY.with_only_columns(
-    *(getattr(User, field) for field in LockedBuyer._fields),
+    *_BUYER_COLUMNS,
     RefreshSession.expires_at, RefreshSession.auth_version,
     AcademicRecord.kind, AcademicRecord.is_active, Business.is_active,
 ).with_for_update(of=User, key_share=True)
@@ -198,12 +210,21 @@ def _validated_user(row, claims) -> User:
     if row is None:
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
     user, expires_at, session_version, kind, roster_active, active = row[:6]
-    return _authorize_session(user, claims, expires_at, session_version, kind, roster_active, active)
+    return _authorize_session(user, claims.get("ver"), expires_at, session_version, kind, roster_active, active)
 
 
-def _authorize_session(user, claims, expires_at, session_version, kind, roster_active, active):
-    if (as_utc(expires_at) <= utcnow() or
-            claims.get("ver") != user.auth_version or session_version != user.auth_version):
+def _authorize_session(user, token_version, expires_at, session_version, kind, roster_active, active):
+    now = utcnow()
+    if isinstance(user, LockedBuyer):
+        # The original signature, subject and auth_version were checked by
+        # checkout_actor. Time, refresh-session and roster can still change.
+        timestamp = now.timestamp()
+        if timestamp >= user.access.expires:
+            raise ApiError(401, "TOKEN_EXPIRED", "La sesión requiere renovación.")
+        if timestamp < user.access.valid_from:
+            raise ApiError(401, "UNAUTHENTICATED", "La sesión no es válida.")
+    if (as_utc(expires_at) <= now or
+            token_version != user.auth_version or session_version != user.auth_version):
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
     record = _RosterStatus(kind, roster_active) if kind is not None else None
     ensure_account_state(user, record, active)
@@ -213,15 +234,19 @@ def _authorize_session(user, claims, expires_at, session_version, kind, roster_a
 def recheck_locked_buyer(request: Request, db: Session, buyer: User | LockedBuyer, *, receipt_key: str | None = None):
     """Re-read the volatile session and roster after waiting for stock.
 
-    The buyer was refreshed under a user lock in checkout_context. Concurrent
+    The buyer was read under a lock in checkout_actor or checkout_context. Concurrent
     account edits cannot change this row until commit, but logout can still
     revoke the session while the checkout waits.
     """
     from .portal_scope import require_portal_role
-    claims = decode_access_token(_request_token(request), request.app.state.settings)
-    if claims["sub"] != buyer.id or buyer.role != "user":
+    if isinstance(buyer, LockedBuyer):
+        subject, sid, version = buyer.access.sub, buyer.access.sid, buyer.access.version
+    else:
+        claims = decode_access_token(_request_token(request), request.app.state.settings)
+        subject, sid, version = claims["sub"], claims["sid"], claims["ver"]
+    if subject != buyer.id or buyer.role != "user":
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
-    params = {"session_id": claims["sid"], "subject_id": buyer.id, "buyer_email": buyer.email}
+    params = {"session_id": sid, "subject_id": buyer.id, "buyer_email": buyer.email}
     query = _LOCKED_BUYER_ACCESS
     if receipt_key is not None:
         params["checkout_key"] = receipt_key
@@ -229,7 +254,7 @@ def recheck_locked_buyer(request: Request, db: Session, buyer: User | LockedBuye
     row = db.connection().execute(query, params).first()
     if row is None:
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
-    _authorize_session(buyer, claims, *row[:4], active=None)
+    _authorize_session(buyer, version, *row[:4], active=None)
     require_portal_role(request, buyer.role)
     return row
 
@@ -258,9 +283,11 @@ def checkout_actor(request: Request, db: Session) -> User | LockedBuyer:
     }).first()
     if row is None:
         raise ApiError(401, "UNAUTHENTICATED", "La sesión fue revocada.")
-    size = len(LockedBuyer._fields)
-    actor = LockedBuyer(*row[:size])
-    _authorize_session(actor, claims, *row[size:])
+    size = len(_BUYER_COLUMNS)
+    access = _CheckoutAccess(claims["sub"], claims["sid"], claims["ver"],
+                             max(int(claims["iat"]), int(claims.get("nbf", 0))), int(claims["exp"]))
+    actor = LockedBuyer(*row[:size], access)
+    _authorize_session(actor, access.version, *row[size:])
     require_portal_role(request, actor.role)
     return require_student(actor)
 

@@ -4,7 +4,7 @@ import logging
 from pydantic_core import to_json
 from sqlalchemy import text
 
-from .db import new_id, utcnow
+from .db import utcnow
 
 
 class IncompleteReservation(Exception):
@@ -84,14 +84,14 @@ def insert_voucher_order(db, order, values):
     }) is not None
 
 
-def persist_reservation(db, order, products, events, key, digest, result, values, cart_rows):
+def persist_reservation(db, order, products, events, key, digest, result, values, cart_rows, write_ids, event_ids):
     voucher = order.payment_method == "ValeComida"
     params = {
         **values, "code": order.pickup_code,
         "oid": order.id, "buyer": order.student_id, "shop": order.business_id,
         "key": key, "digest": digest, "result": to_json(result).decode(),
         "cart_ids": [row.id for row in cart_rows],
-        "stamp": utcnow(), "receipt": new_id(), "transition": new_id(),
+        "stamp": utcnow(), **write_ids,
         "stock": to_json([
             dict(id=p.id, stock=p.stock, available=p.is_available,
                  version=p.version, updated_at=p.updated_at.isoformat())
@@ -103,8 +103,8 @@ def persist_reservation(db, order, products, events, key, digest, result, values
             for i in order.items
         ]).decode(),
         "events": to_json([
-            dict(event_id=new_id(), topic=topic, event_type=kind, data=data)
-            for topic, kind, data in events
+            dict(event_id=event_ids[index], topic=topic, event_type=kind, data=data)
+            for index, (topic, kind, data) in enumerate(events)
         ]).decode(),
     }
     counts = db.connection().execute(_VOUCHER_DETAILS if voucher else _RESERVE, params).one_or_none()

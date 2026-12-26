@@ -260,6 +260,34 @@ def test_cross_business_concurrent_code_collision_retries_only_the_failed_insert
             assert db.scalar(select(func.count()).select_from(model)) == 2
 
 
+def test_checkout_expired_token_after_stock_lock_rolls_back(app, client, tokens, monkeypatch):
+    from datetime import datetime, timezone
+    from snackup import auth
+    require_postgres(app)
+    token = tokens['student']['Authorization'].split()[1]
+    expiry = auth.decode_access_token(token, app.state.settings)['exp']
+    locked = Event()
+
+    def observe_lock(connection, cursor, statement, parameters, context, executemany):
+        if 'FROM products' in statement and 'FOR UPDATE' in statement:
+            locked.set()
+
+    monkeypatch.setattr(auth, 'utcnow', lambda: datetime.fromtimestamp(expiry, timezone.utc)
+                        if locked.is_set() else utcnow())
+    event.listen(app.state.db.engine, 'after_cursor_execute', observe_lock)
+    try:
+        response = purchase(client, tokens)
+    finally:
+        event.remove(app.state.db.engine, 'after_cursor_execute', observe_lock)
+    assert locked.is_set()
+    assert response.status_code == 401 and response.json()['error']['code'] == 'TOKEN_EXPIRED'
+    with app.state.db.sessions() as db:
+        assert db.get(Business, 'business-1').next_order_number == 1
+        assert db.get(Product, 'product-1').stock == 10
+        for model in (Order, IdempotencyRecord, OrderTransition, OutboxEvent):
+            assert db.scalar(select(func.count()).select_from(model)) == 0
+
+
 @pytest.mark.parametrize('operation', ['create', 'create_stock', 'accept', 'product_update', 'business_status'])
 def test_waiting_mutation_observes_committed_session_family_revocation(app, client, tokens, operation):
     require_postgres(app)

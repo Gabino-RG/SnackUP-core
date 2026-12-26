@@ -704,6 +704,15 @@ def create_order_transaction(body, request: Request, db: Session, user: User | L
     from .v32_services import closing_at, validate_schedule
     batch = canonical and serializer is not None and db.get_bind().dialect.name == 'postgresql'
     product_ids = sorted(item.productId for item in body.items)
+    if batch:
+        from .checkout_pg import insert_voucher_order, persist_reservation
+        # These values depend only on the validated request. Generate them
+        # before queuing on shared stock, never holding up the next buyer for
+        # random IDs or a pickup code. Nothing is persisted here.
+        order_id, code = new_id(), generate_pickup_code()
+        line_ids = {pid: new_id() for pid in product_ids}
+        write_ids = {"receipt": new_id(), "transition": new_id()}
+        event_ids = [new_id() for _ in range(len(product_ids) + 3)]
     # Allocate only after the stock locks, using the current stored value rather
     # than the earlier shared-lock snapshot. UPDATE takes NO KEY UPDATE, which
     # coexists with the other transactions' KEY SHARE catalog guards. Failure
@@ -748,10 +757,9 @@ def create_order_transaction(body, request: Request, db: Session, user: User | L
                   payment_status="pay_at_pickup" if not canonical or body.paymentMethod == "Efectivo" else "unverified",
                   stock_restored=False, scheduled_pickup_time=scheduled)
     if batch:
-        from .checkout_pg import insert_voucher_order, persist_reservation
         # This object is only for serialization. The PG batch owns the INSERT.
         order = SimpleNamespace(
-            id=new_id(), pickup_code=generate_pickup_code(), **values,
+            id=order_id, pickup_code=code, **values,
             cancel_reason=None, cancel_notes=None, cancelled_by=None, verification_method=None,
             accepted_at=None, preparing_at=None, ready_at=None, completed_at=None, cancelled_at=None,
         )
@@ -792,11 +800,12 @@ def create_order_transaction(body, request: Request, db: Session, user: User | L
         "id": b.id, "version": b.version, "updatedAt": iso(b.updated_at),
     })]
     lines, changed = [], []
+    line = SimpleNamespace if batch else OrderItem
     for item in body.items:
         p = by_id[item.productId]
         reserved = item.quantity if p.stock is not None else 0
-        line = SimpleNamespace if batch else OrderItem
-        lines.append(line(id=new_id(), order_id=order.id, product_id=p.id, name=p.name, quantity=item.quantity,
+        lines.append(line(id=line_ids[p.id] if batch else new_id(), order_id=order.id,
+                          product_id=p.id, name=p.name, quantity=item.quantity,
                           price=p.price, notes=item.notes.strip(), reserved_quantity=reserved))
         if reserved:
             p.stock -= reserved
@@ -817,7 +826,7 @@ def create_order_transaction(body, request: Request, db: Session, user: User | L
                     order.pickup_code = generate_pickup_code()
                 result = serializer(order, db, user)
                 if persist_reservation(db, order, changed, events, idempotency_key, payload_hash,
-                                       result, values, cart_rows):
+                                       result, values, cart_rows, write_ids, event_ids):
                     break
             else:
                 raise ApiError(503, "CODE_GENERATION_UNAVAILABLE", "No fue posible crear el pedido. Intenta nuevamente.")
