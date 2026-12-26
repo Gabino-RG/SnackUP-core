@@ -1,0 +1,177 @@
+{
+  "before": {
+    "startedAt": "2026-12-26T22:31:15+00:00",
+    "versions": {
+      "python": "3.12.16",
+      "caddy": "v2.11.8",
+      "postgres": "17.11",
+      "redis": "7.4.11"
+    },
+    "counts": {
+      "passed": 0,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gitBase": "9a9f4614b4a5f71d2ede4a6ffe3d952a0ec2305f",
+    "snapshotSHA256": "4ca907b702fd01b5362a9cd1587669eafeb961740f21d5187795f6f8dd0f5e81",
+    "stage": "complete",
+    "postgresStopped": true,
+    "redisStopped": true,
+    "temporaryDirectoryRemoved": true,
+    "isolatedPostgresVerified": true,
+    "isolatedRedisVerified": true,
+    "exitCode": 1,
+    "selectedCaseNames": {
+      "failed": [
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation"
+      ]
+    }
+  },
+  "after": {
+    "startedAt": "2026-12-26T22:32:20+00:00",
+    "versions": {
+      "python": "3.12.16",
+      "caddy": "v2.11.8",
+      "postgres": "17.11",
+      "redis": "7.4.11"
+    },
+    "counts": {
+      "passed": 20,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gitBase": "9a9f4614b4a5f71d2ede4a6ffe3d952a0ec2305f",
+    "snapshotSHA256": "c8d38766e26f14a6c2e2aa2c6303941b45422740c6dff9a877e5c586785b2639",
+    "stage": "complete",
+    "postgresStopped": true,
+    "redisStopped": true,
+    "temporaryDirectoryRemoved": true,
+    "isolatedPostgresVerified": true,
+    "isolatedRedisVerified": true,
+    "exitCode": 0,
+    "selectedCaseNames": {
+      "passed": [
+        "test_mixed_stock_order_keeps_one_receipt_and_exact_item_snapshots",
+        "test_interrupted_batch_preserves_reviewed_cart_voucher_and_number",
+        "test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory",
+        "test_voucher_retries_cancellation_confirmation_and_consumption",
+        "test_voucher_failure_rolls_back_order_number_and_inventory",
+        "test_waiting_product_does_not_serialize_unrelated_stock_at_business_counter",
+        "test_cross_business_concurrent_code_collision_retries_only_the_failed_insert",
+        "test_order_time_rules_use_clock_after_lock_wait",
+        "test_order_time_rules_use_clock_after_lock_wait",
+        "test_order_count_advances_business_version_once_and_publishes_invalidation",
+        "test_order_count_advances_business_version_once_and_publishes_invalidation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_order_handlers_release_locks_before_returning_to_event_loop",
+        "test_code_collision_exhaustion_rolls_back_outer_transaction",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation"
+      ]
+    }
+  },
+  "rateLimit": {
+    "startedAt": "2026-12-26T22:35:27+00:00",
+    "versions": {
+      "python": "3.12.16",
+      "caddy": "v2.11.8",
+      "postgres": "17.11",
+      "redis": "7.4.11"
+    },
+    "counts": {
+      "passed": 20,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gitBase": "9a9f4614b4a5f71d2ede4a6ffe3d952a0ec2305f",
+    "snapshotSHA256": "6bc7849dfba164d20db88e9344736a4f05b4648f89a4d81162138bbdc59897cb",
+    "stage": "complete",
+    "postgresStopped": true,
+    "redisStopped": true,
+    "temporaryDirectoryRemoved": true,
+    "isolatedPostgresVerified": true,
+    "isolatedRedisVerified": true,
+    "exitCode": 0,
+    "selectedCaseNames": {
+      "passed": [
+        "test_mixed_stock_order_keeps_one_receipt_and_exact_item_snapshots",
+        "test_interrupted_batch_preserves_reviewed_cart_voucher_and_number",
+        "test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory",
+        "test_voucher_retries_cancellation_confirmation_and_consumption",
+        "test_voucher_failure_rolls_back_order_number_and_inventory",
+        "test_waiting_product_does_not_serialize_unrelated_stock_at_business_counter",
+        "test_cross_business_concurrent_code_collision_retries_only_the_failed_insert",
+        "test_order_time_rules_use_clock_after_lock_wait",
+        "test_order_time_rules_use_clock_after_lock_wait",
+        "test_order_count_advances_business_version_once_and_publishes_invalidation",
+        "test_order_count_advances_business_version_once_and_publishes_invalidation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_order_handlers_release_locks_before_returning_to_event_loop",
+        "test_code_collision_exhaustion_rolls_back_outer_transaction",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation"
+      ]
+    }
+  },
+  "tokenExpiry": {
+    "startedAt": "2026-12-26T22:40:52+00:00",
+    "versions": {
+      "python": "3.12.16",
+      "caddy": "v2.11.8",
+      "postgres": "17.11",
+      "redis": "7.4.11"
+    },
+    "counts": {
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gitBase": "4aa54cbf3fd6d7a6ed367d687cbab521684fca93",
+    "snapshotSHA256": "b577c2f8a17cdb836ff50dc99f44aba643d5cfcc60a4607177ae626eddb7cd3e",
+    "stage": "complete",
+    "postgresStopped": true,
+    "redisStopped": true,
+    "temporaryDirectoryRemoved": true,
+    "isolatedPostgresVerified": true,
+    "isolatedRedisVerified": true,
+    "exitCode": 0,
+    "selectedCaseNames": {
+      "passed": [
+        "test_mixed_stock_order_keeps_one_receipt_and_exact_item_snapshots",
+        "test_interrupted_batch_preserves_reviewed_cart_voucher_and_number",
+        "test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory",
+        "test_voucher_retries_cancellation_confirmation_and_consumption",
+        "test_voucher_failure_rolls_back_order_number_and_inventory",
+        "test_waiting_product_does_not_serialize_unrelated_stock_at_business_counter",
+        "test_cross_business_concurrent_code_collision_retries_only_the_failed_insert",
+        "test_order_time_rules_use_clock_after_lock_wait",
+        "test_order_time_rules_use_clock_after_lock_wait",
+        "test_order_count_advances_business_version_once_and_publishes_invalidation",
+        "test_order_count_advances_business_version_once_and_publishes_invalidation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_waiting_mutation_observes_committed_session_family_revocation",
+        "test_order_handlers_release_locks_before_returning_to_event_loop",
+        "test_code_collision_exhaustion_rolls_back_outer_transaction",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation",
+        "test_stock_version_mismatch_retries_only_a_rolled_back_reservation",
+        "test_checkout_expired_token_after_stock_lock_rolls_back"
+      ]
+    }
+  }
+}

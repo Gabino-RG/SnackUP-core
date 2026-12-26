@@ -1,0 +1,741 @@
+{
+  "label": "serie04",
+  "startedAt": "2026-12-26T22:41:39.005925+00:00",
+  "finishedAt": "2026-12-26T22:43:53.759818+00:00",
+  "workers": 8,
+  "isolated": true,
+  "externalDelivery": false,
+  "snapshotSHA256": "df7f13d4f942296f4a1027a9dc9f4b2cb71a4c1fae637b232a4783da4dcbdd8c",
+  "gitBase": "4aa54cbf3fd6d7a6ed367d687cbab521684fca93",
+  "servicesRequestedLogicalCPUs": 8,
+  "physicalLayout": "1 logical CPU from each of 8 distinct physical cores; generator on last 4 separate cores",
+  "configuration": {
+    "sqlPoolPerWorker": 8,
+    "sqlOverflowPerWorker": 3,
+    "writeConcurrencyPerWorker": 2,
+    "passwordConcurrencyPerWorker": 2,
+    "postgresql": "17.11, new disposable cluster with SCRAM",
+    "redis": "7.4.11, private loopback TCP",
+    "reverseProxy": "Caddy 2.11.8, TLS, least_conn",
+    "scheduler": "real run_cycle at 60s in a separate process, no production heartbeat",
+    "traffic": "real API + SQL + HTTPS; burst creates orders, no WSS or UI clients"
+  },
+  "recoveryPolicy": "One conditional retry; then separate paced recovery. Initial failures remain failures.",
+  "success": false,
+  "verifiedRevision": "79fc4c1bf4393aedd6d258d5fc4775d168fa340e",
+  "cleanup": {
+    "caddy": "stopped",
+    "jobs": "stopped",
+    "api-7": "stopped",
+    "api-6": "stopped",
+    "api-5": "stopped",
+    "api-4": "stopped",
+    "api-3": "stopped",
+    "api-2": "stopped",
+    "api-1": "stopped",
+    "api-0": "stopped",
+    "redis": "stopped",
+    "postgres": "stopped",
+    "statsRows": 0,
+    "privateWorkspaceRemoved": true
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "sha256": "ef1c7c694e1f0aac27bec137432f1646763fca7428293d00b08aaa7fa217c04b",
+      "metrics": {
+        "menu_before_burst": {
+          "count": 1000,
+          "p50Ms": 3532.065,
+          "p95Ms": 4036.661,
+          "p99Ms": 4159.241,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 948.88,
+          "p95Ms": 1623.5,
+          "p99Ms": 1719.54,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 953.0,
+          "p95Ms": 1625.0,
+          "p99Ms": 1719.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 21.724,
+          "p95Ms": 36.35,
+          "p99Ms": 54.078,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "menu": {
+        "requests": 1000,
+        "observedProduct": 1000
+      },
+      "burst": {
+        "intents": 1000,
+        "firstAttempt": {
+          "attempts": 1000,
+          "status": {
+            "201": 1000
+          },
+          "successfulBodies": 1000,
+          "successfulOrderIds": 1000
+        },
+        "automaticRetry": {
+          "attempts": 0,
+          "status": {},
+          "successfulBodies": 0,
+          "successfulOrderIds": 0
+        },
+        "confirmedAfterAutomaticPolicy": 1000,
+        "unconfirmedBeforeManualRecovery": 0,
+        "automaticRetryLimit": 1,
+        "retryAfterMaximumSeconds": 5,
+        "jitterMaximumSeconds": 1.499,
+        "unresolvedAfterManualRecovery": 0,
+        "manualRecoveryBudgetSeconds": 300,
+        "confirmedIncludingManual": 1000,
+        "uniqueConfirmedOrderIds": 1000,
+        "sqlOrdersBeforeCancellation": 1000
+      },
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 1000,
+        "cumulativeOrders": 1000,
+        "ordersAtStart": 0
+      },
+      "history": {
+        "ordersAtStart": 0,
+        "cumulativeOrders": 1000,
+        "cumulativeReceipts": 1000,
+        "cumulativeOrderItems": 1000,
+        "cumulativeCancelledAndRestored": 1000,
+        "newOrders": 1000,
+        "newReceipts": 1000,
+        "newOrderItems": 1000,
+        "newCancelledAndRestored": 1000,
+        "inventoryMismatches": 0,
+        "newUniqueKeys": 1000,
+        "newUniqueBuyers": 1000,
+        "newMatchingOrders": 1000,
+        "allUniqueKeys": 1000,
+        "reusedHistoricalKeys": 0,
+        "previousReceiptsUnchanged": true
+      },
+      "recovery": null,
+      "diagnostics": [],
+      "trace": {
+        "attempts": 1000,
+        "createdConnections": 0,
+        "completeResponses": 1000,
+        "newConnectionIncludingTLS": {
+          "count": 0
+        },
+        "beforeSendingHeaders": {
+          "count": 1000,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0
+        },
+        "sendHeadersToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 953.0,
+          "p95Ms": 1625.0,
+          "p99Ms": 1719.0
+        },
+        "fromStartToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 953.0,
+          "p95Ms": 1625.0,
+          "p99Ms": 1719.0
+        },
+        "slowerThan1500msBeforeHeaders": 0
+      }
+    },
+    {
+      "round": 2,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "sha256": "6c330511de80ff52c7127f69e1084d1b55dc503329bcdb56702feacfcf19db86",
+      "metrics": {
+        "menu_before_burst": {
+          "count": 1000,
+          "p50Ms": 3170.115,
+          "p95Ms": 3584.163,
+          "p99Ms": 3734.319,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 887.799,
+          "p95Ms": 1600.487,
+          "p99Ms": 1697.329,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 891.0,
+          "p95Ms": 1594.0,
+          "p99Ms": 1703.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 22.481,
+          "p95Ms": 34.813,
+          "p99Ms": 46.269,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "menu": {
+        "requests": 1000,
+        "observedProduct": 1000
+      },
+      "burst": {
+        "intents": 1000,
+        "firstAttempt": {
+          "attempts": 1000,
+          "status": {
+            "201": 1000
+          },
+          "successfulBodies": 1000,
+          "successfulOrderIds": 1000
+        },
+        "automaticRetry": {
+          "attempts": 0,
+          "status": {},
+          "successfulBodies": 0,
+          "successfulOrderIds": 0
+        },
+        "confirmedAfterAutomaticPolicy": 1000,
+        "unconfirmedBeforeManualRecovery": 0,
+        "automaticRetryLimit": 1,
+        "retryAfterMaximumSeconds": 5,
+        "jitterMaximumSeconds": 1.499,
+        "unresolvedAfterManualRecovery": 0,
+        "manualRecoveryBudgetSeconds": 300,
+        "confirmedIncludingManual": 1000,
+        "uniqueConfirmedOrderIds": 1000,
+        "cumulativeOrdersBeforeCancellation": 2000,
+        "ordersAtStart": 1000,
+        "sqlOrdersBeforeCancellation": 1000
+      },
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 1000,
+        "cumulativeOrders": 2000,
+        "ordersAtStart": 1000
+      },
+      "history": {
+        "ordersAtStart": 1000,
+        "cumulativeOrders": 2000,
+        "cumulativeReceipts": 2000,
+        "cumulativeOrderItems": 2000,
+        "cumulativeCancelledAndRestored": 2000,
+        "newOrders": 1000,
+        "newReceipts": 1000,
+        "newOrderItems": 1000,
+        "newCancelledAndRestored": 1000,
+        "inventoryMismatches": 0,
+        "newUniqueKeys": 1000,
+        "newUniqueBuyers": 1000,
+        "newMatchingOrders": 1000,
+        "allUniqueKeys": 2000,
+        "reusedHistoricalKeys": 0,
+        "previousReceiptsUnchanged": true
+      },
+      "recovery": null,
+      "diagnostics": [],
+      "trace": {
+        "attempts": 1000,
+        "createdConnections": 0,
+        "completeResponses": 1000,
+        "newConnectionIncludingTLS": {
+          "count": 0
+        },
+        "beforeSendingHeaders": {
+          "count": 1000,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0
+        },
+        "sendHeadersToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 891.0,
+          "p95Ms": 1594.0,
+          "p99Ms": 1703.0
+        },
+        "fromStartToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 891.0,
+          "p95Ms": 1594.0,
+          "p99Ms": 1703.0
+        },
+        "slowerThan1500msBeforeHeaders": 0
+      }
+    },
+    {
+      "round": 3,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "sha256": "0b2409fd7d6a13883c14cf1d740e2e8f2eb11d85e4a1e25d99351ea13bc2d771",
+      "metrics": {
+        "menu_before_burst": {
+          "count": 1000,
+          "p50Ms": 3547.346,
+          "p95Ms": 4047.903,
+          "p99Ms": 4150.16,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 831.018,
+          "p95Ms": 1587.513,
+          "p99Ms": 1654.106,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 829.0,
+          "p95Ms": 1578.0,
+          "p99Ms": 1656.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 22.751,
+          "p95Ms": 35.699,
+          "p99Ms": 43.728,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "menu": {
+        "requests": 1000,
+        "observedProduct": 1000
+      },
+      "burst": {
+        "intents": 1000,
+        "firstAttempt": {
+          "attempts": 1000,
+          "status": {
+            "201": 1000
+          },
+          "successfulBodies": 1000,
+          "successfulOrderIds": 1000
+        },
+        "automaticRetry": {
+          "attempts": 0,
+          "status": {},
+          "successfulBodies": 0,
+          "successfulOrderIds": 0
+        },
+        "confirmedAfterAutomaticPolicy": 1000,
+        "unconfirmedBeforeManualRecovery": 0,
+        "automaticRetryLimit": 1,
+        "retryAfterMaximumSeconds": 5,
+        "jitterMaximumSeconds": 1.499,
+        "unresolvedAfterManualRecovery": 0,
+        "manualRecoveryBudgetSeconds": 300,
+        "confirmedIncludingManual": 1000,
+        "uniqueConfirmedOrderIds": 1000,
+        "cumulativeOrdersBeforeCancellation": 3000,
+        "ordersAtStart": 2000,
+        "sqlOrdersBeforeCancellation": 1000
+      },
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 1000,
+        "cumulativeOrders": 3000,
+        "ordersAtStart": 2000
+      },
+      "history": {
+        "ordersAtStart": 2000,
+        "cumulativeOrders": 3000,
+        "cumulativeReceipts": 3000,
+        "cumulativeOrderItems": 3000,
+        "cumulativeCancelledAndRestored": 3000,
+        "newOrders": 1000,
+        "newReceipts": 1000,
+        "newOrderItems": 1000,
+        "newCancelledAndRestored": 1000,
+        "inventoryMismatches": 0,
+        "newUniqueKeys": 1000,
+        "newUniqueBuyers": 1000,
+        "newMatchingOrders": 1000,
+        "allUniqueKeys": 3000,
+        "reusedHistoricalKeys": 0,
+        "previousReceiptsUnchanged": true
+      },
+      "recovery": null,
+      "diagnostics": [],
+      "trace": {
+        "attempts": 1000,
+        "createdConnections": 0,
+        "completeResponses": 1000,
+        "newConnectionIncludingTLS": {
+          "count": 0
+        },
+        "beforeSendingHeaders": {
+          "count": 1000,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0
+        },
+        "sendHeadersToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 828.0,
+          "p95Ms": 1578.0,
+          "p99Ms": 1656.0
+        },
+        "fromStartToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 828.0,
+          "p95Ms": 1578.0,
+          "p99Ms": 1656.0
+        },
+        "slowerThan1500msBeforeHeaders": 0
+      }
+    },
+    {
+      "round": 4,
+      "success": true,
+      "failures": {},
+      "sha256": "5680609c8daf4a2a903e8509bed20827521e9ab556fe99fc37be665ac1c1118f",
+      "metrics": {
+        "menu_before_burst": {
+          "count": 1000,
+          "p50Ms": 3264.211,
+          "p95Ms": 3590.838,
+          "p99Ms": 3672.81,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 884.734,
+          "p95Ms": 1426.859,
+          "p99Ms": 1540.044,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 891.0,
+          "p95Ms": 1422.0,
+          "p99Ms": 1532.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 22.175,
+          "p95Ms": 35.056,
+          "p99Ms": 43.411,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "menu": {
+        "requests": 1000,
+        "observedProduct": 1000
+      },
+      "burst": {
+        "intents": 1000,
+        "firstAttempt": {
+          "attempts": 1000,
+          "status": {
+            "201": 1000
+          },
+          "successfulBodies": 1000,
+          "successfulOrderIds": 1000
+        },
+        "automaticRetry": {
+          "attempts": 0,
+          "status": {},
+          "successfulBodies": 0,
+          "successfulOrderIds": 0
+        },
+        "confirmedAfterAutomaticPolicy": 1000,
+        "unconfirmedBeforeManualRecovery": 0,
+        "automaticRetryLimit": 1,
+        "retryAfterMaximumSeconds": 5,
+        "jitterMaximumSeconds": 1.499,
+        "unresolvedAfterManualRecovery": 0,
+        "manualRecoveryBudgetSeconds": 300,
+        "confirmedIncludingManual": 1000,
+        "uniqueConfirmedOrderIds": 1000,
+        "cumulativeOrdersBeforeCancellation": 4000,
+        "ordersAtStart": 3000,
+        "sqlOrdersBeforeCancellation": 1000
+      },
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 1000,
+        "cumulativeOrders": 4000,
+        "ordersAtStart": 3000
+      },
+      "history": {
+        "ordersAtStart": 3000,
+        "cumulativeOrders": 4000,
+        "cumulativeReceipts": 4000,
+        "cumulativeOrderItems": 4000,
+        "cumulativeCancelledAndRestored": 4000,
+        "newOrders": 1000,
+        "newReceipts": 1000,
+        "newOrderItems": 1000,
+        "newCancelledAndRestored": 1000,
+        "inventoryMismatches": 0,
+        "newUniqueKeys": 1000,
+        "newUniqueBuyers": 1000,
+        "newMatchingOrders": 1000,
+        "allUniqueKeys": 4000,
+        "reusedHistoricalKeys": 0,
+        "previousReceiptsUnchanged": true
+      },
+      "recovery": null,
+      "diagnostics": [],
+      "trace": {
+        "attempts": 1000,
+        "createdConnections": 0,
+        "completeResponses": 1000,
+        "newConnectionIncludingTLS": {
+          "count": 0
+        },
+        "beforeSendingHeaders": {
+          "count": 1000,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0
+        },
+        "sendHeadersToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 890.0,
+          "p95Ms": 1422.0,
+          "p99Ms": 1532.0
+        },
+        "fromStartToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 891.0,
+          "p95Ms": 1422.0,
+          "p99Ms": 1532.0
+        },
+        "slowerThan1500msBeforeHeaders": 0
+      }
+    },
+    {
+      "round": 5,
+      "success": false,
+      "failures": {
+        "Burst first-attempt p95 >=1500ms": 1
+      },
+      "sha256": "139f4365f0bfadd810d00fb8e636e1b1a4483b37312b2c8d66b219d7616930a3",
+      "metrics": {
+        "menu_before_burst": {
+          "count": 1000,
+          "p50Ms": 3199.852,
+          "p95Ms": 3582.883,
+          "p99Ms": 3695.434,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_first": {
+          "count": 1000,
+          "p50Ms": 877.156,
+          "p95Ms": 1577.594,
+          "p99Ms": 1684.68,
+          "status": {
+            "201": 1000
+          },
+          "errorCodes": {}
+        },
+        "burst_automatic_intent": {
+          "count": 1000,
+          "p50Ms": 875.0,
+          "p95Ms": 1578.0,
+          "p99Ms": 1687.0,
+          "status": {},
+          "errorCodes": {}
+        },
+        "burst_cleanup": {
+          "count": 1000,
+          "p50Ms": 21.445,
+          "p95Ms": 33.659,
+          "p99Ms": 38.065,
+          "status": {
+            "200": 1000
+          },
+          "errorCodes": {}
+        }
+      },
+      "menu": {
+        "requests": 1000,
+        "observedProduct": 1000
+      },
+      "burst": {
+        "intents": 1000,
+        "firstAttempt": {
+          "attempts": 1000,
+          "status": {
+            "201": 1000
+          },
+          "successfulBodies": 1000,
+          "successfulOrderIds": 1000
+        },
+        "automaticRetry": {
+          "attempts": 0,
+          "status": {},
+          "successfulBodies": 0,
+          "successfulOrderIds": 0
+        },
+        "confirmedAfterAutomaticPolicy": 1000,
+        "unconfirmedBeforeManualRecovery": 0,
+        "automaticRetryLimit": 1,
+        "retryAfterMaximumSeconds": 5,
+        "jitterMaximumSeconds": 1.499,
+        "unresolvedAfterManualRecovery": 0,
+        "manualRecoveryBudgetSeconds": 300,
+        "confirmedIncludingManual": 1000,
+        "uniqueConfirmedOrderIds": 1000,
+        "cumulativeOrdersBeforeCancellation": 5000,
+        "ordersAtStart": 4000,
+        "sqlOrdersBeforeCancellation": 1000
+      },
+      "integrity": {
+        "negativeStock": 0,
+        "duplicateNumbers": 0,
+        "duplicateCodes": 0,
+        "duplicateKeys": 0,
+        "inventoryMismatch": 0,
+        "pendingOutbox": 0,
+        "deadlocks": 0,
+        "orders": 1000,
+        "cumulativeOrders": 5000,
+        "ordersAtStart": 4000
+      },
+      "history": {
+        "ordersAtStart": 4000,
+        "cumulativeOrders": 5000,
+        "cumulativeReceipts": 5000,
+        "cumulativeOrderItems": 5000,
+        "cumulativeCancelledAndRestored": 5000,
+        "newOrders": 1000,
+        "newReceipts": 1000,
+        "newOrderItems": 1000,
+        "newCancelledAndRestored": 1000,
+        "inventoryMismatches": 0,
+        "newUniqueKeys": 1000,
+        "newUniqueBuyers": 1000,
+        "newMatchingOrders": 1000,
+        "allUniqueKeys": 5000,
+        "reusedHistoricalKeys": 0,
+        "previousReceiptsUnchanged": true
+      },
+      "recovery": null,
+      "diagnostics": [],
+      "trace": {
+        "attempts": 1000,
+        "createdConnections": 0,
+        "completeResponses": 1000,
+        "newConnectionIncludingTLS": {
+          "count": 0
+        },
+        "beforeSendingHeaders": {
+          "count": 1000,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0
+        },
+        "sendHeadersToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 875.0,
+          "p95Ms": 1578.0,
+          "p99Ms": 1687.0
+        },
+        "fromStartToResponseHeaders": {
+          "count": 1000,
+          "p50Ms": 875.0,
+          "p95Ms": 1578.0,
+          "p99Ms": 1687.0
+        },
+        "slowerThan1500msBeforeHeaders": 0
+      }
+    }
+  ],
+  "medianFirstAttemptP95Ms": 1587.513
+}
