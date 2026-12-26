@@ -1,6 +1,6 @@
 # SnackUP · Compras, continuidad y preparación para el despliegue
 
-**Pasó el uso simultáneo de 1,000 alumnos durante diez minutos en la laptop.** La ráfaga de mil compras en el mismo instante aún supera el límite de tiempo. La auditoría detectó una dependencia pendiente y la prueba de 24 horas sigue abierta. Se evaluó la [optimización de compras](https://github.com/Gabino-RG/SnackUP-core/commit/07017bfee209289591170790fb58893b2670a7e4) y el [ajuste de conexión](https://github.com/Gabino-RG/SnackUP-core/commit/82eae605c6bb33d8e013d731bdecd79a0e3aa51d).
+**Pasó el uso simultáneo de 1,000 alumnos durante diez minutos en la laptop.** La ráfaga de mil compras en el mismo instante aún supera el límite de tiempo. La auditoría detectó una dependencia pendiente y la prueba del 22 al 23 de diciembre terminó con interrupciones. Se evaluó la [optimización de compras](https://github.com/Gabino-RG/SnackUP-core/commit/07017bfee209289591170790fb58893b2670a7e4) y el [ajuste de conexión](https://github.com/Gabino-RG/SnackUP-core/commit/82eae605c6bb33d8e013d731bdecd79a0e3aa51d).
 
 ## Resultado de la carga mixta
 
@@ -85,6 +85,6 @@ El flujo completo de GitHub falló en la auditoría. Se consultaron 209 versione
 
 El [monitor](../../backend/deploy/MONITOREO.md) registra alertas locales de demora, caída y recuperación. La [prueba breve](estabilidad-breve.json) hizo 16 comprobaciones HTTPS y dos ciclos de compra, recepción en Cocina, cancelación y reposición. Las entradas HTML corresponden a compilaciones locales del 7 de diciembre.
 
-Windows registró una suspensión por batería el 22 de diciembre. La [primera medición de continuidad](interrupcion-monitor.json) perdió 94 rondas y 18 ciclos. Se detuvo y se confirmó la limpieza. Una nueva ejecución comenzó el 22 de diciembre de 2026 a las 23:17 de Ciudad de México y está programada hasta el 23 de diciembre a las 23:17. Se planearon 1,440 rondas de disponibilidad y 288 ciclos de compra. Es una comprobación de continuidad con tráfico ligero sobre 07017bf. Usa HTTPS y no evalúa el intervalo de Socket.IO ajustado después. Su resultado queda pendiente hasta revisar el cierre y la limpieza.
+Windows registró una suspensión por batería el 22 de diciembre. La [primera medición de continuidad](interrupcion-monitor.json) perdió 94 rondas y 18 ciclos. Se detuvo y se confirmó la limpieza. La [segunda medición](../optimizacion-compras-2026-12-26/continuidad.json) del 22 al 23 de diciembre alcanzó 1,408 de 1,440 rondas y 285 de 288 compras. Cocina recibió las 285 y se restituyeron las existencias. Las omisiones impidieron aprobar las 24 horas. Se eliminó el entorno temporal. La [siguiente prueba](../optimizacion-compras-2026-12-26/README.md) incorpora una solicitud temporal de energía de Windows.
 
 Antes de abrir al público hay que validar dominios, certificados, correo y notificaciones en dispositivos reales, repetir carga y recuperación en el hosting, configurar quién atiende las alertas y activar el [respaldo programado](../../backend/deploy/RESPALDOS.md) con almacenamiento cifrado independiente y retención definida. El temporizador de ejemplo no se instaló en la laptop.

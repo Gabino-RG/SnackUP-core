@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-12-26T22:16:05+00:00",
+  "versions": {
+    "python": "3.12.16",
+    "caddy": "v2.11.8",
+    "postgres": "17.11",
+    "redis": "7.4.11"
+  },
+  "gitBase": "1dbabaed0608584f84913a435ecb8e80622071ac",
+  "snapshotSHA256": "e8dbceae1de4a738f0f29438e57c8cff00930709fc9c563dcf4cf576b7344200",
+  "counts": {
+    "passed": 33,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "localMailboxControl": {
+    "passed": 33,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pytestSeconds": 27.25,
+  "exitCode": 0,
+  "isolatedPostgresVerified": true,
+  "isolatedRedisVerified": true,
+  "postgresStopped": true,
+  "redisStopped": true,
+  "temporaryDirectoryRemoved": true
+}

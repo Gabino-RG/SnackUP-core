@@ -1,0 +1,221 @@
+{
+  "priorRun": {
+    "summary": {
+      "success": false,
+      "requestedSeconds": 86400.0,
+      "apiWorkers": 1,
+      "isolated": true,
+      "verifiedTLS": true,
+      "scope": "Portal HTML and authenticated purchase/cancellation over HTTPS, without a browser",
+      "backendSnapshot": "1ee56ac4b0f892eb867bd7c26ac478faad933a84af2937082849d4345a0fa86a",
+      "gitBase": "07017bfee209289591170790fb58893b2670a7e4",
+      "monitorSHA256": "0babadc015a3646d2c3821047a6c5d09ca06964981ee2ccd7fdd303fc30e6d26",
+      "phase": "elapsed",
+      "startedAt": "2026-12-23T05:17:32+00:00",
+      "plannedFinish": "2026-12-24T05:17:32+00:00",
+      "plannedRounds": 1440,
+      "plannedCycles": 288,
+      "probeSeconds": 60,
+      "purchaseSeconds": 300,
+      "slowMs": 1500,
+      "rounds": 1408,
+      "missingRounds": 32,
+      "missingCycles": 3,
+      "at": "2026-12-24T05:17:24+00:00",
+      "elapsedSeconds": 86400.035,
+      "monitor": {
+        "readiness": {
+          "samples": 1408,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 22.291,
+          "maxMs": 106.733
+        },
+        "students": {
+          "samples": 1408,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 24.781,
+          "maxMs": 184.3
+        },
+        "kitchen": {
+          "samples": 1408,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 19.178,
+          "maxMs": 160.605
+        },
+        "administration": {
+          "samples": 1408,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 19.491,
+          "maxMs": 138.978
+        }
+      },
+      "functional": {
+        "logins": 2,
+        "rotatedCredentials": 570,
+        "created": 285,
+        "seenByKitchen": 285,
+        "cancelled": 285,
+        "stockRestored": 285,
+        "passed": 285
+      },
+      "functionalHttp": {
+        "200": 2282,
+        "201": 285
+      },
+      "sql": {
+        "orders": 285,
+        "restored": 285,
+        "distinctReceipts": 285,
+        "inventoryMismatches": 0,
+        "deadlocks": 0
+      },
+      "endedAt": "2026-12-24T05:17:24+00:00",
+      "privateWorkspaceRemoved": true
+    },
+    "cleanup": {
+      "caddy": "stopped",
+      "jobs": "stopped",
+      "api-0": "stopped",
+      "redis": "stopped",
+      "postgres": "stopped",
+      "statsRows": 4,
+      "privateWorkspaceRemoved": true
+    }
+  },
+  "rehearsal": {
+    "summary": {
+      "success": true,
+      "requestedSeconds": 45.0,
+      "apiWorkers": 1,
+      "isolated": true,
+      "verifiedTLS": true,
+      "harnessSHA256": "1a38982786d8dff0509707917083e3dd6b8967725335cc8bdbc52f050db89677",
+      "scope": "Portal HTML and authenticated purchase/cancellation over HTTPS, without a browser",
+      "powerRequest": {
+        "method": "SetThreadExecutionState",
+        "flags": [
+          "ES_CONTINUOUS",
+          "ES_SYSTEM_REQUIRED"
+        ],
+        "active": false,
+        "verified": true,
+        "released": true,
+        "rechecks": 7,
+        "sleepSeconds": 0.0,
+        "powerSourceChanges": 0,
+        "requestedAt": "2026-12-26T22:01:16+00:00",
+        "supply": "battery",
+        "batteryPercent": 52,
+        "releasedAt": "2026-12-26T22:02:15+00:00"
+      },
+      "backendSnapshot": "47659e2958a9a5c9b055d952c7f8ceeca9c5f2d03049a39ef346728ee69a9bbe",
+      "gitBase": "b14a736d78a64fe5bcef8342bf103fcf3c7197a5",
+      "monitorSHA256": "0babadc015a3646d2c3821047a6c5d09ca06964981ee2ccd7fdd303fc30e6d26",
+      "phase": "elapsed",
+      "startedAt": "2026-12-26T22:01:28+00:00",
+      "plannedFinish": "2026-12-26T22:02:13+00:00",
+      "plannedRounds": 5,
+      "plannedCycles": 3,
+      "probeSeconds": 10.0,
+      "purchaseSeconds": 20.0,
+      "slowMs": 1500,
+      "rounds": 5,
+      "missingRounds": 0,
+      "missingCycles": 0,
+      "maxProbeStartDelaySeconds": 0.002,
+      "maxPurchaseStartDelaySeconds": 0.148,
+      "at": "2026-12-26T22:02:13+00:00",
+      "elapsedSeconds": 45.047,
+      "wallSeconds": 45.045,
+      "monitor": {
+        "readiness": {
+          "samples": 5,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 11.99,
+          "maxMs": 24.88
+        },
+        "students": {
+          "samples": 5,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 29.021,
+          "maxMs": 75.942
+        },
+        "kitchen": {
+          "samples": 5,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 18.389,
+          "maxMs": 24.373
+        },
+        "administration": {
+          "samples": 5,
+          "failures": 0,
+          "slow": 0,
+          "alerts": 0,
+          "recoveries": 0,
+          "active": null,
+          "meanMs": 25.012,
+          "maxMs": 39.844
+        }
+      },
+      "functional": {
+        "logins": 2,
+        "rotatedCredentials": 6,
+        "created": 3,
+        "seenByKitchen": 3,
+        "cancelled": 3,
+        "stockRestored": 3,
+        "passed": 3
+      },
+      "functionalHttp": {
+        "200": 26,
+        "201": 3
+      },
+      "sql": {
+        "orders": 3,
+        "restored": 3,
+        "distinctReceipts": 3,
+        "inventoryMismatches": 0,
+        "deadlocks": 0
+      },
+      "endedAt": "2026-12-26T22:02:15+00:00",
+      "privateWorkspaceRemoved": true
+    },
+    "cleanup": {
+      "caddy": "stopped",
+      "jobs": "stopped",
+      "api-0": "stopped",
+      "redis": "stopped",
+      "postgres": "stopped",
+      "statsRows": 4,
+      "privateWorkspaceRemoved": true
+    }
+  }
+}

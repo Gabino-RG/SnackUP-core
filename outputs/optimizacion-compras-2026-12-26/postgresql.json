@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-12-26T22:07:33+00:00",
+  "versions": {
+    "python": "3.12.16",
+    "caddy": "v2.11.8",
+    "postgres": "17.11",
+    "redis": "7.4.11"
+  },
+  "gitBase": "b14a736d78a64fe5bcef8342bf103fcf3c7197a5",
+  "snapshotSHA256": "e8dbceae1de4a738f0f29438e57c8cff00930709fc9c563dcf4cf576b7344200",
+  "counts": {
+    "passed": 18,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pytestSeconds": 26.109,
+  "exitCode": 0,
+  "isolatedPostgresVerified": true,
+  "isolatedRedisVerified": true,
+  "postgresStopped": true,
+  "redisStopped": true,
+  "temporaryDirectoryRemoved": true,
+  "selection": [
+    "test_v3_operations.py::test_mixed_stock_order_keeps_one_receipt_and_exact_item_snapshots",
+    "test_v3_operations.py::test_interrupted_batch_preserves_reviewed_cart_voucher_and_number",
+    "test_v3_operations.py::test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory",
+    "test_v32_features.py::test_voucher_retries_cancellation_confirmation_and_consumption",
+    "test_v32_features.py::test_voucher_failure_rolls_back_order_number_and_inventory",
+    "test_v3_operations_concurrency.py::test_waiting_product_does_not_serialize_unrelated_stock_at_business_counter",
+    "test_v3_operations_concurrency.py::test_cross_business_concurrent_code_collision_retries_only_the_failed_insert",
+    "test_v32_features.py::test_order_time_rules_use_clock_after_lock_wait",
+    "test_v3_operations.py::test_order_count_advances_business_version_once_and_publishes_invalidation",
+    "test_v3_operations_concurrency.py::test_waiting_mutation_observes_committed_session_family_revocation",
+    "test_load_hardening.py::test_order_handlers_release_locks_before_returning_to_event_loop",
+    "test_v3_operations.py::test_code_collision_exhaustion_rolls_back_outer_transaction"
+  ]
+}

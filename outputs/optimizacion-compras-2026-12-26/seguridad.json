@@ -1,0 +1,67 @@
+{
+  "environment": "Isolated temporary SQLite, real API via TestClient and native Flutter repository over loopback HTTP",
+  "tests": {
+    "tests": "34",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "36.070"
+  },
+  "cases": [
+    "test_backend_does_not_import_imagemath",
+    "test_business_cover_media_cannot_be_deleted_while_referenced",
+    "test_exif_orientation_is_applied_and_private_metadata_is_removed",
+    "test_failed_metadata_transaction_removes_staged_image",
+    "test_legacy_media_rejects_unsupported_format_before_decoder",
+    "test_media_cors_never_allows_other_origins",
+    "test_media_cors_supports_cache_revalidation_but_not_errors",
+    "test_media_owned_avatar_attachment_and_deletion",
+    "test_media_purpose_scope_real_mime_and_limit",
+    "test_media_real_image_is_reencoded_and_mime_spoof_rejected",
+    "test_mismatched_content_cannot_reach_another_decoder",
+    "test_oversized_side_and_animation_are_rejected_before_pixel_load",
+    "test_product_image_formats_used_by_catalog_remain_available",
+    "test_public_media_cors_does_not_open_writes_preflight_or_api",
+    "test_public_media_is_readable_from_configured_staff_origins",
+    "test_supported_upload_formats_remain_usable",
+    "test_unsupported_format_is_rejected_before_its_parser_runs"
+  ],
+  "flutterClient": {
+    "started": "2026-12-26T22:04:07.079445+00:00",
+    "isolated": true,
+    "source": "Flutter RestCatalogRepository and RestSession, Uvicorn via local HTTP and temporary SQLite",
+    "sourceSHA256": "825dbb60dd5ecd10fd1177f34cc1baed99c9933ec40f09b292fd191103da8b9d",
+    "formats": [
+      "jpg",
+      "jpeg",
+      "png",
+      "webp"
+    ],
+    "uploads": 4,
+    "sqlRows": 4,
+    "servedWebP": 4,
+    "flutterPassed": true,
+    "cleanup": true,
+    "finished": "2026-12-26T22:04:26.384996+00:00"
+  },
+  "audit": {
+    "checkedAt": "2026-12-26T21:58:06.288655+00:00",
+    "packageVersionsChecked": 209,
+    "complete": true,
+    "findings": [
+      {
+        "ecosystem": "PyPI",
+        "name": "pillow",
+        "version": "13.0.0",
+        "lockfiles": [
+          "backend/requirements.lock"
+        ],
+        "id": "GHSA-rr9w-vmjp-9cg9",
+        "url": "https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9"
+      }
+    ]
+  },
+  "stablePillow": "13.0.0",
+  "patchedVersionAvailable": false,
+  "advisory": "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
+}
