@@ -50,7 +50,10 @@ class Database:
             elif settings.database_url.startswith('sqlite:///'):
                 Path(settings.database_url.removeprefix('sqlite:///')).parent.mkdir(parents=True, exist_ok=True)
         else:
-            kwargs.update(pool_size=settings.pool_size, max_overflow=settings.max_overflow, pool_timeout=settings.pool_timeout_seconds)
+            # Reuse warm PostgreSQL connections (and their prepared statements)
+            # after a menu burst. Pre-ping still checks idle connections.
+            kwargs.update(pool_size=settings.pool_size, max_overflow=settings.max_overflow,
+                          pool_timeout=settings.pool_timeout_seconds, pool_use_lifo=True)
         self.engine = create_engine(settings.database_url, **kwargs)
         if self.engine.dialect.name == 'sqlite':
             @event.listens_for(self.engine, 'connect')

@@ -12,6 +12,7 @@ import string
 from datetime import date as Date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
@@ -19,10 +20,10 @@ from fastapi import APIRouter, Body, Depends, File, Form, Header, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from sqlalchemy import and_, bindparam, case, func, or_, select, true, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, aliased, load_only
+from sqlalchemy.orm import Session, load_only
 from sqlalchemy.orm.attributes import set_committed_value
 
-from .auth import as_utc, checkout_context, current_user, recheck_locked_buyer, require_business, require_student
+from .auth import LockedBuyer, as_utc, checkout_context, current_user, recheck_locked_buyer, require_business, require_student
 from .common import iso, page_result, require, validate_body, version_check
 from .db import emit_event, get_db, new_id, utcnow
 from .errors import ApiError
@@ -532,6 +533,7 @@ def create_student_order(body: StudentOrderInput, request: Request, db: DB, user
                          idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=16, max_length=128)]):
     require(bool(re.fullmatch(r"[A-Za-z0-9._:-]{16,128}", idempotency_key)), 422,
             "INVALID_IDEMPOTENCY_KEY", "Utiliza una clave única de entre 16 y 128 caracteres ASCII.")
+    check_order_rate(request, user.id)
     return create_order_transaction(body, request, db, user, idempotency_key)
 
 
@@ -604,42 +606,61 @@ _NEXT_NUMBER = (
 
 
 def _pg_purchase_locks():
-    # Evaluating count(*) consumes every row of the ordered locking CTE before
-    # UPDATE can take the business counter. A buyer waiting for product A must
-    # not block product B. The counter itself still uses the live stored value.
-    stock = (select(*(getattr(Product, name) for name in _STOCK_FIELDS)).where(_STOCK_FILTER)
-             .order_by(Product.id).with_for_update().cte("locked_stock").prefix_with("MATERIALIZED"))
+    # Guard the catalog before stock. Consume all the ordered stock locks
+    # before touching the counter, so waiting for A never queues product B.
+    shop = (select(Business.id, Business.is_active, Business.is_open, Business.timezone,
+                   Business.auto_close_enabled, Business.close_time_local, Business.postponed_close_at,
+                   Business.last_auto_close_date)
+            .where(Business.id == bindparam("shop")).with_for_update(read=True, key_share=True)
+            .cte("shop_guard").prefix_with("MATERIALIZED"))
+    stock = (select(*(getattr(Product, name) for name in _STOCK_FIELDS))
+             .select_from(Product).join(shop, Product.business_id == shop.c.id)
+             .where(_STOCK_FILTER, shop.c.is_active, shop.c.is_open)
+             .order_by(Product.id).with_for_update(of=Product)
+             .cte("locked_stock").prefix_with("MATERIALIZED"))
     counter = (_NEXT_NUMBER.where(select(func.count()).select_from(stock).scalar_subquery() > 0)
                .values(updated_at=func.clock_timestamp()).cte("numbered"))
-    product = aliased(Product, stock)
-    return (select(product, counter.c.next_order_number, counter.c.version, counter.c.updated_at)
-            .select_from(stock.join(counter, true()))
-            .options(load_only(*(getattr(product, name) for name in _STOCK_FIELDS)))
-            .execution_options(populate_existing=True))
+    # Keep the shop even if no products matched to distinguish a missing
+    # shop, a closure and an invalid item. The counter is always rolled back
+    # on rejection, including partial matches and late authorization errors.
+    return (select(shop, counter, stock)
+            .select_from(shop.outerjoin(counter, true()).outerjoin(stock, true())))
 
 
 _PG_PURCHASE_LOCKS = _pg_purchase_locks()
 
 
-def _lock_purchase(db, business, product_ids):
-    params = {"shop": business.id, "products": product_ids}
-    if db.get_bind().dialect.name == "postgresql":
-        rows = db.execute(_PG_PURCHASE_LOCKS, params).all()
+def _lock_purchase(db, shop, product_ids, batch):
+    params = {"shop": shop, "products": product_ids}
+    if batch:
+        # Read detached projections. The reservation statement owns all
+        # writes, so there is no ORM state to flush, expire or write twice.
+        rows = db.connection().execute(_PG_PURCHASE_LOCKS, params).all()
         if not rows:
-            return []  # All requested products are invalid. No number allocated.
-        products, counter = [row[0] for row in rows], rows[0]
+            raise ApiError(404, "NOT_FOUND", "Local no encontrado.")
+        split = len(rows[0]) - len(_STOCK_FIELDS)
+        business = SimpleNamespace(**dict(zip(rows[0]._fields[:split], rows[0][:split])))
+        products = [SimpleNamespace(**dict(zip(_STOCK_FIELDS, row[split:])))
+                    for row in rows if row[split] is not None]
     else:
+        business = db.scalar(_LOCK_BUSINESS, {"shop": shop})
+    require(business is not None and business.is_active, 404, "NOT_FOUND", "Local no encontrado.")
+    require(business.is_open, 409, "BUSINESS_CLOSED", "El local no está recibiendo pedidos.")
+    if not batch:
         products = db.scalars(_LOCK_PRODUCTS, params).all()
-        counter = db.execute(_NEXT_NUMBER, {"shop": business.id, "stamp": utcnow()}).one()
-    for attribute in ("next_order_number", "version", "updated_at"):
-        set_committed_value(business, attribute, getattr(counter, attribute))
-    return products
+        counter = db.execute(_NEXT_NUMBER, {"shop": shop, "stamp": utcnow()}).one()
+        for attribute in ("next_order_number", "version", "updated_at"):
+            set_committed_value(business, attribute, getattr(counter, attribute))
+    return business, products
 
 
-def create_order_transaction(body, request: Request, db: Session, user: User,
+def check_order_rate(request: Request, user_id: str) -> None:
+    request.app.state.limiter.check("order-create", user_id, 30, 60)
+
+
+def create_order_transaction(body, request: Request, db: Session, user: User | LockedBuyer,
                              idempotency_key: str, *, canonical: bool = False, serializer=None) -> dict:
     """One reservation/numbering/idempotency transaction for both API contracts."""
-    request.app.state.limiter.check("order-create", user.id, 30, 60)
     # PostgreSQL text (including values decoded from a JSON recordset) cannot
     # represent NUL. Reject pasted control bytes before hashing or taking locks.
     require("\x00" not in body.businessId and
@@ -655,8 +676,15 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
             connection.exec_driver_sql("BEGIN IMMEDIATE")
     # Serializes retries by the same user even when the idempotency row does not yet exist.
     # PostgreSQL READ COMMITTED sees the first committed result after waiting on this lock.
-    db.scalar(_LOCK_BUYER, {"buyer": user.id})
-    user, institutional_id, previous = checkout_context(request, db, idempotency_key)
+    if isinstance(user, LockedBuyer):
+        # The actor's row is stable under FOR NO KEY UPDATE. Refresh only
+        # the volatile authorization and the receipt with a new snapshot.
+        row = recheck_locked_buyer(request, db, user, receipt_key=idempotency_key)
+        institutional_id = row.institutional_id
+        previous = row if row.payload_hash is not None else None
+    else:
+        db.scalar(_LOCK_BUYER, {"buyer": user.id})
+        user, institutional_id, previous = checkout_context(request, db, idempotency_key)
     require(user.is_active and user.role == "user" and user.email_verified and user.approval_status == "approved",
             403, "FORBIDDEN", "La cuenta no está autorizada para comprar.")
     if previous:
@@ -673,16 +701,14 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     cart_rows = _reviewed_cart_rows(db, user.id, body.items, body.cartRows) if canonical and body.cartRows else []
     # Exclude catalog FOR UPDATE edits without queuing purchases/cancellations
     # on the business while a purchase is still waiting for its products.
-    b = db.scalar(_LOCK_BUSINESS, {"shop": body.businessId})
-    require(b is not None and b.is_active, 404, "NOT_FOUND", "Local no encontrado.")
     from .v32_services import closing_at, validate_schedule
-    require(b.is_open, 409, "BUSINESS_CLOSED", "El local no está recibiendo pedidos.")
+    batch = canonical and serializer is not None and db.get_bind().dialect.name == 'postgresql'
     product_ids = sorted(item.productId for item in body.items)
     # Allocate only after the stock locks, using the current stored value rather
     # than the earlier shared-lock snapshot. UPDATE takes NO KEY UPDATE, which
     # coexists with the other transactions' KEY SHARE catalog guards. Failure
     # anywhere below rolls the number/version back with the whole reservation.
-    products = _lock_purchase(db, b, product_ids)
+    b, products = _lock_purchase(db, body.businessId, product_ids, batch)
     recheck_locked_buyer(request, db, user)
     by_id = {p.id: p for p in products}
     invalid_ids, unavailable_ids = [], []
@@ -721,11 +747,14 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
                   version=1, status="pending", payment_method=body.paymentMethod if canonical else "cash",
                   payment_status="pay_at_pickup" if not canonical or body.paymentMethod == "Efectivo" else "unverified",
                   stock_restored=False, scheduled_pickup_time=scheduled)
-    batch = canonical and serializer is not None and db.get_bind().dialect.name == 'postgresql'
     if batch:
         from .checkout_pg import insert_voucher_order, persist_reservation
         # This object is only for serialization. The PG batch owns the INSERT.
-        order = Order(id=new_id(), pickup_code=generate_pickup_code(), **values)
+        order = SimpleNamespace(
+            id=new_id(), pickup_code=generate_pickup_code(), **values,
+            cancel_reason=None, cancel_notes=None, cancelled_by=None, verification_method=None,
+            accepted_at=None, preparing_at=None, ready_at=None, completed_at=None, cancelled_at=None,
+        )
         if order.payment_method == "ValeComida":
             for attempt in range(8):
                 if attempt:
@@ -766,8 +795,9 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     for item in body.items:
         p = by_id[item.productId]
         reserved = item.quantity if p.stock is not None else 0
-        lines.append(OrderItem(id=new_id(), order_id=order.id, product_id=p.id, name=p.name, quantity=item.quantity,
-                               price=p.price, notes=item.notes.strip(), reserved_quantity=reserved))
+        line = SimpleNamespace if batch else OrderItem
+        lines.append(line(id=new_id(), order_id=order.id, product_id=p.id, name=p.name, quantity=item.quantity,
+                          price=p.price, notes=item.notes.strip(), reserved_quantity=reserved))
         if reserved:
             p.stock -= reserved
             p.is_available = effective_availability(p)
@@ -778,7 +808,7 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
     if batch:
         # PG inserts the lines and updates stock together. Avoid ORM cascades
         # and early stock updates during DTO construction (including vouchers).
-        set_committed_value(order, "items", lines)
+        order.items = lines
         # A conflict did not consume any rows. Retry only the code and its
         # receipt, never the stock calculation, events or number allocation.
         with db.no_autoflush:
@@ -786,7 +816,8 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
                 if attempt:
                     order.pickup_code = generate_pickup_code()
                 result = serializer(order, db, user)
-                if persist_reservation(db, order, changed, events, idempotency_key, payload_hash, result, values):
+                if persist_reservation(db, order, changed, events, idempotency_key, payload_hash,
+                                       result, values, cart_rows):
                     break
             else:
                 raise ApiError(503, "CODE_GENERATION_UNAVAILABLE", "No fue posible crear el pedido. Intenta nuevamente.")
@@ -802,9 +833,9 @@ def create_order_transaction(body, request: Request, db: Session, user: User,
                                  order_id=order.id, response_json=result))
         db.add(OrderTransition(order_id=order.id, actor_id=user.id, from_status=None, to_status="pending", version=1,
                                action="created", actor_role="ALUMNO"))
-    for row in cart_rows:
-        db.delete(row)
-    db.flush()
+        for row in cart_rows:
+            db.delete(row)
+        db.flush()
     # Persist the complete reservation and idempotency response before replying.
     # Deferring COMMIT to dependency cleanup kept the hot product/business locks
     # across two thread-pool handoffs under sustained traffic.

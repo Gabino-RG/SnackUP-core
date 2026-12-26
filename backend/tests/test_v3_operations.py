@@ -311,6 +311,72 @@ def test_interrupted_batch_preserves_reviewed_cart_voucher_and_number(app, clien
             assert db.scalar(select(func.count()).select_from(model)) == 1
 
 
+@pytest.mark.parametrize("conflicts", [1, 2])
+def test_stock_version_mismatch_retries_only_a_rolled_back_reservation(app, client, headers, conflicts, monkeypatch):
+    from fastapi.testclient import TestClient
+    from sqlalchemy import event
+    from snackup.common import iso
+    from snackup.v32_models import CartItem
+
+    engine = app.state.db.engine
+    if engine.dialect.name != "postgresql":
+        pytest.skip("PostgreSQL reservation statement required")
+    with app.state.db.sessions.begin() as db:
+        cart = CartItem(user_id="student", product_id="product-1", quantity=1)
+        db.add(cart)
+        db.flush()
+        options = dict(key=str(uuid4()), cartRows=[{"id": cart.id, "updatedAt": iso(cart.updated_at)}])
+    attempts = 0
+    rate_checks = []
+    limit = app.state.limiter.check
+
+    def count_limits(bucket, *args):
+        if bucket == "order-create":
+            rate_checks.append(args)
+        return limit(bucket, *args)
+
+    monkeypatch.setattr(app.state.limiter, "check", count_limits)
+
+    def change_version(connection, cursor, statement, parameters, context, executemany):
+        nonlocal attempts
+        if statement.startswith("WITH inserted AS"):
+            attempts += 1
+            if attempts <= conflicts:
+                # Exercise the actual PostgreSQL version predicate. This
+                # change is in the same transaction and must roll back too.
+                cursor.execute("UPDATE products SET version=version+1 WHERE id='product-1'")
+
+    peer = TestClient(app, base_url=app.state.settings.public_origin, raise_server_exceptions=False)
+    event.listen(engine, "before_cursor_execute", change_version)
+    try:
+        response = purchase(peer, headers, **options)
+    finally:
+        event.remove(engine, "before_cursor_execute", change_version)
+        peer.close()
+    assert response.status_code != 500
+    assert attempts == 2
+    assert rate_checks == [("student", 30, 60)]
+    if conflicts == 2:
+        assert response.status_code == 503 and response.headers["Retry-After"] == "1"
+        with app.state.db.sessions() as db:
+            assert db.get(CartItem, cart.id) is not None
+            assert db.get(Product, "product-1").stock == 10
+            assert db.get(Business, "business-1").next_order_number == 1
+            for model in (Order, OrderItem, OrderTransition, IdempotencyRecord, OutboxEvent):
+                assert db.scalar(select(func.count()).select_from(model)) == 0
+        response = purchase(client, headers, **options)
+    assert response.status_code == 201
+    assert purchase(client, headers, **options).json() == response.json()
+    with app.state.db.sessions() as db:
+        assert db.get(CartItem, cart.id) is None
+        assert db.get(Product, "product-1").stock == 9
+        assert db.get(Product, "product-1").version == 2
+        assert db.get(Business, "business-1").next_order_number == 2
+        for model in (Order, OrderItem, OrderTransition, IdempotencyRecord):
+            assert db.scalar(select(func.count()).select_from(model)) == 1
+        assert db.scalar(select(func.count()).select_from(OutboxEvent)) == 4
+
+
 def test_collision_retry_savepoint_preserves_consecutive_numbers_and_inventory(app, client, headers, monkeypatch):
     from snackup import operations
     codes = iter(['ABC123', 'ABC123', 'XYZ456'])

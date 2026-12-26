@@ -1,9 +1,17 @@
 """Persist a validated reservation in one round trip under the stock locks."""
-import json
+import logging
 
+from pydantic_core import to_json
 from sqlalchemy import text
 
 from .db import new_id, utcnow
+
+
+class IncompleteReservation(Exception):
+    """A checked write affected fewer rows than required, before COMMIT."""
+
+
+log = logging.getLogger("snackup.orders")
 
 
 _ORDER = """
@@ -40,18 +48,26 @@ _DETAILS = """
         INSERT INTO idempotency_records
             (id, user_id, key, payload_hash, order_id, response_json, created_at, updated_at)
         SELECT :receipt, :buyer, :key, :digest, id, CAST(:result AS json), :stamp, :stamp FROM inserted
+        RETURNING id
     ), history AS (
         INSERT INTO order_transitions
             (id, order_id, actor_id, to_status, version, action, actor_role, created_at)
         SELECT :transition, id, :buyer, 'pending', 1, 'created', 'ALUMNO', :stamp FROM inserted
+        RETURNING id
     ), events AS (
         INSERT INTO outbox_events (event_id, topic, event_type, data, created_at, publish_attempts)
         SELECT event_id, topic, event_type, data, :stamp, 0
         FROM json_to_recordset(CAST(:events AS json)) AS e(
             event_id text, topic text, event_type text, data json) CROSS JOIN inserted
         RETURNING id
+    ), removed AS (
+        DELETE FROM cart_items
+        WHERE user_id = :buyer AND id = ANY(CAST(:cart_ids AS text[]))
+          AND EXISTS (SELECT FROM inserted)
+        RETURNING id
     )
-    SELECT (SELECT count(*) FROM changed), (SELECT count(*) FROM lines), (SELECT count(*) FROM events)
+    SELECT (SELECT count(*) FROM changed), (SELECT count(*) FROM lines), (SELECT count(*) FROM events),
+           (SELECT count(*) FROM receipt), (SELECT count(*) FROM history), (SELECT count(*) FROM removed)
     FROM inserted
 """
 
@@ -68,37 +84,37 @@ def insert_voucher_order(db, order, values):
     }) is not None
 
 
-def persist_reservation(db, order, products, events, key, digest, result, values):
+def persist_reservation(db, order, products, events, key, digest, result, values, cart_rows):
     voucher = order.payment_method == "ValeComida"
     params = {
         **values, "code": order.pickup_code,
         "oid": order.id, "buyer": order.student_id, "shop": order.business_id,
-        "key": key, "digest": digest, "result": json.dumps(result),
+        "key": key, "digest": digest, "result": to_json(result).decode(),
+        "cart_ids": [row.id for row in cart_rows],
         "stamp": utcnow(), "receipt": new_id(), "transition": new_id(),
-        "stock": json.dumps([
+        "stock": to_json([
             dict(id=p.id, stock=p.stock, available=p.is_available,
                  version=p.version, updated_at=p.updated_at.isoformat())
             for p in products
-        ]),
-        "items": json.dumps([
+        ]).decode(),
+        "items": to_json([
             dict(id=i.id, product_id=i.product_id, name=i.name, price=str(i.price),
                  quantity=i.quantity, notes=i.notes, reserved_quantity=i.reserved_quantity)
             for i in order.items
-        ]),
-        "events": json.dumps([
+        ]).decode(),
+        "events": to_json([
             dict(event_id=new_id(), topic=topic, event_type=kind, data=data)
             for topic, kind, data in events
-        ]),
+        ]).decode(),
     }
     counts = db.connection().execute(_VOUCHER_DETAILS if voucher else _RESERVE, params).one_or_none()
     if counts is None and not voucher:
         return False
-    if counts is None:
-        raise RuntimeError("Missing voucher order")
-    if tuple(counts) != (len(products), len(order.items), len(events)):
-        raise RuntimeError("Incomplete reservation write")
-    # The statement above already wrote these locked columns. Discard their
-    # pending ORM history so a later flush cannot apply a second update.
-    for product in products:
-        db.expire(product, ["stock", "is_available", "version", "updated_at"])
+    expected = (len(products), len(order.items), len(events), 1, 1, len(cart_rows))
+    if counts is None or tuple(counts) != expected:
+        # No customer or receipt data in logs. The caller must discard the
+        # entire transaction before making a fresh attempt with the same key.
+        log.error("Reservation row counts (stock,lines,events,receipt,history,cart) expected=%s observed=%s",
+                  expected, tuple(counts) if counts is not None else None)
+        raise IncompleteReservation
     return True

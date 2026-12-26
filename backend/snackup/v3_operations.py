@@ -10,13 +10,15 @@ from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response, Security
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StrictBool, StrictInt, create_model, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .admin_models import Review
-from .auth import current_user, require_business, require_student
+from .auth import BEARER, checkout_actor, current_user, require_business, require_student
+from .checkout_pg import IncompleteReservation
 from .common import iso, require
 from .db import emit_event, get_db, new_id, utcnow
 from .errors import ApiError
@@ -24,7 +26,7 @@ from .identity_models import User
 from .operation_models import Business, Order, OrderItem, Product
 from .operations import (
     ACTIVE, _business, _history_filter, _order, _product, _product_event,
-    _range, _summary, _touch, check_optional_version, create_order_transaction,
+    _range, _summary, _touch, check_optional_version, check_order_rate, create_order_transaction,
     effective_availability, transition,
 )
 from .review_models import ProductReview
@@ -673,19 +675,35 @@ def delete_product(id: str, request: Request, db: DB, actor: Operator, body: Ver
 
 @router.post("/orders", status_code=201, operation_id="v3CreateOrder",
              response_model=OrderResponse, response_model_exclude_unset=True)
-def create_order(body: CreateOrderInput, request: Request, db: DB, actor: Annotated[User, Depends(current_user)],
-                 idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=32, max_length=36)]):
-    # This bounded write immediately uses the same session. Avoid returning the
-    # connection to the pool only to check it out again for the buyer lock.
-    require_student(actor)
+def create_order(body: CreateOrderInput, request: Request,
+                 idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=32, max_length=36)],
+                 credentials: Annotated[HTTPAuthorizationCredentials | None, Security(BEARER)]):
+    # Validate, reserve and release the connection on the same worker. The
+    # transaction commits before returning. Session.close rolls back on error.
     try:
         key = str(UUID(idempotency_key))
     except (ValueError, AttributeError):
         raise ApiError(422, "INVALID_IDEMPOTENCY_KEY", "Idempotency-Key debe contener un UUID.") from None
-    # A newly created pending order cannot have a review. Avoid querying that
-    # table while the purchase still owns its stock and numbering locks.
-    return create_order_transaction(body, request, db, actor, key, canonical=True,
-                                    serializer=lambda order, session, user: order_dto(order, session, user, rated_ids=set()))
+    for attempt in range(2):
+        try:
+            with request.app.state.db.sessions() as db:
+                actor = checkout_actor(request, db)
+                if not attempt:
+                    check_order_rate(request, actor.id)
+                result = create_order_transaction(
+                    body, request, db, actor, key, canonical=True,
+                    serializer=lambda order, session, user: order_dto(order, session, user, rated_ids=set()),
+                )
+            # Keep the declared validation and unset-field policy on the
+            # same worker instead of queueing a second task after commit.
+            validated = OrderResponse.model_validate(result)
+            return Response(content=validated.model_dump_json(exclude_unset=True, by_alias=True),
+                            media_type="application/json", status_code=201)
+        except IncompleteReservation:
+            # Only retry a known pre-commit mismatch after closing the failed
+            # session. Recheck authorization, prices, stock and the original key.
+            if attempt:
+                raise ApiError(503, "SERVICE_BUSY", "No se pudo reservar el pedido. Intenta de nuevo.") from None
 
 
 @router.get("/orders/{id}", operation_id="v3GetOrder",
