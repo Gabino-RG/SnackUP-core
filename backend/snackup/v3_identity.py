@@ -23,7 +23,7 @@ from .auth import (JWT_AUDIENCE, JWT_ISSUER, PASSWORDS, as_utc,
 from .common import iso, require, version_check
 from .db import get_db, new_id, utcnow
 from .errors import ApiError
-from .identity import (_clear_cookie, _consume_token, _cookie, _entry_role, _mail_token,
+from .identity import (_clear_cookie, _consume_token, _cookie, _entry_role, _mail_token, account_identifier,
                        confirm_verification_token, normalize_email, resend_email_verification,
                        student_roster_record, verification_page)
 from .identity_models import AcademicGroup, AcademicRecord, Career, RefreshSession, User, audit_event
@@ -46,7 +46,8 @@ class RegisterInput(InputModel):
 
 
 class LoginInput(InputModel):
-    email: str = Field(min_length=3, max_length=254)
+    email: str = Field(min_length=3, max_length=254,
+                       description="Correo o, desde el portal de Cocina, usuario local de 3 a 32 caracteres.")
     password: str = Field(min_length=1, max_length=128, json_schema_extra={"writeOnly": True})
 
 
@@ -245,7 +246,7 @@ def register(request: Request, data: RegisterInput, db: Session = Depends(get_db
 def login(request: Request, response: Response, data: LoginInput,
           db: Session = Depends(get_db, scope="function")):
     _is_web(request)
-    email = normalize_email(data.email)
+    email = account_identifier(data.email, expected_role(request))
     from .auth import login_user
     user = login_user(db, request, email, data.password)
     user.last_login_at = utcnow()

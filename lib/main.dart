@@ -100,7 +100,11 @@ class SnackUpApp extends StatelessWidget {
             foregroundColor: AppColors.primary,
             minimumSize: const Size(48, 46),
             side: const BorderSide(color: AppColors.borders),
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            textStyle: const TextStyle(
+              fontFamily: 'Lato',
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
             ),

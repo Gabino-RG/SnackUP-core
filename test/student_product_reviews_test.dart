@@ -106,6 +106,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Taco').last);
     await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(ChoiceChip),
+        matching: find.byIcon(Icons.star_rounded),
+      ),
+      findsNWidgets(6),
+    );
     await tester.tap(find.byKey(const ValueKey('product-rating-0')));
     await tester.pumpAndSettle();
   }
@@ -302,6 +309,7 @@ void main() {
       const Scaffold(body: PublicProductReviews(productId: 'food')),
     );
     expect(find.text('Opinión página 1'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsWidgets);
     await tester.tap(find.text('Siguientes'));
     await tester.pumpAndSettle();
     expect(find.text('Opinión página 2'), findsOneWidget);

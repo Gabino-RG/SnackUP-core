@@ -12,7 +12,7 @@ from .auth import current_user, hash_password, require_admin, revoke_user_sessio
 from .common import page_result, require, version_check
 from .db import emit_event, get_db, new_id, utcnow
 from .errors import ApiError
-from .identity import _mail_token, normalize_email
+from .identity import _mail_token, account_identifier
 from .identity_models import AcademicRecord, RefreshSession, User, audit_event
 from .mailer import mail_available
 from .operation_models import Business, Order
@@ -57,7 +57,8 @@ class UserListResponse(BaseModel):
 
 
 class KitchenAccountInput(InputModel):
-    email: str = Field(min_length=3, max_length=254)
+    email: str = Field(min_length=3, max_length=254,
+                       description="Correo o usuario de Cocina. El usuario no requiere buzón y sigue el patrón [A-Za-z][A-Za-z0-9._-]{2,31}.")
     displayName: str = Field(min_length=1, max_length=160)
     password: str = Field(min_length=12, max_length=128, json_schema_extra={"writeOnly": True})
 
@@ -151,7 +152,7 @@ def create_business(request: Request, data: CreateBusinessInput, actor: User = D
     require(bool(data.name.strip()) and bool(data.account.displayName.strip()))
     require(data.imageUrl is None, 422, "IMAGE_REQUIRES_BUSINESS",
             "Crea el local y después sube y vincula su imagen autorizada.")
-    email = normalize_email(data.account.email)
+    email = account_identifier(data.account.email, "business")
     require(db.scalar(select(User.id).where(User.email == email)) is None, 409,
             "EMAIL_EXISTS", "Ya existe una cuenta con ese correo.")
     settings = request.app.state.settings

@@ -12,9 +12,12 @@ const { chromium, webkit } = require(process.env.SNACKUP_PLAYWRIGHT || 'playwrig
 
 const portals = [
   { key: 'kitchen', audience: 'cocina', origin: 'http://cocina.localhost:18080',
+    loginLabel: 'Usuario o correo electrónico',
+    loginError: 'Escribe un correo válido o un usuario de 3 a 32 caracteres que empiece con una letra.',
     heading: 'Acceso a Cocina', account: 'operator@staff.example.edu', role: 'business',
     marker: 'Actualizar tablero', mismatch: 'Este acceso es exclusivo para las cuentas de Cocina.' },
   { key: 'administration', audience: 'administracion', origin: 'http://administracion.localhost:18080',
+    loginLabel: 'Correo electrónico', loginError: 'Escribe un correo válido.',
     heading: 'Acceso a Administración', account: 'master@staff.example.edu', role: 'admin',
     marker: 'Actualizar datos', mismatch: 'Este acceso es exclusivo para las cuentas de Administración.' },
 ];
@@ -90,7 +93,7 @@ async function openLogin(page, portal) {
   await semantics(page);
   detail(page, 'wait_login_heading_and_email');
   await text(page, portal.heading).waitFor();
-  await page.getByRole('textbox', { name: 'Correo electrónico', exact: true }).waitFor();
+  await page.getByRole('textbox', { name: portal.loginLabel, exact: true }).waitFor();
   const other = portals.find(value => value !== portal);
   assert.equal(await text(page, other.heading).count(), 0);
   assert.equal(new URL(page.url()).origin, portal.origin);
@@ -101,7 +104,7 @@ async function signIn(page, portal, account, expectedStatus, onSession) {
   detail(page, 'fill_login_form');
   // Use the editing lifecycle (focus, typing, blur). Setting the semantic
   // input's value with fill alone can outrun Flutter after a viewport change.
-  for (const [name, value] of [['Correo electrónico', account], ['Contraseña', demoPassword]]) {
+  for (const [name, value] of [[portal.loginLabel, account], ['Contraseña', demoPassword]]) {
     const field = page.getByRole('textbox', { name, exact: true });
     await field.click();
     await field.press('ControlOrMeta+A');
@@ -433,9 +436,9 @@ async function checkEngine(engineName, engine) {
           mask: [page.locator('input,textarea')] });
         result.failurePages.push({ portal: portal.key, origin: url.origin, path: url.pathname,
           loginHeadingPresent: await text(page, portal.heading).count() > 0,
-          emailValidationPresent: await text(page, 'Escribe un correo válido.').count() > 0,
+          emailValidationPresent: await text(page, portal.loginError).count() > 0,
           passwordValidationPresent: await text(page, 'Escribe tu contraseña.').count() > 0,
-          emailFieldCount: await page.getByRole('textbox', { name: 'Correo electrónico', exact: true }).count(),
+          emailFieldCount: await page.getByRole('textbox', { name: portal.loginLabel, exact: true }).count(),
           logoutButtonCount: await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).count(),
           screenshot: file });
       } catch (captureError) {

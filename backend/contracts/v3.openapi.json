@@ -1812,7 +1812,15 @@
             "type": "string"
           },
           "email": {
-            "format": "email",
+            "anyOf": [
+              {
+                "format": "email"
+              },
+              {
+                "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{2,31}$"
+              }
+            ],
+            "description": "Correo electrónico o, solo en Cocina, usuario local de 3 a 32 caracteres.",
             "maxLength": 160,
             "minLength": 1,
             "type": "string"
@@ -1854,6 +1862,7 @@
             "type": "string"
           },
           "email": {
+            "description": "Correo o usuario de Cocina. El usuario no requiere buzón y sigue el patrón [A-Za-z][A-Za-z0-9._-]{2,31}.",
             "maxLength": 254,
             "minLength": 3,
             "title": "Email",
@@ -1879,6 +1888,7 @@
         "additionalProperties": false,
         "properties": {
           "email": {
+            "description": "Correo o, desde el portal de Cocina, usuario local de 3 a 32 caracteres.",
             "maxLength": 254,
             "minLength": 3,
             "title": "Email",

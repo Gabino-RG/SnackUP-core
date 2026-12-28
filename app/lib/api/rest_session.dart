@@ -211,17 +211,32 @@ class RestSession extends ChangeNotifier {
     }
   }
 
-  Future<void> signIn(String email, String password) async {
+  static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+  static final _kitchenUsername = RegExp(r'^[A-Za-z][A-Za-z0-9._-]{2,31}$');
+  static const kitchenRecoveryHelp =
+      'Si usas un nombre de usuario, pide al administrador de SnackUP que restablezca tu contraseña.';
+
+  bool acceptsLoginIdentifier(String input) {
+    final value = input.trim();
+    return _email.hasMatch(value) ||
+        (audience == PortalAudience.kitchen &&
+            _kitchenUsername.hasMatch(value));
+  }
+
+  Future<void> signIn(String identifier, String password) async {
     if (phase == PortalSessionPhase.signingIn ||
         phase == PortalSessionPhase.signingOut ||
         logoutPending) {
       return;
     }
-    final normalized = email.trim().toLowerCase();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalized) ||
-        password.isEmpty) {
-      throw const ApiException('Escribe tu correo y contraseña.');
+    if (!acceptsLoginIdentifier(identifier) || password.isEmpty) {
+      throw ApiException(
+        audience == PortalAudience.kitchen
+            ? 'Escribe tu usuario o correo electrónico y tu contraseña.'
+            : 'Escribe tu correo y contraseña.',
+      );
     }
+    final normalized = identifier.trim().toLowerCase();
     final generation = ++_generation;
     _refreshing = null;
     _renewalError = null;
@@ -271,7 +286,10 @@ class RestSession extends ChangeNotifier {
 
   Future<void> forgotPassword(String email) async {
     final normalized = email.trim().toLowerCase();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalized)) {
+    if (!_email.hasMatch(normalized)) {
+      if (audience == PortalAudience.kitchen && acceptsLoginIdentifier(email)) {
+        throw const ApiException(kitchenRecoveryHelp);
+      }
       throw const ApiException(
         'Escribe un correo válido para recuperar el acceso.',
       );

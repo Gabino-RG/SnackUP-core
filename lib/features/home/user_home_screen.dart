@@ -453,8 +453,8 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                           ),
                         ),
                         if ((business['totalRatings'] as num? ?? 0) > 0)
-                          Text(
-                            '★ ${(rating as num).toStringAsFixed(1)}',
+                          StudentRatingLabel(
+                            (rating as num).toStringAsFixed(1),
                             style: AppText.notes,
                           ),
                       ],

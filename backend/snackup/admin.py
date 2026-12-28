@@ -5,15 +5,16 @@ from .auth import request_user
 import math
 
 from fastapi import APIRouter, Body, Depends, Query, Request
-from sqlalchemy import func, literal, or_, select, union_all
+from sqlalchemy import func, literal, or_, select, union_all, update
 from sqlalchemy.orm import Session
 
 from .admin_models import AccessDecision, Followup, FollowupEvent, Review
 from .auth import current_user, ensure_account, hash_password, require_admin, require_master, require_student, revoke_user_sessions
 from .common import iso, page_result, require, validate_body, version_check
 from .db import emit_event, get_db, new_id, utcnow
-from .identity import normalize_email, queue_verification, serialize_access_request, serialize_user
-from .identity_models import AcademicGroup, AcademicRecord, AccessRequest, Career, User
+from .identity import (KITCHEN_SUFFIX, account_identifier, queue_verification,
+                       serialize_access_request, serialize_user)
+from .identity_models import AcademicGroup, AcademicRecord, AccessRequest, Career, User, VerificationToken, audit_event
 from .operations import business_dict
 from .operation_models import Business, Order
 
@@ -107,7 +108,8 @@ def create_user(request: Request, data: dict = Body(...), actor: User = Depends(
     validate_body("createUser", data)
     _lock_admins(db)
     ensure_account(actor, db)
-    email = normalize_email(data["email"])
+    email = account_identifier(data["email"], data["role"])
+    local_login = email.endswith(KITCHEN_SUFFIX)
     require(db.scalar(select(User.id).where(User.email == email)) is None, 409,
             "EMAIL_EXISTS", "Ya existe una cuenta con ese correo.")
     business_id = _assignment(db, request.app.state.settings, role=data["role"], email=email,
@@ -115,12 +117,15 @@ def create_user(request: Request, data: dict = Body(...), actor: User = Depends(
     now = utcnow()
     user = User(id=new_id(), display_name=_nonblank(data["displayName"], "El nombre"), email=email,
                 role=data["role"], business_id=business_id, is_active=data["isActive"],
-                is_master=False, approval_status="approved", email_verified=False,
+                is_master=False, approval_status="approved", email_verified=local_login,
                 password_hash=hash_password(data["password"]), version=1, auth_version=1,
                 created_at=now, updated_at=now)
     db.add(user)
     db.flush()
-    queue_verification(db, user, request.app.state.settings, mailer=getattr(request.app.state, "mailer", None))
+    if local_login:
+        audit_event(db, actor.id, "kitchen.provisioned", "user", user.id, {"businessId": business_id})
+    else:
+        queue_verification(db, user, request.app.state.settings, mailer=getattr(request.app.state, "mailer", None))
     return serialize_user(user)
 
 
@@ -142,7 +147,12 @@ def update_user(id: str, request: Request, data: dict = Body(...), actor: User =
         require(role == actor.role and active, 403, "SELF_ACCESS_CHANGE", "No puedes retirar tu propio acceso.")
     if user.role == "admin" and (role != "admin" or not active):
         require(any(x.id != user.id for x in admins), 409, "LAST_ADMIN", "Debe conservarse un administrador activo.")
-    email = normalize_email(data["email"])
+    email = account_identifier(data["email"], role)
+    local_login = email.endswith(KITCHEN_SUFFIX)
+    require(not local_login or user.role == "business", 422, "INVALID_USERNAME",
+            "Solo las cuentas de Cocina pueden usar un nombre de usuario local.")
+    require("password" not in data or local_login, 422, "INVALID_INPUT",
+            "El cambio directo de contraseña solo está disponible para usuarios locales de Cocina.")
     require(db.scalar(select(User.id).where(User.email == email, User.id != id)) is None,
             409, "EMAIL_EXISTS", "Ya existe una cuenta con ese correo.")
     business_id = _assignment(db, request.app.state.settings, role=role, email=email,
@@ -151,12 +161,19 @@ def update_user(id: str, request: Request, data: dict = Body(...), actor: User =
     user.display_name = _nonblank(data["displayName"], "El nombre")
     user.email, user.role, user.business_id, user.is_active = email, role, business_id, active
     if changed_email:
-        user.email_verified = False
+        user.email_verified = local_login
+    if "password" in data:
+        user.password_hash = hash_password(data["password"])
+        audit_event(db, actor.id, "kitchen.password_changed", "user", user.id)
+    if changed_email or "password" in data:
+        db.execute(update(VerificationToken).where(
+            VerificationToken.user_id == user.id, VerificationToken.used_at.is_(None)
+        ).values(used_at=utcnow(), registration_data=None))
     user.version += 1
     user.updated_at = utcnow()
     revoke_user_sessions(db, user)
     db.flush()
-    if changed_email:
+    if changed_email and not local_login:
         queue_verification(db, user, request.app.state.settings, mailer=getattr(request.app.state, "mailer", None))
     return serialize_user(user)
 

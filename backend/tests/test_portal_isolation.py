@@ -43,6 +43,53 @@ def refresh(browser, origin, version=LEGACY):
     return browser.post(origin + version + '/auth/refresh', headers={'Origin': origin}, json={})
 
 
+def test_local_kitchen_identifier_is_scoped_unique_and_rotatable(isolated_portals):
+    app, browser = isolated_portals
+    token = login(browser, ADMIN, 'master').json()['tokens']['accessToken']
+    headers = {'Origin': ADMIN, 'Authorization': 'Bearer ' + token}
+    directory = ADMIN + LEGACY + '/admin/users'
+    common = dict(displayName='Cocina 1', role='business', businessId='business-1', isActive=True)
+    data = dict(common, email='Local.01', expectedVersion=1, password=PASSWORD + '-changed')
+    changed = browser.patch(directory + '/operator', headers=headers, json=data)
+    assert changed.status_code == 200
+    assert 'password' not in changed.json()
+    assert changed.json()['emailVerified'] is True
+    assert not app.state.mailbox
+    assert browser.patch(directory + '/other-operator', headers=headers,
+                         json={**data, 'email': 'local.01', 'businessId': 'business-2'}).status_code == 409
+    credentials = {'email': 'LOCAL.01', 'password': data['password']}
+    for origin in (ADMIN, STUDENT):
+        for api in (LEGACY, '/api/v1'):
+            assert browser.post(origin + api + '/auth/login', headers={'Origin': origin},
+                                json=credentials).status_code == 422
+    def kitchen_login(body, api=LEGACY):
+        return browser.post(KITCHEN + api + '/auth/login', headers={'Origin': KITCHEN}, json=body)
+    assert kitchen_login({**credentials, 'email': 'local.01@kitchen.snackup.invalid'}).status_code == 422
+    assert kitchen_login(credentials, '/api/v1').status_code == 200
+    assert kitchen_login(credentials).status_code == 200
+    rotate = {**data, 'expectedVersion': changed.json()['version'], 'password': PASSWORD + '-new'}
+    assert browser.patch(directory + '/operator', headers=headers, json=rotate).status_code == 200
+    assert refresh(browser, KITCHEN).status_code == 401
+    assert kitchen_login(credentials).status_code == 401
+    assert kitchen_login({**credentials, 'password': rotate['password']}).status_code == 200
+    assert not app.state.mailbox
+
+
+def test_master_can_create_local_kitchen_account_without_mail(isolated_portals):
+    app, browser = isolated_portals
+    token = login(browser, ADMIN, 'master').json()['tokens']['accessToken']
+    headers = {'Origin': ADMIN, 'Authorization': 'Bearer ' + token}
+    url = ADMIN + LEGACY + '/admin/users'
+    body = dict(displayName='Ventanilla', role='business', businessId='business-1', isActive=False,
+                email='local_2', password=PASSWORD)
+    assert browser.post(url, headers=headers, json={**body, 'isActive': True}).status_code == 409
+    for invalid in ('ab', '1local', 'local 2', 'x' * 33, 'local@kitchen.snackup.invalid'):
+        assert browser.post(url, headers=headers, json={**body, 'email': invalid}).status_code == 422
+    assert browser.post(url, headers=headers, json={**body, 'role': 'admin', 'businessId': None}).status_code == 422
+    assert browser.post(url, headers=headers, json=body).status_code == 201
+    assert not app.state.mailbox
+
+
 def test_three_accounts_keep_independent_host_only_cookies(isolated_portals):
     _, browser = isolated_portals
     for origin, identity, cookie in [(STUDENT, 'student', 'snackup_refresh'),

@@ -182,10 +182,6 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     if (ModalRoute.of(context)?.isCurrent == false) return;
     if (_revision != api.revision ||
         _businessRevision != api.businessRevision) {
-      _api = api;
-      _revision = api.revision;
-      _catalogRevision = api.catalogRevision;
-      _businessRevision = api.businessRevision;
       _future = _load();
     } else if (_tabs.index == 2 &&
         (_catalogRevision != api.catalogRevision || _favoritesAgain)) {
@@ -193,7 +189,21 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     }
   }
 
-  Future<_ProfileData> _load() async {
+  Future<_ProfileData> _load() {
+    // Mutations invalidate StudentApi before their own refresh. Record the
+    // revision here so the ensuing dependency update reuses this request.
+    final api = _api!;
+    _revision = api.revision;
+    _catalogRevision = api.catalogRevision;
+    _businessRevision = api.businessRevision;
+    final operation = _fetchProfile();
+    // A newer revision may replace this future before FutureBuilder attaches.
+    // Observe errors immediately, keeping the original future for the UI.
+    operation.ignore();
+    return operation;
+  }
+
+  Future<_ProfileData> _fetchProfile() async {
     _requireOwner();
     _favoritesRetry?.cancel();
     _favoritesAgain = false;

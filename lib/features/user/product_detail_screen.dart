@@ -525,8 +525,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               style: AppText.notes,
                             ),
                           if (reviewCount > 0)
-                            Text(
-                              '★ ${(product['averageRating'] as num).toStringAsFixed(1)} · $reviewCount ${reviewCount == 1 ? 'opinión' : 'opiniones'}',
+                            StudentRatingLabel(
+                              (product['averageRating'] as num).toStringAsFixed(
+                                1,
+                              ),
+                              detail:
+                                  ' · $reviewCount ${reviewCount == 1 ? 'opinión' : 'opiniones'}',
                               style: AppText.notes,
                             ),
                         ],

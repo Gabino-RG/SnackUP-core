@@ -483,6 +483,73 @@ void main() {
   );
 
   testWidgets(
+    'cart and favorite writes refresh the profile once per mutation',
+    (tester) async {
+      const product = {
+        'id': 'product-1',
+        'name': 'Torta',
+        'price': 35.50,
+        'isAvailable': true,
+      };
+      var saved = true;
+      var cartWrites = 0;
+      final h = Harness(
+        catalogHandler: (request) async {
+          final path = request.url.path;
+          if (path.endsWith('/users/me')) {
+            return jsonReply({'id': 'student', 'displayName': 'Estudiante'});
+          }
+          if (path.endsWith('/products/product-1')) return jsonReply(product);
+          if (request.method == 'POST' && path.endsWith('/cart/items')) {
+            cartWrites++;
+            return jsonReply({'quantity': 1});
+          }
+          if (request.method == 'DELETE' &&
+              path.endsWith('/favorites/product-1')) {
+            saved = false;
+            return http.Response('', 204);
+          }
+          if (path.endsWith('/favorites') && saved) {
+            return jsonReply(
+              page([
+                {
+                  'id': 'favorite-1',
+                  'productId': 'product-1',
+                  'product': product,
+                  'available': true,
+                },
+              ]),
+            );
+          }
+          return jsonReply(page([]));
+        },
+      );
+      addTearDown(h.dispose);
+      await open(tester, h, const ProfileOrdersScreen(initialTab: 2));
+      await tester.tap(find.text('Añadir al carrito'));
+      // The progress indicator keeps animating behind the confirmation.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Añadir'));
+      await tester.pumpAndSettle();
+      expect(cartWrites, 1);
+      expect(h.count('/users/me/favorites'), 1);
+      expect(h.count('/users/me/orders/history'), 1);
+      expect(tester.takeException(), isNull);
+
+      h.requests.clear();
+      await tester.tap(find.byTooltip('Quitar favorito'));
+      await tester.pumpAndSettle();
+      expect(saved, isFalse);
+      expect(h.count('/users/me/favorites'), 1);
+      expect(h.count('/users/me/orders/history'), 1);
+      expect(find.text('Todavía no tienes favoritos'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await close(tester, h);
+    },
+  );
+
+  testWidgets(
     'slow favorites keep one request and one reconciliation, without private list fanout',
     (tester) async {
       final pending = <Completer<http.Response>>[];

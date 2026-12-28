@@ -3,6 +3,37 @@ import 'package:provider/provider.dart';
 import 'package:snackup/theme/student_colors.dart';
 import 'student_api.dart';
 
+/// Uses the bundled Material icon even when a browser has no star glyph.
+class StudentRatingLabel extends StatelessWidget {
+  const StudentRatingLabel(
+    this.score, {
+    super.key,
+    this.detail = '',
+    this.showScale = false,
+    this.style,
+  });
+
+  final String score;
+  final String detail;
+  final bool showScale;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        const WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Icon(Icons.star_rounded, size: 17, color: AppColors.warning),
+        ),
+        TextSpan(text: ' $score${showScale ? '/5' : ''}$detail'),
+      ],
+    ),
+    semanticsLabel: '$score de 5 estrellas$detail',
+    style: style,
+  );
+}
+
 String money(Object? value) {
   final amount = value is num ? value.toDouble() : double.tryParse('$value');
   return '\$${(amount ?? 0).toStringAsFixed(2)}';

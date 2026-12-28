@@ -214,4 +214,40 @@ void main() {
     expect(controller.newCount, 0);
     controller.dispose();
   });
+  test(
+    'the new order badge clears local actions and remote cancellations',
+    () async {
+      var incoming = <Map<String, dynamic>>[];
+      final controller = KitchenController(
+        repo((request) async {
+          if (request.url.path.endsWith('/businesses/b1')) {
+            return reply({
+              'id': 'b1',
+              'name': 'Central',
+              'isOpen': true,
+              'version': 1,
+            });
+          }
+          if (request.method != 'GET') {
+            return reply(orderData(id: 'o1', status: 'accepted', version: 2));
+          }
+          return reply({'data': incoming});
+        }),
+        'b1',
+      );
+      addTearDown(controller.dispose);
+      await controller.refresh();
+      incoming = [orderData(), orderData(id: 'o2')];
+      await controller.refresh();
+      expect(controller.newCount, 2);
+      await controller.act(
+        controller.orders.firstWhere((o) => o.id == 'o1'),
+        'accept',
+      );
+      expect(controller.newCount, 1);
+      incoming = [orderData(id: 'o1', status: 'accepted', version: 2)];
+      await controller.refresh();
+      expect(controller.newCount, 0);
+    },
+  );
 }

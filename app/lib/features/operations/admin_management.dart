@@ -9,6 +9,20 @@ import 'record_editor.dart';
 import '../../operations/v32_repository.dart';
 import 'v32_screens.dart';
 
+// The legacy API transports a kitchen username in the email field. Keep
+// its storage-only domain out of the account list and edit form.
+const _kitchenSuffix = '@kitchen.snackup.invalid';
+final _username = RegExp(r'^[A-Za-z][A-Za-z0-9._-]{2,31}$');
+final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+String _accountLogin(PortalUser user) {
+  final email = user.email;
+  if (user.role == 'business' && email.toLowerCase().endsWith(_kitchenSuffix)) {
+    return email.substring(0, email.length - _kitchenSuffix.length);
+  }
+  return email;
+}
+
 class AdminManagement extends StatefulWidget {
   const AdminManagement({
     super.key,
@@ -187,10 +201,15 @@ class _AdminManagementState extends State<AdminManagement> {
         }
       }
       if (!mounted) return;
+      // The modal blocks the list while editing. Stop the progress animation
+      // once its business selector has finished loading.
+      setState(() => _busy = false);
       if (user?.businessId != null) {
         options.putIfAbsent(user!.businessId!, () => user.businessId!);
       }
       final self = user?.id == widget.currentUserId;
+      final login = user == null ? '' : _accountLogin(user);
+      final canResetPassword = user?.role == 'business' && !login.contains('@');
       final result = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
@@ -198,10 +217,16 @@ class _AdminManagementState extends State<AdminManagement> {
           title: user == null ? 'Crear cuenta' : 'Editar cuenta',
           notice: self
               ? 'Tu rol y estado se conservan al editar tu propia cuenta.'
-              : 'La persona debe confirmar su correo al crear la cuenta o cambiar de dirección. Cada local conserva su propia cuenta. Para Administración, utiliza un correo de ${_configuration!.adminEmailDomains.map((d) => '@$d').join(', ')}.',
+              : 'En Cocina puedes usar un usuario sin correo, por ejemplo, cocina_1. '
+                    'Para Administración se requiere un correo de ${_configuration!.adminEmailDomains.map((d) => '@$d').join(', ')}. '
+                    'Los correos nuevos requieren confirmación.',
           fields: [
             const RecordField('displayName', 'Nombre', maxLength: 100),
-            const RecordField('email', 'Correo electrónico', maxLength: 160),
+            RecordField(
+              'login',
+              self ? 'Correo electrónico' : 'Usuario de Cocina o correo',
+              maxLength: 160,
+            ),
             if (user == null)
               const RecordField(
                 'password',
@@ -209,6 +234,14 @@ class _AdminManagementState extends State<AdminManagement> {
                 secret: true,
                 maxLength: 128,
                 minimum: 12,
+              ),
+            if (canResetPassword)
+              const RecordField(
+                'password',
+                'Nueva contraseña (opcional)',
+                secret: true,
+                required: false,
+                maxLength: 128,
               ),
             if (!self)
               const RecordField(
@@ -234,14 +267,26 @@ class _AdminManagementState extends State<AdminManagement> {
           ],
           initial: {
             'displayName': user?.name ?? '',
-            'email': user?.email ?? '',
+            'login': login,
             'role': user?.role ?? 'business',
             'businessId': user?.businessId ?? '',
             'isActive': '${user?.isActive ?? true}',
           },
           save: (d) async {
             final role = self ? user!.role : d['role'];
-            final email = (d['email'] as String).trim().toLowerCase();
+            final input = (d['login'] as String).trim();
+            final email = input.toLowerCase();
+            final localLogin = role == 'business' && !input.contains('@');
+            if (localLogin && !_username.hasMatch(input)) {
+              throw const ApiException(
+                'El usuario debe tener de 3 a 32 caracteres y empezar con una letra. '
+                'Usa letras de la A a la Z, números, punto, guion o guion bajo.',
+              );
+            }
+            if (!localLogin &&
+                (!_email.hasMatch(email) || email.endsWith(_kitchenSuffix))) {
+              throw const ApiException('Escribe un correo válido.');
+            }
             final unchangedMasterEmail =
                 user?.isMaster == true && email == user?.email;
             if (role == 'admin' &&
@@ -257,13 +302,39 @@ class _AdminManagementState extends State<AdminManagement> {
                 'Selecciona un local para la cuenta de negocio.',
               );
             }
-            await widget.repository.saveUser({
-              ...d,
-              'role': role,
-              'email': email,
-              'businessId': role == 'business' ? d['businessId'] : null,
-              'isActive': self ? user!.isActive : d['isActive'] == 'true',
-            }, previous: user);
+            final password = d['password'] as String? ?? '';
+            final changingPassword = password.trim().isNotEmpty;
+            if (user != null && changingPassword && !localLogin) {
+              throw const ApiException(
+                'Deja la nueva contraseña en blanco si vas a usar un correo.',
+              );
+            }
+            if ((user == null || changingPassword) &&
+                (!changingPassword ||
+                    password.runes.length < 12 ||
+                    password.runes.length > 128)) {
+              throw const ApiException(
+                'Usa una contraseña de 12 a 128 caracteres.',
+              );
+            }
+            try {
+              await widget.repository.saveUser({
+                'displayName': d['displayName'],
+                'role': role,
+                'email': email,
+                if (changingPassword) 'password': password,
+                'businessId': role == 'business' ? d['businessId'] : null,
+                'isActive': self ? user!.isActive : d['isActive'] == 'true',
+              }, previous: user);
+            } on ApiException catch (e) {
+              if (localLogin &&
+                  (e.code == 'EMAIL_EXISTS' || e.code == 'USERNAME_EXISTS')) {
+                throw const ApiException(
+                  'Ese nombre de usuario ya está en uso.',
+                );
+              }
+              rethrow;
+            }
           },
         ),
       );
@@ -338,7 +409,7 @@ class _AdminManagementState extends State<AdminManagement> {
                         decoration: InputDecoration(
                           labelText: _section == 0
                               ? 'Buscar local'
-                              : 'Buscar nombre o correo',
+                              : 'Buscar nombre, usuario o correo',
                           prefixIcon: const Icon(Icons.search),
                         ),
                         onChanged: (_) {
@@ -499,7 +570,7 @@ class _AdminManagementState extends State<AdminManagement> {
             leading: const Icon(Icons.person_outline),
             title: Text(u.name),
             subtitle: Text(
-              '${u.email}\n${u.isMaster ? 'Cuenta maestra' : ({'admin': 'Administración', 'business': 'Local de cafetería', 'user': 'Alumno'}[u.role] ?? u.role)} · ${u.isActive ? 'Activo' : 'Suspendido'}',
+              '${_accountLogin(u)}\n${u.isMaster ? 'Cuenta maestra' : ({'admin': 'Administración', 'business': 'Local de cafetería', 'user': 'Alumno'}[u.role] ?? u.role)} · ${u.isActive ? 'Activo' : 'Suspendido'}',
             ),
             isThreeLine: true,
             trailing: IconButton(

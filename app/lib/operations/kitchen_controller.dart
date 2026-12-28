@@ -15,8 +15,10 @@ class KitchenController extends ChangeNotifier {
   bool loading = false, closed = false, stale = true, updatingBusiness = false;
   final busy = <String>{};
   final _seen = <String>{};
+  final _unread = <String>{};
   bool _initialized = false, _refreshAgain = false;
-  int newCount = 0, _revision = 0;
+  int _revision = 0;
+  int get newCount => _unread.length;
   VoidCallback? onNewOrders;
   Future<void> refresh() async {
     if (closed) return;
@@ -34,15 +36,13 @@ class KitchenController extends ChangeNotifier {
       ]);
       if (closed || revision != _revision) return;
       final next = result[1] as List<KitchenOrder>;
-      final fresh = _initialized
-          ? next
-                .where(
-                  (o) =>
-                      o.status == KitchenStatus.pending &&
-                      !_seen.contains(o.id),
-                )
-                .length
-          : 0;
+      final pending = next
+          .where((o) => o.status == KitchenStatus.pending)
+          .map((o) => o.id)
+          .toSet();
+      _unread.retainAll(pending);
+      final fresh = _initialized ? pending.difference(_seen) : <String>{};
+      _unread.addAll(fresh);
       _seen
         ..clear()
         ..addAll(next.map((o) => o.id));
@@ -52,10 +52,7 @@ class KitchenController extends ChangeNotifier {
       stale = false;
       error = null;
       lastSync = DateTime.now();
-      if (fresh > 0) {
-        newCount += fresh;
-        onNewOrders?.call();
-      }
+      if (fresh.isNotEmpty) onNewOrders?.call();
     } catch (e) {
       if (!closed) {
         stale = true;
@@ -75,7 +72,7 @@ class KitchenController extends ChangeNotifier {
 
   void acknowledge() {
     if (!closed && newCount != 0) {
-      newCount = 0;
+      _unread.clear();
       notifyListeners();
     }
   }
@@ -122,6 +119,7 @@ class KitchenController extends ChangeNotifier {
         notes: notes,
       );
       if (!closed) {
+        if (updated.status != KitchenStatus.pending) _unread.remove(updated.id);
         orders = [
           for (final o in orders)
             if (o.id != updated.id) o,

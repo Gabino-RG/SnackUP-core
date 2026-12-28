@@ -87,8 +87,10 @@ class _PublicProductReviewsState extends State<PublicProductReviews> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final row in rows) ...[
-              Text(
-                '★ ${row['rating']}/5 · ${dateText(row['createdAt'])}',
+              StudentRatingLabel(
+                '${row['rating']}',
+                showScale: true,
+                detail: ' · ${dateText(row['createdAt'])}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               if ((row['comment'] as String? ?? '').isNotEmpty)
@@ -351,7 +353,7 @@ class _RateProductScreenState extends State<RateProductScreen> {
                       6,
                       (value) => ChoiceChip(
                         key: ValueKey('product-rating-$value'),
-                        label: Text('$value ★'),
+                        label: StudentRatingLabel('$value'),
                         selected: _rating == value,
                         onSelected: _busy
                             ? null

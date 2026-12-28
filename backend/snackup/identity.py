@@ -25,20 +25,33 @@ from .identity_models import (AcademicGroup, AcademicRecord, AccessRequest, Care
                               RefreshSession, User, VerificationToken, audit_event)
 from .mailer import mail_available, send_mail
 from .push_models import Device
-from .portal_scope import (expected_origin, refresh_cookie, require_portal_role,
+from .portal_scope import (expected_origin, expected_role, refresh_cookie, require_portal_role,
                            role_matches, session_matches_portal)
 
 router = APIRouter()
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+# Private keys share the unique identity index with legacy email accounts.
+# They are never accepted as email addresses or sent to the mail service.
+KITCHEN_SUFFIX = "@kitchen.snackup.invalid"
+KITCHEN_USERNAME = re.compile(r"[a-z][a-z0-9._-]{2,31}", re.ASCII | re.IGNORECASE)
 
 
 def normalize_email(value: str) -> str:
     if not isinstance(value, str):
         raise ApiError(422, "INVALID_EMAIL", "Escribe un correo válido.")
     normalized = value.strip().lower()
-    if len(normalized) > 254 or not EMAIL_PATTERN.fullmatch(normalized):
+    if len(normalized) > 254 or not EMAIL_PATTERN.fullmatch(normalized) or normalized.endswith(KITCHEN_SUFFIX):
         raise ApiError(422, "INVALID_EMAIL", "Escribe un correo válido.")
     return normalized
+
+
+def account_identifier(value: str, role: str | None) -> str:
+    if role == "business" and isinstance(value, str) and "@" not in value:
+        username = value.strip()
+        require(KITCHEN_USERNAME.fullmatch(username), 422, "INVALID_USERNAME",
+                "El usuario debe empezar con una letra y tener de 3 a 32 caracteres: letras, números, punto, guion o guion bajo.")
+        return username.lower() + KITCHEN_SUFFIX
+    return normalize_email(value)
 
 
 def serialize_user(user: User) -> dict:
@@ -115,6 +128,8 @@ def _issue_session(db: Session, user: User, response: Response, settings,
 
 
 def _mail_token(db: Session, user: User, settings, purpose: str, mailer=None, registration_data=None) -> None:
+    require(not user.email.endswith(KITCHEN_SUFFIX), 422, "LOCAL_KITCHEN_ACCOUNT",
+            "La cuenta maestra puede cambiar la contraseña en Administración.")
     if not mail_available(settings):
         raise ApiError(503, "EMAIL_UNAVAILABLE", "El envío de correo aún no está configurado.")
     raw = secrets.token_urlsafe(32)
@@ -231,7 +246,7 @@ def access_options(request: Request):
 def login(request: Request, response: Response, data: dict = Body(...), db: Session = Depends(get_db, scope="function")):
     require_origin(request)
     validate_body("login", data)
-    email = normalize_email(data["email"])
+    email = account_identifier(data["email"], expected_role(request))
     from .auth import login_user
     user = login_user(db, request, email, data["password"])
     return _issue_session(db, user, response, request.app.state.settings, request=request)

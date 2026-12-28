@@ -320,6 +320,7 @@ class _PortalLogin extends StatefulWidget {
 class _PortalLoginState extends State<_PortalLogin> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController(), _password = TextEditingController();
+  bool get _kitchen => widget.session.audience == PortalAudience.kitchen;
   bool _hidePassword = true, _recovering = false;
   String? _notice;
   AccessOptions? _accessOptions;
@@ -410,7 +411,12 @@ class _PortalLoginState extends State<_PortalLogin> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final login = _loginScreen(context);
+    return _kitchen ? AutofillGroup(child: login) : login;
+  }
+
+  Widget _loginScreen(BuildContext context) => Scaffold(
     backgroundColor: PanelPalette.of(context).background,
     body: SafeArea(
       child: Center(
@@ -501,19 +507,30 @@ class _PortalLoginState extends State<_PortalLogin> {
                         key: const ValueKey('portal-email'),
                         controller: _email,
                         enabled: !_busy,
-                        keyboardType: TextInputType.emailAddress,
+                        keyboardType: _kitchen
+                            ? TextInputType.text
+                            : TextInputType.emailAddress,
+                        autocorrect: !_kitchen,
+                        enableSuggestions: !_kitchen,
                         autofillHints: const [AutofillHints.username],
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Correo electrónico',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: _kitchen
+                              ? 'Usuario o correo electrónico'
+                              : 'Correo electrónico',
+                          border: const OutlineInputBorder(),
+                          errorMaxLines: _kitchen ? 3 : null,
                         ),
-                        validator: (v) =>
-                            RegExp(
-                              r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                            ).hasMatch(v?.trim() ?? '')
-                            ? null
-                            : 'Escribe un correo válido.',
+                        validator: (value) {
+                          if (widget.session.acceptsLoginIdentifier(
+                            value ?? '',
+                          )) {
+                            return null;
+                          }
+                          return _kitchen
+                              ? 'Escribe un correo válido o un usuario de 3 a 32 caracteres que empiece con una letra.'
+                              : 'Escribe un correo válido.';
+                        },
                       ),
                       const SizedBox(height: 18),
                       TextFormField(
@@ -611,8 +628,10 @@ class _PortalLoginState extends State<_PortalLogin> {
                         child: const Text('Crea tu cuenta'),
                       ),
                       if (_accessOptions?.selfRegistration == false)
-                        const Text(
-                          'El registro y la recuperación por correo aún no están habilitados en este servidor.',
+                        Text(
+                          _kitchen
+                              ? 'El registro y la recuperación por correo no están habilitados. ${RestSession.kitchenRecoveryHelp}'
+                              : 'El registro y la recuperación por correo aún no están habilitados en este servidor.',
                           textAlign: TextAlign.center,
                         ),
                       const SizedBox(height: 8),

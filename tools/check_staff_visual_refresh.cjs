@@ -61,7 +61,8 @@ async function signIn(page, portal, sessionStarted) {
     page.goto(portal.origin + '/', { waitUntil: 'domcontentloaded' })]);
   assert.equal(options.status(), 200);
   await semantics(page); await txt(page, portal.heading).waitFor();
-  for (const [label, value] of [['Correo electrónico', portal.account], ['Contraseña', password]]) {
+  const loginLabel = portal.key === 'kitchen' ? 'Usuario o correo electrónico' : 'Correo electrónico';
+  for (const [label, value] of [[loginLabel, portal.account], ['Contraseña', password]]) {
     const field = page.getByRole('textbox', { name: label, exact: true });
     await field.click(); await field.press('ControlOrMeta+A');
     await field.pressSequentially(value); await field.press('Tab');
