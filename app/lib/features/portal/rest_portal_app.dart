@@ -5,6 +5,7 @@ import '../../api/external_login.dart';
 import 'request_access_screen.dart';
 import '../operations/access_requests_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../../api/api_client.dart';
 import '../../api/rest_session.dart';
@@ -13,6 +14,7 @@ import '../../api/reset_location.dart';
 import 'reset_access_screen.dart';
 import '../../catalog/rest_catalog_repository.dart';
 import '../../operations/operations_repository.dart';
+import '../../operations/realtime.dart' show watchReviews;
 import '../operations/business_portal.dart';
 import '../operations/admin_management.dart';
 import '../admin/admin_dashboard_screen.dart';
@@ -177,6 +179,12 @@ class _RestPortalAppState extends State<RestPortalApp> {
               onSignOut: session.signOut,
               isMaster: account.canManageAccounts,
               autoRefresh: true,
+              reviewUpdates: kIsWeb && _v32 != null
+                  ? () => watchReviews(
+                      baseUri: session.api.baseUri,
+                      token: session.accessToken,
+                    )
+                  : null,
               onAccessRequests: !account.canManageAccounts
                   ? null
                   : (context) async {

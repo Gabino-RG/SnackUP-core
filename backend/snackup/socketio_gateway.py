@@ -47,6 +47,9 @@ class Connection:
     portal: str | None = None
     browser_origin: str | None = None
 
+    def receives(self, topic):
+        return self.identity.role == "user" if topic == "catalog" else topic in self.topics
+
 
 def _identity(db, token, settings):
     user = verify_access_token(token, db, settings)
@@ -66,7 +69,9 @@ def sanitized_event(event):
     kind, topic, data = event.get("type"), event.get("topic"), event.get("data")
     if not isinstance(data, dict) or not isinstance(topic, str):
         return None
-    if kind in {"order.created", "order.updated"} and topic.endswith(":orders"):
+    if kind == "catalog.changed" and topic == "catalog":
+        allowed = set()
+    elif kind in {"order.created", "order.updated"} and topic.endswith(":orders"):
         allowed = {"id", "businessId", "status", "version", "updatedAt", "isRated", "change"}
         if topic.startswith("user:") and kind != "order.updated":
             return None
@@ -82,6 +87,11 @@ def sanitized_event(event):
         allowed = {"id", "businessId", "name", "description", "category", "price", "stock", "imageUrl",
                    "isAvailable", "isFeatured", "version", "updatedAt", "deletedAt"}
     elif kind == "business.updated" and topic.startswith("business:") and not topic.endswith((":orders", ":products")):
+        # Inactive shops have no authorized catalog audience. The accompanying
+        # catalog.changed lets students drop stale rooms without disconnecting
+        # their unrelated order and chat subscriptions on this update.
+        if data.get("isActive") is False:
+            return None
         allowed = {"id", "name", "description", "category", "isOpen", "isActive", "version", "updatedAt", "logoUrl"}
     else:
         return None
@@ -182,7 +192,11 @@ class SocketIOGateway:
                 identity = Identity(user.id, user.role, user.business_id)
                 try:
                     require_browser_entry(self.settings, connection.portal, connection.browser_origin, identity.role)
-                    destinations = _topic_businesses(identity, [topic] if topic else tuple(connection.topics))
+                    if topic == "catalog" and identity.role == "user":
+                        # Automatic student room. No per-shop lookup for a list invalidation.
+                        destinations = set()
+                    else:
+                        destinations = _topic_businesses(identity, [topic] if topic else tuple(connection.topics))
                 except ApiError:
                     continue
                 if destinations and active is None:
@@ -251,6 +265,9 @@ class SocketIOGateway:
         except Exception:
             raise socketio.exceptions.ConnectionRefusedError("AUTH_UNAVAILABLE", {"code": "AUTH_UNAVAILABLE"}) from None
         self.connections[sid] = Connection(auth["token"], identity, portal=portal, browser_origin=browser_origin)
+        if identity.role == "user":
+            # Independent of explicit subscriptions, their limit and their ACKs.
+            await self.sio.enter_room(sid, "catalog")
         self.counters["connected"] += 1
         if scope.get("snackup.authenticated") is not None:
             scope["snackup.authenticated"].set()
@@ -293,7 +310,11 @@ class SocketIOGateway:
         if subscribe and len(connection.topics | topics) > 64:
             return {"ok": False, "error": {"code": "SUBSCRIPTION_LIMIT"}}
         try:
-            await self._validated(connection.token, connection.identity, topics, connection.portal, connection.browser_origin)
+            # A shop may have become inactive since subscribe. Leaving an owned
+            # room only needs a valid session, not a new catalog lookup.
+            validate_topics = topics if subscribe else topics - connection.topics
+            await self._validated(connection.token, connection.identity, validate_topics,
+                                  connection.portal, connection.browser_origin)
         except ApiError as error:
             if error.code != "FORBIDDEN":
                 await self._close(sid, "request_denied")
@@ -350,7 +371,7 @@ class SocketIOGateway:
             return
         topic = event["topic"]
         recipients = [(sid, self.connections[sid]) for sid, _ in self.sio.manager.get_participants("/", topic)
-                      if sid in self.connections and topic in self.connections[sid].topics]
+                      if sid in self.connections and self.connections[sid].receives(topic)]
         for offset in range(0, len(recipients), 250):
             entries = recipients[offset:offset + 250]
             try:
@@ -361,7 +382,7 @@ class SocketIOGateway:
                 reason = "event_auth_error"
             targets, denied = [], []
             for sid, connection in entries:
-                if self.connections.get(sid) is not connection or topic not in connection.topics:
+                if self.connections.get(sid) is not connection or not connection.receives(topic):
                     continue
                 if sid not in valid:
                     denied.append(sid)

@@ -67,17 +67,24 @@ def close_if_due(db, business, now=None):
 
 
 def validate_schedule(business, scheduled, now):
+    # Checkout has already locked the open business. After a manual reopening,
+    # today's processed cutoff no longer applies to either kind of purchase.
+    now = as_utc(now)
+    zone = ZoneInfo(business.timezone)
+    day = now.astimezone(zone).date()
+    deadline = closing_at(business, day)
+    if deadline is not None and deadline <= now:
+        require(business.last_auto_close_date == day, 409, 'BUSINESS_CLOSED',
+                'Ya pasó la hora de cierre del local.')
+        deadline = None
     if scheduled is None:
         return None
     require(scheduled.tzinfo is not None, 422, 'INVALID_SCHEDULE', 'Incluye la zona horaria de recogida.')
     scheduled = scheduled.astimezone(timezone.utc)
-    now = as_utc(now)
-    zone = ZoneInfo(business.timezone)
     require(scheduled >= now + timedelta(minutes=5), 422, 'INVALID_SCHEDULE',
             'Programa la recogida con al menos cinco minutos de anticipación.')
-    require(scheduled.astimezone(zone).date() == now.astimezone(zone).date(), 422,
+    require(scheduled.astimezone(zone).date() == day, 422,
             'INVALID_SCHEDULE', 'La recogida programada debe ser hoy en la zona del negocio.')
-    deadline = closing_at(business, scheduled.astimezone(zone).date())
     require(deadline is None or scheduled < deadline, 422, 'PICKUP_AFTER_CLOSING',
             'La recogida debe ser anterior al cierre conocido.')
     return scheduled

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:snackup/student/student_api.dart';
+import 'package:snackup/student/student_refresh.dart';
+import 'package:snackup/student/product_stock.dart';
+import 'package:snackup/student/student_view_sync.dart';
 import 'package:snackup/student/student_widgets.dart';
 import 'package:snackup/theme/student_colors.dart';
 import 'package:snackup/theme/student_text.dart';
@@ -18,7 +21,9 @@ class ProductDetailScreen extends StatefulWidget {
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
 }
 
-class _ProductDetailScreenState extends State<ProductDetailScreen> {
+class _ProductDetailScreenState extends State<ProductDetailScreen>
+    with StudentViewSync<ProductDetailScreen> {
+  final _refreshIndicator = GlobalKey<RefreshIndicatorState>();
   final _notes = TextEditingController();
   StudentApi? _api;
   int _revision = -1;
@@ -39,10 +44,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Map<String, dynamic>? _cart;
 
   String get _encodedId => Uri.encodeComponent(widget.productId);
-  int get _limit {
-    final stock = _product?['stock'];
-    return stock is num ? stock.toInt().clamp(0, 99) : 99;
-  }
+  int get _limit => productQuantityLimit(_product);
 
   bool get _available =>
       _product?['isAvailable'] == true &&
@@ -385,6 +387,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       actions: [
         if (!_loading && _error == null)
           IconButton(
+            tooltip: 'Actualizar platillo',
+            onPressed: _busy
+                ? null
+                : () => _refreshIndicator.currentState?.show(),
+            icon: const Icon(Icons.refresh),
+          ),
+        if (!_loading && _error == null)
+          IconButton(
             tooltip: _favorite == null ? 'Guardar favorito' : 'Quitar favorito',
             onPressed: _busy ? null : _favoriteAction,
             icon: Icon(
@@ -420,7 +430,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final stock = product['stock'];
     final reviewCount = product['totalReviews'] as num? ?? 0;
     final description = product['description']?.toString() ?? '';
-    return RefreshIndicator(
+    return StudentRefresh(
+      indicatorKey: _refreshIndicator,
       onRefresh: _refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -543,21 +554,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         style: AppText.notes,
                       ),
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _notes,
-                        enabled: !_busy,
-                        onChanged: (_) => setState(() {}),
-                        maxLength: 500,
-                        minLines: 2,
-                        maxLines: 4,
-                        style: AppText.body,
-                        decoration: InputDecoration(
-                          hintText: 'Ej. Sin cebolla, salsa aparte…',
-                          filled: true,
-                          fillColor: AppColors.componentBase,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide.none,
+                      StudentTextRegion(
+                        child: TextField(
+                          controller: _notes,
+                          enabled: !_busy,
+                          onChanged: (_) => setState(() {}),
+                          maxLength: 500,
+                          minLines: 2,
+                          maxLines: 4,
+                          style: AppText.body,
+                          decoration: InputDecoration(
+                            hintText: 'Ej. Sin cebolla, salsa aparte…',
+                            filled: true,
+                            fillColor: AppColors.componentBase,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
@@ -610,7 +623,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: Text(
-                            'Reduce la cantidad: hay $_limit disponibles.',
+                            _limit == 1
+                                ? 'Reduce la cantidad. Solo queda una unidad.'
+                                : 'Reduce la cantidad. Quedan $_limit unidades.',
                             style: AppText.notes.copyWith(
                               color: AppColors.error,
                             ),

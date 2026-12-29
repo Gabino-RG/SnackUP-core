@@ -701,7 +701,7 @@ def create_order_transaction(body, request: Request, db: Session, user: User | L
     cart_rows = _reviewed_cart_rows(db, user.id, body.items, body.cartRows) if canonical and body.cartRows else []
     # Exclude catalog FOR UPDATE edits without queuing purchases/cancellations
     # on the business while a purchase is still waiting for its products.
-    from .v32_services import closing_at, validate_schedule
+    from .v32_services import validate_schedule
     batch = canonical and serializer is not None and db.get_bind().dialect.name == 'postgresql'
     product_ids = sorted(item.productId for item in body.items)
     if batch:
@@ -745,10 +745,6 @@ def create_order_transaction(body, request: Request, db: Session, user: User | L
     # Validate time after acquiring every row lock: contention may cross closing
     # time or shorten the pickup lead time. Rejection must leave no reservations.
     now = utcnow()
-    day = now.astimezone(ZoneInfo(b.timezone)).date()
-    deadline = closing_at(b, day)
-    require(deadline is None or deadline > now or b.last_auto_close_date == day,
-            409, "BUSINESS_CLOSED", "Ya pasó la hora de cierre del local.")
     scheduled = validate_schedule(b, body.scheduledPickupTime if canonical else None, now)
     values = dict(business_id=b.id, student_id=user.id, order_number=b.next_order_number - 1,
                   customer_name=user.display_name, customer_institutional_id=institutional_id,

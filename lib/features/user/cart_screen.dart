@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:snackup/student/checkout.dart';
+import 'package:snackup/student/product_stock.dart';
 import 'package:snackup/student/student_api.dart';
+import 'package:snackup/student/student_refresh.dart';
 import 'package:snackup/student/student_widgets.dart';
 import 'package:snackup/theme/student_colors.dart';
 import 'package:snackup/theme/student_text.dart';
@@ -30,6 +32,7 @@ class _ConfirmedCartError implements Exception {
 }
 
 class _CartScreenState extends State<CartScreen> {
+  final _refreshIndicator = GlobalKey<RefreshIndicatorState>();
   static const _changedSession = ApiException(
     401,
     'SESSION_CHANGED',
@@ -46,6 +49,7 @@ class _CartScreenState extends State<CartScreen> {
   String? _busyBusiness;
   String? _notice;
   Object? _operationError;
+  final _cartScroll = ScrollController();
 
   CheckoutLedger get _ledger => CheckoutLedger(
     storage: PreferencesCheckoutStorage(),
@@ -124,6 +128,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   void dispose() {
     _readRetry?.cancel();
+    _cartScroll.dispose();
     super.dispose();
   }
 
@@ -167,11 +172,10 @@ class _CartScreenState extends State<CartScreen> {
 
   bool _available(Map<String, dynamic> row) {
     final product = _product(row);
-    final stock = product?['stock'] as num?;
     return product != null &&
         row['available'] == true &&
         product['isAvailable'] == true &&
-        (stock == null || stock >= _quantity(row));
+        _quantity(row) <= productQuantityLimit(product);
   }
 
   Future<void> _edit(
@@ -554,11 +558,36 @@ class _CartScreenState extends State<CartScreen> {
     }
   }
 
+  String _rejectionNotice(Object error) => switch (error is ApiException
+      ? error.code
+      : null) {
+    'CART_CHANGED' =>
+      'El carrito cambió en otra pantalla. Revisa tus pedidos antes de confirmar otra compra.',
+    'PICKUP_AFTER_CLOSING' =>
+      'Elige una hora de recogida anterior al cierre del local.',
+    'INVALID_SCHEDULE' =>
+      'Elige una hora de recogida para hoy con al menos cinco minutos de anticipación.',
+    'MEAL_VOUCHER_ALREADY_USED' =>
+      'Ya tienes un vale reservado o utilizado hoy. Elige otra forma de pago.',
+    'BUSINESS_CLOSED' =>
+      'El local dejó de recibir pedidos. Podrás comprar cuando vuelva a abrir.',
+    'PRICE_CHANGED' =>
+      'Cambió el precio de un producto. Revisa el nuevo total antes de confirmar.',
+    'PRODUCT_UNAVAILABLE' || 'INSUFFICIENT_STOCK' =>
+      'Un producto se agotó o no hay suficientes unidades. Revisa las cantidades del carrito.',
+    _ =>
+      'El pedido no se creó. Revisa los precios, las existencias y el horario antes de confirmar otra vez.',
+  };
+
   Future<void> _purchaseError(
     CheckoutLedger ledger,
     CheckoutIntent? intent,
     Object error,
   ) async {
+    // El botón para confirmar puede quedar varias pantallas debajo del aviso.
+    if (mounted && _cartScroll.hasClients) {
+      _cartScroll.jumpTo(_cartScroll.position.minScrollExtent);
+    }
     if (error is _ConfirmedCartError) {
       if (mounted) {
         setState(() {
@@ -582,12 +611,12 @@ class _CartScreenState extends State<CartScreen> {
     if (intent != null && !intent.confirmed && _definitiveRejection(error)) {
       await ledger.forget(intent);
       if (mounted) {
-        setState(
-          () => _notice = error is ApiException && error.code == 'CART_CHANGED'
-              ? 'El carrito cambió en otra pantalla. Revisa tus pedidos antes de confirmar otra compra.'
-              : 'El pedido no se creó. Revisa los precios, existencias y horario actualizados antes de confirmar otra vez.',
-        );
+        setState(() {
+          _operationError = null;
+          _notice = _rejectionNotice(error);
+        });
       }
+      return;
     } else if (intent != null && mounted) {
       setState(
         () => _notice =
@@ -599,6 +628,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _sendIntent(CheckoutLedger ledger, CheckoutIntent intent) async {
     _requireOwner();
+    final cartRoute = ModalRoute.of(context);
     final api = _api!;
     final account = api.user?['id'];
     final role = api.user?['role'];
@@ -683,8 +713,14 @@ class _CartScreenState extends State<CartScreen> {
           }
         }
       }
-      // A current-format order consumed its rows in the server transaction.
-      // Forget this receipt in its original account's ledger even if the user left.
+      // If the buyer left the cart before the server replied, keep the
+      // account-scoped receipt. Reopening the cart must lead to that order,
+      // not to another purchase. New orders already consumed their rows.
+      if (confirmed.payload.containsKey('cartRows') &&
+          sameSession() &&
+          (!mounted || cartRoute?.isActive == false)) {
+        return;
+      }
       await ledger.forget(confirmed);
       if (!mounted ||
           !sameSession() ||
@@ -733,7 +769,7 @@ class _CartScreenState extends State<CartScreen> {
           const SizedBox(height: 8),
           Text(
             intent.confirmed
-                ? 'La compra ya se registró. Continúa para consultar el pedido.'
+                ? 'La compra ya se registró. Puedes consultarla sin volver a enviar el pedido.'
                 : 'La respuesta de esta compra no está confirmada. Comprueba el mismo intento antes de hacer otro pedido en este negocio.',
           ),
           const SizedBox(height: 12),
@@ -741,14 +777,26 @@ class _CartScreenState extends State<CartScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.icon(
-                onPressed: _busyBusiness == null ? () => _retry(intent) : null,
-                icon: const Icon(Icons.sync),
-                label: Text(
-                  intent.confirmed ? 'Continuar' : 'Comprobar compra',
+              if (intent.confirmed && intent.payload.containsKey('cartRows'))
+                FilledButton.icon(
+                  onPressed: _busyBusiness == null
+                      ? () => _retry(intent)
+                      : null,
+                  icon: const Icon(Icons.receipt_long),
+                  label: const Text('Ver pedido'),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: _busyBusiness == null
+                      ? () => _retry(intent)
+                      : null,
+                  icon: const Icon(Icons.sync),
+                  label: Text(
+                    intent.confirmed ? 'Continuar' : 'Comprobar compra',
+                  ),
                 ),
-              ),
-              if (intent.orderId != null)
+              if (intent.orderId != null &&
+                  !intent.payload.containsKey('cartRows'))
                 OutlinedButton(
                   onPressed: () => Navigator.push(
                     context,
@@ -768,6 +816,8 @@ class _CartScreenState extends State<CartScreen> {
   Widget _row(Map<String, dynamic> row, bool locked) {
     final product = _product(row);
     final quantity = _quantity(row);
+    final limit = productQuantityLimit(product);
+    final available = _available(row);
     final price = product?['price'];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -801,10 +851,17 @@ class _CartScreenState extends State<CartScreen> {
                           : '${money(price)} por unidad',
                       style: AppText.notes,
                     ),
-                    if (!_available(row))
-                      const Text(
-                        'Revisa disponibilidad o cantidad',
-                        style: TextStyle(color: AppColors.error),
+                    if (product?['stock'] is num)
+                      Text(
+                        'Existencias: ${product!['stock']}',
+                        style: AppText.notes,
+                      ),
+                    if (!available)
+                      Text(
+                        limit > 0 && quantity > limit
+                            ? 'Reduce la cantidad para continuar.'
+                            : 'Producto no disponible para ordenar.',
+                        style: const TextStyle(color: AppColors.error),
                       ),
                   ],
                 ),
@@ -838,7 +895,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
               IconButton(
                 tooltip: 'Sumar una unidad',
-                onPressed: locked || quantity >= 99
+                onPressed: locked || !available || quantity >= limit
                     ? null
                     : () => _edit(row, quantity: quantity + 1),
                 icon: const Icon(Icons.add_circle_outline),
@@ -860,8 +917,20 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.componentBase,
-    appBar: AppBar(title: const Text('Mi carrito')),
-    body: RefreshIndicator(
+    appBar: AppBar(
+      title: const Text('Mi carrito'),
+      actions: [
+        IconButton(
+          tooltip: 'Actualizar carrito',
+          onPressed: _busyBusiness == null
+              ? () => _refreshIndicator.currentState?.show()
+              : null,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+    ),
+    body: StudentRefresh(
+      indicatorKey: _refreshIndicator,
       onRefresh: () async {
         try {
           await _reload();
@@ -894,6 +963,7 @@ class _CartScreenState extends State<CartScreen> {
             groups.putIfAbsent(id, () => []).add(row);
           }
           return ListView(
+            controller: _cartScroll,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
@@ -909,7 +979,7 @@ class _CartScreenState extends State<CartScreen> {
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Text(_notice!),
+                    child: Semantics(liveRegion: true, child: Text(_notice!)),
                   ),
                 ),
               if (_operationError != null)

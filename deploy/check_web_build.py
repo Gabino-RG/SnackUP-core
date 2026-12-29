@@ -59,9 +59,16 @@ def validate(directory: Path, base: str, portal: str | None = None) -> None:
     if re.search(r'["\']?serviceWorkerVersion["\']?\s*:\s*["\'][^"\']+["\']', bootstrap):
         raise ValueError("A generated service worker is enabled; rebuild with --pwa-strategy=none.")
     program = (directory / "main.dart.js").read_text(encoding="utf-8")
-    api_root = "/api/legacy/v1/" if portal in {"kitchen", "administration"} or base == "/paneles/" else "/api/v1"
+    staff = portal in {"kitchen", "administration"} or base == "/paneles/"
+    api_root = "/api/legacy/v1/" if staff else "/api/v1"
     if api_root not in program:
         raise ValueError(f"The compiled client does not contain its expected REST API root {api_root}.")
+    # REVIEW_MODE is a compile-time flag. Check the emitted JS as well as the build configuration.
+    if staff and any(marker in program for marker in (
+        "review/orders", "Recibir pedido de prueba", "Entrar al local de prueba",
+        "Incluye datos ficticios", "negocio@snackup.test",
+    )):
+        raise ValueError("Staff build contains review controls or demo credentials. Rebuild with REVIEW_MODE=false.")
 
 
 def main() -> int:

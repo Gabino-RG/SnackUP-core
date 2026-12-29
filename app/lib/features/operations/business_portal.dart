@@ -47,6 +47,7 @@ class _BusinessPortalState extends State<BusinessPortal>
     with WidgetsBindingObserver {
   late final KitchenController _kitchen;
   OperationsRealtime? _realtime;
+  final _catalogUpdates = StreamController<void>.broadcast(sync: true);
   Timer? _poll, _eventDebounce;
   AudioPlayer? _audio;
   int _section = 0, _mobileColumn = 0;
@@ -79,33 +80,47 @@ class _BusinessPortalState extends State<BusinessPortal>
     _startUpdates();
   }
 
-  void _startUpdates() {
-    if (!_visible) return;
+  void _invalidateCatalog() {
+    if (mounted && _visible && _section == 1 && !_catalogUpdates.isClosed) {
+      _catalogUpdates.add(null);
+    }
+  }
+
+  void _refreshVisibleData() {
+    _kitchen.refresh();
+    _invalidateCatalog();
+  }
+
+  void _schedulePoll() {
     _poll?.cancel();
     _poll = Timer.periodic(
       Duration(seconds: _live ? 60 : 10),
-      (_) => _kitchen.refresh(),
+      (_) => _refreshVisibleData(),
     );
+  }
+
+  void _startUpdates() {
+    if (!_visible) return;
+    _schedulePoll();
     if (widget.enableRealtime && _realtime == null) {
       _realtime = OperationsRealtime(
         baseUri: widget.repository.api.baseUri,
         businessId: widget.businessId,
         token: widget.token,
+        catalogChanged: _invalidateCatalog,
         changed: () {
-          _eventDebounce?.cancel();
+          // Bound the wait even if a burst of orders never goes quiet.
+          if (_eventDebounce?.isActive ?? false) return;
           _eventDebounce = Timer(
             const Duration(milliseconds: 350),
             _kitchen.refresh,
           );
         },
         connected: (value) {
-          if (mounted && _visible) {
+          if (mounted && _visible && _live != value) {
             setState(() => _live = value);
-            _poll?.cancel();
-            _poll = Timer.periodic(
-              Duration(seconds: value ? 60 : 10),
-              (_) => _kitchen.refresh(),
-            );
+            _schedulePoll();
+            if (value) _invalidateCatalog();
           }
         },
       );
@@ -115,9 +130,15 @@ class _BusinessPortalState extends State<BusinessPortal>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Switching browser tabs must not disconnect the kitchen. A browser may
+    // freeze hidden pages, so also resync immediately on returning.
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      return;
+    }
     _visible = state == AppLifecycleState.resumed;
     if (_visible) {
-      _kitchen.refresh();
+      _refreshVisibleData();
       _startUpdates();
     } else {
       _poll?.cancel();
@@ -145,6 +166,7 @@ class _BusinessPortalState extends State<BusinessPortal>
     _poll?.cancel();
     _eventDebounce?.cancel();
     _realtime?.close();
+    _catalogUpdates.close();
     _audio?.dispose();
     _kitchen.dispose();
     _searchField.dispose();
@@ -265,7 +287,7 @@ class _BusinessPortalState extends State<BusinessPortal>
             ),
             IconButton(
               tooltip: 'Actualizar tablero',
-              onPressed: _kitchen.loading ? null : _kitchen.refresh,
+              onPressed: _kitchen.loading ? null : _refreshVisibleData,
               icon: const Icon(Icons.refresh),
             ),
             IconButton(
@@ -423,21 +445,28 @@ class _BusinessPortalState extends State<BusinessPortal>
                           1 => CatalogScreen(
                             businessId: widget.businessId,
                             repository: widget.catalog,
+                            updates: widget.catalog.isLocal
+                                ? null
+                                : _catalogUpdates.stream,
                           ),
                           2 => HistoryScreen(
                             repository: widget.repository,
                             businessId: widget.businessId,
+                            ordersRevision: _kitchen.ordersRevision,
                           ),
                           3 => HistoryScreen(
                             key: const ValueKey('sales'),
                             repository: widget.repository,
                             businessId: widget.businessId,
                             summaryOnly: true,
+                            ordersRevision: _kitchen.ordersRevision,
                           ),
                           5 => V32OperationsScreen(
                             repository: widget.v32!,
                             businessId: widget.businessId,
                             businessVersion: b?.version,
+                            ordersRevision: _kitchen.ordersRevision,
+                            refreshBoard: _kitchen.refresh,
                           ),
                           _ => _settings(),
                         },
@@ -452,18 +481,35 @@ class _BusinessPortalState extends State<BusinessPortal>
       );
     },
   );
-  Widget _navIcon(int i) =>
-      i == 0 &&
-          _kitchen.orders
-              .where((o) => o.status == KitchenStatus.pending)
-              .isNotEmpty
-      ? Badge(
-          label: Text(
-            '${_kitchen.orders.where((o) => o.status == KitchenStatus.pending).length}',
-          ),
-          child: Icon(_icons[i]),
-        )
-      : Icon(_icons[i]);
+  Widget _navIcon(int i) {
+    final icon = Icon(_icons[i]);
+    if (i != 0) return icon;
+    final pending = _kitchen.orders
+        .where((o) => o.status == KitchenStatus.pending)
+        .length;
+    if (pending == 0) return icon;
+    return Badge(
+      label: Text(
+        '$pending',
+        semanticsLabel: counted(
+          pending,
+          'pedido pendiente',
+          'pedidos pendientes',
+        ),
+      ),
+      child: icon,
+    );
+  }
+
+  String _stageCount(int stage, int count) => switch (stage) {
+    0 => counted(count, 'pedido nuevo', 'pedidos nuevos'),
+    1 => counted(count, 'pedido en preparación', 'pedidos en preparación'),
+    _ => counted(
+      count,
+      'pedido listo para entregar',
+      'pedidos listos para entregar',
+    ),
+  };
   Widget _board() {
     final rows = _kitchen.orders
         .where(
@@ -570,6 +616,7 @@ class _BusinessPortalState extends State<BusinessPortal>
                         value: i,
                         label: Text(
                           '${['Nuevos', 'Preparando', 'Listos'][i]} (${groups[i].length})',
+                          semanticsLabel: _stageCount(i, groups[i].length),
                           style: const TextStyle(fontSize: 11),
                         ),
                       ),
@@ -729,11 +776,9 @@ class _BusinessPortalState extends State<BusinessPortal>
               ),
               const SizedBox(width: 8),
               Semantics(
-                label: counted(
-                  orders.length,
-                  'pedido en esta etapa',
-                  'pedidos en esta etapa',
-                ),
+                container: true,
+                excludeSemantics: true,
+                label: _stageCount(index, orders.length),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 11,

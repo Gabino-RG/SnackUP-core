@@ -17,13 +17,30 @@ class AdminApiRoutes {
       casePath.replaceAll('{reviewId}', Uri.encodeComponent(id));
 }
 
-class RestAdminRepository implements AdminRepository, AdminReferenceSource {
+class RestAdminRepository
+    implements AdminRepository, AdminReferenceSource, AdminBatchSource {
   RestAdminRepository(this.api, {this.routes = const AdminApiRoutes()});
   final ApiClient api;
   final AdminApiRoutes routes;
   final _nextPages = <String, int>{};
   final _finished = <String>{};
   bool _loading = false;
+  int _batchSize = 200;
+  @override
+  int get batchSize => _batchSize;
+
+  @override
+  void setLightLoading(bool enabled) {
+    if (_loading) {
+      throw const AdminDataException('Espera a que termine la actualización.');
+    }
+    final size = enabled ? 10 : 200;
+    if (size == _batchSize) return;
+    _batchSize = size;
+    _nextPages.clear();
+    _finished.clear();
+  }
+
   @override
   bool get isDemo => false;
 
@@ -133,7 +150,7 @@ class RestAdminRepository implements AdminRepository, AdminReferenceSource {
               : api.json(
                   'GET',
                   path,
-                  query: {'page': '${pages[path]}', 'limit': '200'},
+                  query: {'page': '${pages[path]}', 'limit': '$batchSize'},
                 ),
         ),
       );

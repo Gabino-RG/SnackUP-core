@@ -142,6 +142,7 @@ void main() {
     ]);
     await tester.pumpAndSettle();
     expect(find.text('Agua fresca'), findsOneWidget);
+    expect(find.text('1 resultado para “agua”'), findsOneWidget);
     api.searches['torta']!.complete([
       {...api.product, 'name': 'Resultado antiguo'},
     ]);

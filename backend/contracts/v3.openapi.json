@@ -11854,6 +11854,7 @@
       "data"
     ],
     "events": [
+      "catalog.changed",
       "business.updated",
       "product.updated",
       "order.created",
@@ -11890,6 +11891,7 @@
       "business:{id}:chats": "Assigned COCINA only; no ADMIN access",
       "business:{id}:orders": "COCINA of this business only (alias room_business_{id})",
       "business:{id}:products": "Authenticated catalog; COCINA is restricted to its assigned business",
+      "catalog": "Automatic for authenticated ALUMNO sessions. Empty data when list membership changes.",
       "user:{id}:chats": "ALUMNO owner only; content loaded only while active",
       "user:{id}:orders": "ALUMNO whose JWT sub is id only (alias room_user_{id})"
     },

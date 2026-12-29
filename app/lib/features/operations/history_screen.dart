@@ -11,10 +11,12 @@ class HistoryScreen extends StatefulWidget {
     required this.repository,
     required this.businessId,
     this.summaryOnly = false,
+    this.ordersRevision = 0,
   });
   final OperationsRepository repository;
   final String businessId;
   final bool summaryOnly;
+  final int ordersRevision;
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
@@ -31,6 +33,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant HistoryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ordersRevision != widget.ordersRevision) _load();
   }
 
   Future<void> _load() async {
@@ -102,7 +110,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
         style: Theme.of(context).textTheme.headlineLarge,
       ),
       const SizedBox(height: 8),
-      const Text('Fechas de la universidad · America/Mexico_City · Importes en MXN'),
+      const Text(
+        'Fechas de la universidad · America/Mexico_City · Importes en MXN',
+      ),
       const SizedBox(height: 18),
       Wrap(
         spacing: 12,
@@ -149,12 +159,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
               Icons.payments_outlined,
             ),
             _metric(
-              'Pedidos entregados',
+              _summary!.completed == 1
+                  ? 'Pedido entregado'
+                  : 'Pedidos entregados',
               '${_summary!.completed}',
               Icons.check_circle_outline,
             ),
             _metric(
-              'Cancelaciones',
+              _summary!.cancelled == 1 ? 'Cancelación' : 'Cancelaciones',
               '${_summary!.cancelled}',
               Icons.cancel_outlined,
             ),
@@ -233,24 +245,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
   );
   Widget _metric(String label, String value, IconData icon) => SizedBox(
     width: 240,
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: PanelPalette.of(context).accent),
-            const SizedBox(height: 16),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: PanelPalette.of(context).ink,
+    child: Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: '$value ${label.toLowerCase()}',
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: PanelPalette.of(context).accent),
+              const SizedBox(height: 16),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: PanelPalette.of(context).ink,
+                ),
               ),
-            ),
-            Text(label),
-          ],
+              Text(label),
+            ],
+          ),
         ),
       ),
     ),

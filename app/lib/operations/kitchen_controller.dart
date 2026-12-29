@@ -18,6 +18,8 @@ class KitchenController extends ChangeNotifier {
   final _unread = <String>{};
   bool _initialized = false, _refreshAgain = false;
   int _revision = 0;
+  int _ordersRevision = 0;
+  int get ordersRevision => _ordersRevision;
   int get newCount => _unread.length;
   VoidCallback? onNewOrders;
   Future<void> refresh() async {
@@ -36,6 +38,11 @@ class KitchenController extends ChangeNotifier {
       ]);
       if (closed || revision != _revision) return;
       final next = result[1] as List<KitchenOrder>;
+      final previous = {for (final order in orders) order.id: order.version};
+      if (previous.length != next.length ||
+          next.any((order) => previous[order.id] != order.version)) {
+        _ordersRevision++;
+      }
       final pending = next
           .where((o) => o.status == KitchenStatus.pending)
           .map((o) => o.id)
@@ -54,7 +61,7 @@ class KitchenController extends ChangeNotifier {
       lastSync = DateTime.now();
       if (fresh.isNotEmpty) onNewOrders?.call();
     } catch (e) {
-      if (!closed) {
+      if (!closed && revision == _revision) {
         stale = true;
         error = operationsMessage(e);
       }
@@ -106,6 +113,12 @@ class KitchenController extends ChangeNotifier {
         'Actualiza el tablero antes de modificar un pedido.',
       );
     }
+    if (!orders.any((o) => o.id == order.id && o.version == order.version)) {
+      throw const ApiException(
+        'El pedido cambió en otro dispositivo.',
+        code: 'INVALID_STATUS_TRANSITION',
+      );
+    }
     _revision++;
     busy.add(order.id);
     notifyListeners();
@@ -119,6 +132,11 @@ class KitchenController extends ChangeNotifier {
         notes: notes,
       );
       if (!closed) {
+        // A poll can start *during* the write and finish after its response.
+        // Never let that older snapshot reintroduce a cancelled order.
+        _revision++;
+        _ordersRevision++;
+        if (loading) _refreshAgain = true;
         if (updated.status != KitchenStatus.pending) _unread.remove(updated.id);
         orders = [
           for (final o in orders)

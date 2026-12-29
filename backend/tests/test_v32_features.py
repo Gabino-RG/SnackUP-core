@@ -144,6 +144,38 @@ def test_scheduled_pickup_closure_postponement_and_deduplicated_alerts(client, t
         assert db.get(Business, 'business-1').is_open
 
 
+@pytest.mark.parametrize('portal', ['/api/v1', '/api/legacy/v1'])
+def test_manual_reopening_allows_scheduled_voucher_only_after_processed_closing(client, tokens, app, clock, portal):
+    clock[0] = datetime(2026, 10, 23, 8, 25, tzinfo=timezone.utc)  # 02:25 in Mexico City
+    path = '/businesses/business-1'
+    configured = client.patch('/api/v1' + path + '/closing-schedule', headers=tokens['operator'],
+                              json={'autoCloseEnabled': True, 'closeTimeLocal': '02:28'})
+    assert configured.status_code == 200
+    pickup = {'scheduledPickupTime': '2026-10-23T03:04:00-06:00', 'paymentMethod': 'ValeComida'}
+    clock[0] += timedelta(minutes=3)
+    assert buy(client, tokens, **pickup).json()['error']['code'] == 'BUSINESS_CLOSED'
+    assert run_cycle(app.state.db, app.state.settings, clock[0])['closures'] == 1
+    assert buy(client, tokens, **pickup).json()['error']['code'] == 'BUSINESS_CLOSED'
+    clock[0] += timedelta(minutes=4)
+    closed = client.get(portal + path, headers=tokens['operator']).json()
+    assert not closed['isOpen']
+    reopened = client.patch(portal + path + '/status', headers=tokens['operator'],
+                            json={'isOpen': True, 'expectedVersion': closed['version']})
+    assert reopened.status_code == 200 and reopened.json()['isOpen']
+    assert run_cycle(app.state.db, app.state.settings, clock[0])['closures'] == 0
+    assert buy(client, tokens, scheduledPickupTime='2026-10-23T02:35:00-06:00').json()['error']['code'] == 'INVALID_SCHEDULE'
+    assert buy(client, tokens, scheduledPickupTime='2026-10-24T03:04:00-06:00').json()['error']['code'] == 'INVALID_SCHEDULE'
+    result = buy(client, tokens, **pickup)
+    assert result.status_code == 201
+    assert result.json()['scheduledPickupTime'].startswith('2026-10-23T09:04')
+    assert buy(client, tokens).status_code == 201
+    clock[0] = datetime(2026, 10, 24, 8, 10, tzinfo=timezone.utc)
+    cutoff = buy(client, tokens, scheduledPickupTime='2026-10-24T02:28:00-06:00')
+    assert cutoff.status_code == 422 and cutoff.json()['error']['code'] == 'PICKUP_AFTER_CLOSING'
+    clock[0] += timedelta(minutes=18)
+    assert run_cycle(app.state.db, app.state.settings, clock[0])['closures'] == 1
+
+
 def test_not_picked_up_uses_later_scheduled_time_and_never_returns_stock(client, tokens, app, clock):
     order = buy(client, tokens, scheduledPickupTime=(clock[0] + timedelta(hours=1)).isoformat()).json()
     current = ready(client, tokens, order)

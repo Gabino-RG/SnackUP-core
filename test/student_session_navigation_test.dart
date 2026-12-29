@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:snackup/features/auth/auth_gate.dart';
+import 'package:snackup/student/logout_signal.dart';
 import 'package:snackup/student/student_api.dart';
 
 http.Response _json(Object? body, [int status = 200]) => http.Response(
@@ -15,14 +17,16 @@ http.Response _json(Object? body, [int status = 200]) => http.Response(
 );
 
 class _SessionFixture {
-  _SessionFixture() {
+  _SessionFixture({StudentLogoutSignal? signal}) {
     api = StudentApi(
       realtimeEnabled: false,
+      logoutSignal: signal,
       baseUrl: 'http://localhost:8000/api/v1',
       client: MockClient((request) async {
         final path = request.url.path;
         calls.add(path);
         if (path.endsWith('/auth/login')) {
+          if (delayLogin != null) await delayLogin!.future;
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           final second = body['email'] == 'second@example.edu';
           final id = second ? 'student-b' : 'student-a';
@@ -47,6 +51,10 @@ class _SessionFixture {
           if (logoutUnavailable) throw http.ClientException('offline');
           return _json(null, 204);
         }
+        if (path.endsWith('/auth/reset-password')) return _json(null, 204);
+        if (path.endsWith('/auth/refresh') && refresh != null) {
+          return refresh!.future;
+        }
         if (path.endsWith('/auth/options')) {
           return _json({'selfRegistration': false, 'googleEnabled': false});
         }
@@ -66,6 +74,8 @@ class _SessionFixture {
   }
 
   late final StudentApi api;
+  Completer<http.Response>? refresh;
+  Completer<void>? delayLogin;
   final List<String> calls = [];
   bool logoutUnavailable = false;
   final navigator = GlobalKey<NavigatorState>();
@@ -112,7 +122,143 @@ class _SessionFixture {
   }
 }
 
+class _Tabs {
+  final notices = StreamController<void>.broadcast(sync: true);
+  bool pending = false;
+  int sent = 0;
+  late final signal = StudentLogoutSignal(
+    notices.stream,
+    () {
+      sent++;
+      notices.add(null);
+    },
+    () => pending,
+    (value) => pending = value,
+  );
+}
+
 void main() {
+  test('a pending login cannot reopen a session after peer logout', () async {
+    final tabs = _Tabs();
+    addTearDown(tabs.notices.close);
+    final tab = _SessionFixture(signal: tabs.signal);
+    addTearDown(tab.api.dispose);
+    await tab.api.restore();
+    tab.delayLogin = Completer<void>();
+    final signingIn = tab.api.login('first@example.edu', 'test-only');
+    await Future<void>.delayed(Duration.zero);
+    expect(tab.calls.last, '/api/v1/auth/login');
+    tabs.signal.publish();
+    tab.delayLogin!.complete();
+    await expectLater(signingIn, throwsA(isA<ApiException>()));
+    expect(tab.api.signedIn, isFalse);
+    expect(tab.calls, isNot(contains('/api/v1/auth/logout')));
+    await tab.api.login('first@example.edu', 'test-only');
+    expect(tab.api.signedIn, isTrue);
+  });
+
+  testWidgets(
+    'a peer logout removes private routes and dialogs without a second logout',
+    (tester) async {
+      final tabs = _Tabs();
+      addTearDown(tabs.notices.close);
+      final first = _SessionFixture(signal: tabs.signal);
+      final second = _SessionFixture(signal: tabs.signal);
+      addTearDown(second.api.dispose);
+      await first.openPrivateRoute(tester);
+      await second.api.login('first@example.edu', 'test-only');
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.textContaining('SECRET-A')),
+          builder: (_) => const AlertDialog(title: Text('Detalle privado')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await second.api.logout();
+      await tester.pumpAndSettle();
+      first.expectPrivateRouteClosed(tester);
+      expect(find.text('Detalle privado', skipOffstage: false), findsNothing);
+      expect(first.api.signedIn, isFalse);
+      expect(first.calls, isNot(contains('/api/v1/auth/logout')));
+      expect(tabs.sent, 1);
+      expect(tabs.pending, isFalse);
+      expect(find.text('Bienvenido a SnackUP'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'an offline peer logout prevents later restoration until revocation',
+    (tester) async {
+      final tabs = _Tabs();
+      addTearDown(tabs.notices.close);
+      final first = _SessionFixture(signal: tabs.signal);
+      final second = _SessionFixture(signal: tabs.signal)
+        ..logoutUnavailable = true;
+      addTearDown(second.api.dispose);
+      await first.openPrivateRoute(tester);
+      await second.api.login('first@example.edu', 'test-only');
+      await expectLater(second.api.logout(), throwsA(isA<ApiException>()));
+      await tester.pumpAndSettle();
+      first.expectPrivateRouteClosed(tester);
+      expect(tabs.pending, isTrue);
+      final reopened = _SessionFixture(signal: tabs.signal);
+      addTearDown(reopened.api.dispose);
+      await reopened.api.restore();
+      expect(reopened.calls, ['/api/v1/auth/logout']);
+      expect(reopened.api.signedIn, isFalse);
+      expect(tabs.pending, isFalse);
+      expect(tabs.sent, 1);
+    },
+  );
+
+  test(
+    'a late refresh cannot revive a session closed in another tab',
+    () async {
+      final tabs = _Tabs();
+      addTearDown(tabs.notices.close);
+      final tab = _SessionFixture(signal: tabs.signal);
+      await tab.api.login('first@example.edu', 'test-only');
+      tab.refresh = Completer<http.Response>();
+      final restoring = tab.api.restore();
+      await Future<void>.delayed(Duration.zero);
+      expect(tab.calls.last, '/api/v1/auth/refresh');
+      tabs.signal.publish();
+      tab.refresh!.complete(
+        _json({
+          'tokens': {'accessToken': 'late-response'},
+        }),
+      );
+      await restoring;
+      expect(tab.calls, isNot(contains('/api/v1/auth/logout')));
+      expect(tab.api.signedIn, isFalse);
+      expect(tab.api.restoring, isFalse);
+      tab.api.dispose();
+      expect(tabs.notices.hasListener, isFalse);
+    },
+  );
+
+  test(
+    'password reset clears other student tabs after server confirmation',
+    () async {
+      final tabs = _Tabs();
+      addTearDown(tabs.notices.close);
+      final first = _SessionFixture(signal: tabs.signal);
+      final second = _SessionFixture(signal: tabs.signal);
+      addTearDown(first.api.dispose);
+      addTearDown(second.api.dispose);
+      await first.api.login('first@example.edu', 'test-only');
+      await second.api.request(
+        'POST',
+        '/auth/reset-password',
+        authenticated: false,
+        body: {'token': 'test-only'},
+      );
+      expect(first.api.signedIn, isFalse);
+      expect(tabs.sent, 1);
+      expect(first.calls, isNot(contains('/api/v1/auth/logout')));
+    },
+  );
+
   testWidgets('logout removes a private route and its cached student content', (
     tester,
   ) async {

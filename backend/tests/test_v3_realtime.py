@@ -206,6 +206,88 @@ def test_batch_fails_closed_when_authorization_unavailable(client, app, tokens, 
         assert gateway.counters["close_event_auth_error"] == 1
 
 
+def test_student_catalog_notices_on_active_create_and_deactivation_without_explicit_topic(client, app, tokens):
+    from test_v3_admin import business_body
+
+    def notice(ws):
+        client.portal.call(app.state.events.dispatch_once)
+        kind, event = json.loads(packet(ws)[2:])
+        assert kind == event["type"] == "catalog.changed"
+        assert event["topic"] == "catalog" and event["data"] == {}
+        return event["id"]
+
+    with (connected(client, access(tokens, "student")) as student,
+          connected(client, access(tokens, "operator")) as operator,
+          connected(client, access(tokens, "admin")) as admin):
+        # The first shop in an empty catalog has no existing per-shop room.
+        created = client.post("/api/v1/admin/businesses", json=business_body(), headers=tokens["admin"])
+        assert created.status_code == 201
+        created_id = notice(student)
+        bid = created.json()["business"]["id"]
+        rooms = ["business:" + bid, "business:" + bid + ":products"]
+        assert subscribe(student, rooms + ["user:student:orders"])["ok"]
+        assert client.delete("/api/v1/admin/businesses/" + bid, headers=tokens["admin"]).status_code == 204
+        removed_id = notice(student)
+        assert created_id and removed_id and created_id != removed_id
+        assert subscribe(student, rooms, "unsubscribe", 2) == {"ok": True, "topics": ["user:student:orders"]}
+        # ACKs would be preceded by any duplicate or out-of-scope notification.
+        assert subscribe(student, ["user:student:orders"], number=3)["ok"]
+        for ws in (operator, admin):
+            assert subscribe(ws, ["business:business-1"]) == {"ok": True, "topics": ["business:business-1"]}
+
+
+def test_legacy_membership_events_and_unsubscribe_from_inactive_business(client, app, tokens):
+    path = "/api/legacy/v1/admin/businesses"
+    headers = tokens["admin"]
+    body = {"name": "QA", "category": "Comida", "description": "Local", "isActive": True}
+    created = client.post(path, headers=headers, json={**body, "cafeteriaId": "cafeteria", "timezone": "America/Mexico_City"})
+    assert created.status_code == 201
+    bid = created.json()["id"]
+    topic = "business:" + bid
+    with connected(client, access(tokens, "student")) as student:
+        assert subscribe(student, [topic]) == {"ok": True, "topics": [topic]}
+        for version, active in enumerate((True, False, True), start=1):
+            changed = client.patch(path + "/" + bid, headers=headers,
+                                   json={**body, "isActive": active, "expectedVersion": version})
+            assert changed.status_code == 200
+            if not active:
+                assert subscribe(student, [topic], "unsubscribe", 2) == {"ok": True, "topics": []}
+                assert subscribe(student, [topic], number=3)["error"]["code"] == "FORBIDDEN"
+    # Creation, deactivation and reactivation only. Neither a normal edit nor a
+    # rejected stale write generates another catalog-wide refresh.
+    assert client.patch(path + "/" + bid, headers=headers,
+                        json={**body, "isActive": False, "expectedVersion": 1}).status_code == 409
+    with app.state.db.sessions() as db:
+        rows = db.scalars(select(OutboxEvent).where(OutboxEvent.topic == "catalog")).all()
+        assert [(row.event_type, row.data) for row in rows] == [("catalog.changed", {})] * 3
+
+
+def test_catalog_event_redacts_payload_and_revalidates_students_in_one_batch(client, app, tokens):
+    from sqlalchemy import event as sql_event
+    gateway = app.state.socketio_gateway
+    with (connected(client, access(tokens, "student")) as student,
+          connected(client, access(tokens, "other-student")) as revoked):
+        with app.state.db.sessions.begin() as db:
+            db.get(User, "other-student").auth_version += 1
+        queries = []
+
+        def count_reads(_connection, _cursor, statement, *_):
+            if statement.lstrip().upper().startswith("SELECT"):
+                queries.append(statement)
+
+        sql_event.listen(app.state.db.engine, "before_cursor_execute", count_reads)
+        try:
+            client.portal.call(gateway.emit_event, {
+                "id": "catalog-change", "type": "catalog.changed", "topic": "catalog",
+                "data": {"id": "PRIVATE", "ownerId": "PRIVATE", "email": "PRIVATE", "pickupCode": "PRIVATE"}})
+        finally:
+            sql_event.remove(app.state.db.engine, "before_cursor_execute", count_reads)
+        assert len(queries) == 1
+        assert packet(revoked) == "41"
+        kind, event = json.loads(packet(student)[2:])
+        assert kind == "catalog.changed" and event["data"] == {} and "PRIVATE" not in json.dumps(event)
+
+
 def test_periodic_revocation_disconnects_an_idle_connection(client, app, tokens):
     app.state.settings.websocket_revalidate_seconds = 1
     token = access(tokens, "operator")

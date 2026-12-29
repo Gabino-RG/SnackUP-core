@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../notifications/browser_push.dart';
 import 'api_client.dart';
+import 'logout_signal.dart';
 import 'portal_audience.dart';
 
 enum PortalSessionPhase {
@@ -98,11 +99,32 @@ class RestSession extends ChangeNotifier {
     required http.Client client,
     DateTime Function()? now,
     SessionIntentStore? intentStore,
+    LogoutSignal? logoutSignal,
     this.audience,
   }) : rawClient = client,
        api = ApiClient(baseUri: baseUri, client: client),
        intentStore = intentStore ?? MemorySessionIntentStore(),
-       _now = now ?? (() => DateTime.now().toUtc());
+       _now = now ?? (() => DateTime.now().toUtc()) {
+    _logoutSignal =
+        logoutSignal ??
+        LogoutSignal.browser(
+          '${baseUri.toString()}.${audience?.name ?? 'staff'}',
+        );
+    _logoutListener = _logoutSignal.events.listen((_) {
+      if (_disposed ||
+          phase == PortalSessionPhase.signingOut ||
+          phase == PortalSessionPhase.signedOut) {
+        return;
+      }
+      // Drop the entire private Navigator even when the same profile signs
+      // back in elsewhere. Only the initiating tab revokes the shared cookie.
+      invalidate(
+        'La sesión se cerró en otra pestaña. Vuelve a iniciar sesión.',
+      );
+    });
+  }
+  late final LogoutSignal _logoutSignal;
+  late final StreamSubscription<void> _logoutListener;
   final http.Client rawClient;
   final ApiClient api;
   final SessionIntentStore intentStore;
@@ -408,6 +430,7 @@ class RestSession extends ChangeNotifier {
     message = null;
     logoutPending = true;
     _changed();
+    _logoutSignal.publish();
     try {
       // Try to stop local push delivery even when the API is unavailable.
       // A browser error must never prevent server-side session revocation.
@@ -454,6 +477,7 @@ class RestSession extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _logoutListener.cancel();
     _generation++;
     _token = null;
     account = null;

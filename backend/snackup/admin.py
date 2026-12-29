@@ -17,6 +17,7 @@ from .identity import (KITCHEN_SUFFIX, account_identifier, queue_verification,
 from .identity_models import AcademicGroup, AcademicRecord, AccessRequest, Career, User, VerificationToken, audit_event
 from .operations import business_dict
 from .operation_models import Business, Order
+from .realtime import notify_reviews_changed
 
 router = APIRouter()
 
@@ -254,6 +255,12 @@ def list_businesses(page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le=
     return page_result(db, stmt.order_by(Business.name, Business.id), business_dict, page, limit)
 
 
+def notify_catalog_change(db):
+    # A newly visible shop has no subscribers. Tell students to reconcile the
+    # public list once, without broadcasting the owner, shop or account data.
+    emit_event(db, "catalog", "catalog.changed", {})
+
+
 @router.post("/admin/businesses", status_code=201, operation_id="createBusiness")
 def create_business(request: Request, data: dict = Body(...), actor: User = Depends(require_admin),
                     db: Session = Depends(get_db, scope="function")):
@@ -268,6 +275,8 @@ def create_business(request: Request, data: dict = Body(...), actor: User = Depe
                         next_order_number=1, created_at=now, updated_at=now)
     db.add(business)
     db.flush()
+    if business.is_active:
+        notify_catalog_change(db)
     return business_dict(business)
 
 
@@ -287,11 +296,15 @@ def update_business(id: str, request: Request, data: dict = Body(...), actor: Us
         business.is_open = False
     business.name = _nonblank(data["name"], "El nombre")
     business.category, business.description = data["category"].strip(), data["description"].strip()
+    visibility_changed = business.is_active != data["isActive"]
     business.is_active = data["isActive"]
     business.version += 1
     business.updated_at = utcnow()
     db.flush()
-    emit_event(db, f"business:{business.id}", "business.updated", {"businessId": business.id, "version": business.version})
+    if visibility_changed:
+        notify_catalog_change(db)
+    emit_event(db, f"business:{business.id}", "business.updated",
+               {"businessId": business.id, "version": business.version, "isActive": business.is_active})
     return business_dict(business)
 
 
@@ -344,6 +357,7 @@ def save_followup(id: str, data: dict = Body(...), actor: User = Depends(require
                          status=row.status, assignee=row.assignee, note=row.note,
                          version=row.version, updated_at=row.updated_at))
     db.flush()
+    notify_reviews_changed(db)
     return followup_dict(row)
 
 
@@ -391,4 +405,5 @@ def create_review_record(id, data, actor, db, *, minimum=1):
                     comment=comment.strip(), created_at=utcnow())
     db.add(review)
     db.flush()
+    notify_reviews_changed(db)
     return review_dict(review)

@@ -11,6 +11,7 @@ import 'domain/admin_models.dart';
 import 'followup_dialog.dart';
 import 'academic_picker.dart';
 import '../../operations/panel_text.dart';
+import '../../operations/realtime.dart' show ReviewUpdate;
 import 'domain/academic_directory.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class AdminDashboardScreen extends StatefulWidget {
     this.onAccessRequests,
     this.isMaster = false,
     this.autoRefresh = false,
+    this.reviewUpdates,
   });
   final AdminRepository repository;
   final VoidCallback? onSignOut;
@@ -30,6 +32,7 @@ class AdminDashboardScreen extends StatefulWidget {
       onCreateAccount,
       onAccessRequests;
   final bool isMaster, autoRefresh;
+  final Stream<ReviewUpdate> Function()? reviewUpdates;
   @override
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
 }
@@ -49,7 +52,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   FollowupStatus? _statusFilter;
   AdminReferenceData? _references;
   AcademicDirectory _academics = AcademicDirectory(const []);
-  Timer? _refreshTimer;
+  Timer? _refreshTimer, _firstLoad, _reviewTimer;
+  StreamSubscription<ReviewUpdate>? _reviewSubscription;
+  bool _live = false, _reviewsPending = false;
   bool _fetching = false, _visible = true;
   int _loadedPages = 0;
   DateTime? _updatedAt;
@@ -66,6 +71,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           _load(reset: true);
         }
       });
+      final watch = widget.reviewUpdates;
+      if (watch != null) {
+        // Normally subscribe first, then reconcile once. Never hold the first
+        // REST request behind an unavailable websocket.
+        _firstLoad = Timer(
+          const Duration(milliseconds: 500),
+          () => _load(reset: true),
+        );
+        _reviewSubscription = watch().listen(_reviewEvent);
+        return;
+      }
     }
     _load(reset: true);
   }
@@ -74,25 +90,75 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
+    _firstLoad?.cancel();
+    _reviewTimer?.cancel();
+    _reviewSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive) return;
     _visible = state == AppLifecycleState.resumed;
     if (_visible && widget.autoRefresh && mounted) _load(reset: true);
   }
 
-  Future<void> _load({bool reset = false}) async {
-    if (_fetching || (!reset && _error != null)) return;
+  void _reviewEvent(ReviewUpdate event) {
+    if (!mounted) return;
+    if (event == ReviewUpdate.changed) {
+      _queueReviews();
+      return;
+    }
+    final connected = event == ReviewUpdate.connected;
+    if (_live != connected) setState(() => _live = connected);
+    if (_firstLoad?.isActive ?? false) {
+      _load(reset: true);
+    } else if (connected) {
+      // May have missed events between disconnection and subscription ACK.
+      _queueReviews();
+    }
+  }
+
+  void _queueReviews() {
+    _reviewsPending = true;
+    if (!_visible || _fetching || (_reviewTimer?.isActive ?? false)) return;
+    // Multiple notifications, even during pagination, need one follow-up.
+    _reviewTimer = Timer(const Duration(milliseconds: 500), () {
+      if (mounted && _visible && _reviewsPending) {
+        _load(reset: true, reuseReferences: true);
+      }
+    });
+  }
+
+  String get _refreshLabel {
+    if (!widget.autoRefresh) return '';
+    return _live
+        ? ' · Actualización al recibir cambios y cada minuto'
+        : ' · Actualización automática cada minuto';
+  }
+
+  Future<void> _load({bool reset = false, bool reuseReferences = false}) async {
+    if (_fetching) {
+      if (reset) _reviewsPending = true;
+      return;
+    }
+    if (!reset && _error != null) return;
+    if (reset) {
+      _firstLoad?.cancel();
+      _reviewTimer?.cancel();
+      _reviewsPending = false;
+    }
     _fetching = true;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final references = reset && _repository is AdminReferenceSource
+      final references =
+          reset &&
+              (!reuseReferences || _references == null) &&
+              _repository is AdminReferenceSource
           ? await (_repository as AdminReferenceSource).loadReferences()
           : _references;
       final pages = [await _repository.loadNextPage(reset: reset)];
@@ -146,6 +212,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       }
     } finally {
       _fetching = false;
+      if (mounted && _reviewsPending) _queueReviews();
     }
   }
 
@@ -514,6 +581,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   Widget _content(bool wide) {
     final reviews = _filtered;
     final stats = ReviewStatistics(reviews);
+    final batches = _repository is AdminBatchSource
+        ? _repository as AdminBatchSource
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -568,6 +638,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               child: const Text('Reintentar'),
             ),
           ),
+        if (batches != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: FilterChip(
+              label: const Text('Carga ligera · 10 por página'),
+              tooltip:
+                  'Reduce los datos por consulta. Al cambiar, volverás a la primera página.',
+              selected: batches.batchSize == 10,
+              onSelected: _loading
+                  ? null
+                  : (enabled) {
+                      batches.setLightLoading(enabled);
+                      _loadedPages = 0;
+                      _load(reset: true, reuseReferences: true);
+                    },
+            ),
+          ),
         if (_hasMore)
           _notice(
             'Resultados parciales: quedan registros por cargar. Los indicadores y filtros se calculan solo sobre las opiniones cargadas; completa la carga antes de tomar decisiones.',
@@ -575,7 +662,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             PanelPalette.of(context).danger,
             action: TextButton(
               onPressed: _loading || _error != null ? null : () => _load(),
-              child: const Text('Cargar 200 más'),
+              child: Text('Cargar ${batches?.batchSize ?? 200} más'),
             ),
           ),
         if (widget.onManage != null)
@@ -634,7 +721,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 14),
             child: Text(
-              'Datos actualizados: ${_updatedAt!.hour.toString().padLeft(2, '0')}:${_updatedAt!.minute.toString().padLeft(2, '0')}${widget.autoRefresh ? ' · Actualización automática cada minuto' : ''}',
+              'Datos actualizados: ${_updatedAt!.hour.toString().padLeft(2, '0')}:${_updatedAt!.minute.toString().padLeft(2, '0')}$_refreshLabel',
               style: TextStyle(
                 fontSize: 11,
                 color: PanelPalette.of(context).muted,
@@ -686,7 +773,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               child: TextButton(
                 onPressed: () => setState(() => _visibleComments += 15),
                 child: Text(
-                  'Ver más opiniones (${reviews.length - _visibleComments} restantes)',
+                  'Ver más opiniones (${counted(reviews.length - _visibleComments, 'restante', 'restantes')})',
                 ),
               ),
             ),

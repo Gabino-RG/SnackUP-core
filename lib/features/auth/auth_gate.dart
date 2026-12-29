@@ -21,6 +21,7 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> {
   String? _resetToken;
   String? _seenUserId;
+  int? _seenGeneration;
   bool _observedIdentity = false;
   StreamSubscription<Uri>? _authLinks;
   int _resetGeneration = 0;
@@ -73,7 +74,10 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Widget build(BuildContext context) {
     final api = context.watch<StudentApi>();
     final userId = api.user?['id'] as String?;
-    if (_observedIdentity && userId != _seenUserId) {
+    if (_observedIdentity &&
+        (userId != _seenUserId ||
+            (_seenUserId != null &&
+                _seenGeneration != api.sessionGeneration))) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           Navigator.of(
@@ -85,6 +89,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
     _observedIdentity = true;
     _seenUserId = userId;
+    _seenGeneration = api.sessionGeneration;
     if (_resetToken != null) {
       return PasswordResetScreen(
         key: ValueKey('student-reset-$_resetGeneration'),
@@ -100,23 +105,20 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
     if (!api.signedIn) return const LoginScreen();
     if (api.user?['role'] != 'ALUMNO') {
-      return StudentAuthLayout(
-        title: 'Portal de alumnos',
-        subtitle:
-            'Esta cuenta pertenece a otro perfil. Usa el portal de Cocina o Administración de tu equipo.',
-        child: OutlinedButton(
-          onPressed: () async {
-            try {
-              await api.logout();
-            } catch (_) {
-              /* Local session is cleared even when offline. */
-            }
-          },
-          child: const Text('Volver al inicio de sesión'),
-        ),
+      return StudentPortalNotice(
+        otherProfile: true,
+        onReturn: () async {
+          try {
+            await api.logout();
+          } catch (_) {
+            /* Local session is cleared even when offline. */
+          }
+        },
       );
     }
-    return UserDashboardScreen(key: ValueKey(api.user!['id']));
+    return UserDashboardScreen(
+      key: ValueKey((api.user!['id'], api.sessionGeneration)),
+    );
   }
 }
 

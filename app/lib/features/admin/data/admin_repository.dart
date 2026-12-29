@@ -21,6 +21,11 @@ abstract class AdminRepository {
   Future<AdminFollowup> saveFollowup(AdminFollowup followup);
 }
 
+/// REST dashboards can request smaller batches on slow connections.
+abstract interface class AdminBatchSource {
+  int get batchSize;
+  void setLightLoading(bool enabled);
+}
 
 class AdminDataException implements Exception {
   const AdminDataException(this.message, {this.code = 'ADMIN_ERROR'});

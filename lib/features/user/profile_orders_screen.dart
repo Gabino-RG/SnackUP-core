@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:snackup/student/student_api.dart';
+import 'package:snackup/student/student_refresh.dart';
 import 'package:snackup/student/student_widgets.dart';
 import 'package:snackup/student/push_notifications.dart';
 import 'package:snackup/theme/student_colors.dart';
@@ -49,12 +50,28 @@ class _ProfileData {
     this.businessNames,
     this.historyPages,
   );
+
+  // History uses offsets. Changed fields on the same orders do not move the
+  // next page, but inserted, removed or reordered IDs can shift its boundary.
+  bool sameHistoryWindow(_ProfileData next) {
+    if (user['id'] != next.user['id'] ||
+        historyPages != next.historyPages ||
+        history.length != next.history.length) {
+      return false;
+    }
+    for (var i = 0; i < history.length; i++) {
+      if (history[i]['id'] != next.history[i]['id']) return false;
+    }
+    return true;
+  }
 }
 
 class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     with SingleTickerProviderStateMixin {
+  final _refreshIndicator = GlobalKey<RefreshIndicatorState>();
+  // Orders has three visible tabs. Profile is a separate dashboard destination.
   late final TabController _tabs = TabController(
-    length: 4,
+    length: widget.initialTab < 2 ? 3 : 4,
     vsync: this,
     initialIndex: widget.initialTab,
   );
@@ -65,12 +82,14 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   int _generation = 0;
   Future<_ProfileData>? _future;
   final List<Map<String, dynamic>> _extraHistory = [];
+  PageStorageKey<Object> _historyKey = PageStorageKey(Object());
   int _historyPage = 1;
   bool _loadingMore = false;
   Object? _moreError;
   String? _busy;
   Object? _actionError;
   _ProfileData? _profileData;
+  bool _stale = false;
   bool _profileLoading = false;
   Future<_ProfileData>? _favoritesLoading;
   bool _favoritesAgain = false;
@@ -101,13 +120,18 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
       _favoritesAgain = true;
       return;
     }
+    // A favorites-only response cannot confirm previously stale order states.
+    if (_stale) {
+      _future = _load();
+      return;
+    }
     _favoritesRetry?.cancel();
     _favoritesAgain = false;
     final data = _profileData!;
     final generation = _generation;
     final session = api.sessionGeneration;
     late Future<_ProfileData> operation;
-    operation = () async {
+    operation = _withFallback(() async {
       _requireOwner();
       final favorites = await api.getAll('/users/me/favorites');
       _requireOwner();
@@ -126,7 +150,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
         data.businessNames,
         data.historyPages,
       );
-    }();
+    }());
     _future = _favoritesLoading = operation;
     void settled() {
       if (!identical(_favoritesLoading, operation)) return;
@@ -161,6 +185,13 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     });
   }
 
+  void _resetHistory() {
+    _extraHistory.clear();
+    _historyPage = 1;
+    _moreError = null;
+    _historyKey = PageStorageKey(Object());
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -169,12 +200,15 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     if (!identical(_api, api) || _sessionGeneration != api.sessionGeneration) {
       _future = null;
       _profileData = null;
+      _stale = false;
       _profileLoading = false;
       _favoritesLoading = null;
       _favoritesAgain = false;
       _favoritesRetry?.cancel();
       _generation++;
-      _extraHistory.clear();
+      _resetHistory();
+      _loadingMore = false;
+      _actionError = null;
       _revision = _catalogRevision = _businessRevision = -1;
       _sessionGeneration = api.sessionGeneration;
       _api = api;
@@ -196,11 +230,44 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     _revision = api.revision;
     _catalogRevision = api.catalogRevision;
     _businessRevision = api.businessRevision;
-    final operation = _fetchProfile();
+    final operation = _withFallback(_fetchProfile());
     // A newer revision may replace this future before FutureBuilder attaches.
     // Observe errors immediately, keeping the original future for the UI.
     operation.ignore();
     return operation;
+  }
+
+  bool get _sameSession =>
+      _ownerId != null &&
+      _api?.user?['id'] == _ownerId &&
+      _api?.sessionGeneration == _sessionGeneration;
+
+  // Keep only this view's last successful read. Writes and order detail must
+  // still go through the server, even when the lists are available offline.
+  Future<_ProfileData> _withFallback(Future<_ProfileData> request) async {
+    final generation = _generation;
+    try {
+      return await request;
+    } catch (error) {
+      if (!mounted || generation != _generation) rethrow;
+      final previous = _profileData;
+      if (_sameSession &&
+          previous != null &&
+          previous.user['id'] == _ownerId &&
+          error is ApiException &&
+          (error.code == 'NETWORK_ERROR' ||
+              error.code == 'REQUEST_TIMEOUT' ||
+              error.status == 408 ||
+              error.status == 429 ||
+              error.status >= 500)) {
+        _stale = true;
+        return previous;
+      }
+      _stale = false;
+      _profileData = null;
+      _resetHistory();
+      rethrow;
+    }
   }
 
   Future<_ProfileData> _fetchProfile() async {
@@ -210,10 +277,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     _favoritesLoading = null;
     final generation = ++_generation;
     _profileLoading = true;
-    _historyPage = 1;
-    _extraHistory.clear();
     _loadingMore = false;
-    _moreError = null;
     try {
       final results = await Future.wait<dynamic>([
         _api!.getAll('/users/me/orders/active'),
@@ -230,7 +294,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
       if (generation != _generation) {
         throw const ApiException(401, 'SESSION_CHANGED', 'La sesión cambió.');
       }
-      return _profileData = _ProfileData(
+      final data = _ProfileData(
         results[0] as List<Map<String, dynamic>>,
         _pageRows(history),
         results[2] as List<Map<String, dynamic>>,
@@ -241,6 +305,12 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
         },
         ((history['pagination'] as Map)['totalPages'] as num).toInt(),
       );
+      if (data.user['id'] != _ownerId) {
+        throw const ApiException(401, 'SESSION_CHANGED', 'La sesión cambió.');
+      }
+      if (_profileData?.sameHistoryWindow(data) != true) _resetHistory();
+      _stale = false;
+      return _profileData = data;
     } finally {
       if (mounted && generation == _generation) {
         _profileLoading = false;
@@ -258,7 +328,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   }
 
   void _requireOwner() {
-    if (_ownerId == null || _api!.user?['id'] != _ownerId) {
+    if (!_sameSession) {
       throw const ApiException(
         401,
         'SESSION_CHANGED',
@@ -276,7 +346,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
   }
 
   Future<void> _more() async {
-    if (_loadingMore) return;
+    if (_loadingMore || _profileLoading) return;
     final generation = _generation;
     setState(() {
       _loadingMore = true;
@@ -289,6 +359,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
         query: {'page': (_historyPage + 1).toString(), 'limit': '20'},
       );
       if (!mounted || generation != _generation) return;
+      _requireOwner();
       setState(() {
         _extraHistory.addAll(_pageRows(page));
         _historyPage++;
@@ -931,7 +1002,8 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     ),
   );
 
-  Widget _list(List<Widget> children) => ListView(
+  Widget _list(List<Widget> children, {Key? key}) => ListView(
+    key: key,
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
     physics: const AlwaysScrollableScrollPhysics(),
     children: children,
@@ -1183,6 +1255,19 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                   : 'Mis pedidos',
             ),
       automaticallyImplyLeading: !widget.embedded,
+      actions: [
+        IconButton(
+          tooltip: switch (widget.initialTab) {
+            2 => 'Actualizar favoritos',
+            3 => 'Actualizar perfil',
+            _ => 'Actualizar pedidos',
+          },
+          onPressed: _busy != null || _loadingMore
+              ? null
+              : () => _refreshIndicator.currentState?.show(),
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       backgroundColor: widget.initialTab < 2
           ? AppColors.background
           : AppColors.componentBase,
@@ -1210,7 +1295,10 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
     ),
     body: Column(
       children: [
-        if (_busy != null) const LinearProgressIndicator(),
+        if (_busy != null)
+          const LinearProgressIndicator()
+        else
+          const SizedBox.shrink(),
         if (_actionError != null)
           Material(
             color: AppColors.error.withValues(alpha: .08),
@@ -1227,9 +1315,17 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                 ],
               ),
             ),
-          ),
+          )
+        else
+          const SizedBox.shrink(),
         Expanded(
-          child: RefreshIndicator(
+          child: StudentRefresh(
+            indicatorKey: _refreshIndicator,
+            // The inner list crosses TabBarView's horizontal viewport. A
+            // load-error list is a direct child without that extra viewport.
+            notificationPredicate: (notification) =>
+                notification.metrics.axis == Axis.vertical &&
+                notification.depth <= 1,
             onRefresh: () async {
               final next = _load();
               setState(() {
@@ -1256,7 +1352,7 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                   return const Center(child: CircularProgressIndicator());
                 }
                 final data = snapshot.data!;
-                if (data.user['id'] != _api!.user?['id']) {
+                if (!_sameSession || data.user['id'] != _ownerId) {
                   return const Center(
                     child: Text(
                       'Tu sesión cambió. Vuelve a abrir tus pedidos.',
@@ -1269,8 +1365,43 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                 }.values.toList();
                 return Column(
                   children: [
+                    if (_stale)
+                      Semantics(
+                        liveRegion: true,
+                        child: Material(
+                          color: AppColors.error.withValues(alpha: .08),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'No se pudo actualizar. Los datos de la última consulta pueden haber cambiado.',
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed:
+                                      _profileLoading ||
+                                          _loadingMore ||
+                                          _busy != null
+                                      ? null
+                                      : _reload,
+                                  child: const Text('Reintentar'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      const SizedBox.shrink(),
                     if (snapshot.connectionState == ConnectionState.waiting)
-                      const LinearProgressIndicator(),
+                      const LinearProgressIndicator()
+                    else
+                      const SizedBox.shrink(),
                     Expanded(
                       child: TabBarView(
                         controller: _tabs,
@@ -1305,7 +1436,9 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                                   vertical: 16,
                                 ),
                                 child: OutlinedButton(
-                                  onPressed: _loadingMore ? null : _more,
+                                  onPressed: _loadingMore || _profileLoading
+                                      ? null
+                                      : _more,
                                   child: Text(
                                     _loadingMore
                                         ? 'Cargando…'
@@ -1313,9 +1446,9 @@ class _ProfileOrdersScreenState extends State<ProfileOrdersScreen>
                                   ),
                                 ),
                               ),
-                          ]),
+                          ], key: _historyKey),
                           _favorites(data),
-                          _profile(data),
+                          if (_tabs.length == 4) _profile(data),
                         ],
                       ),
                     ),

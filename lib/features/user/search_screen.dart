@@ -201,7 +201,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                 ? Padding(
                                     padding: const EdgeInsets.only(bottom: 14),
                                     child: Text(
-                                      '${products.length} resultados para “$_query”',
+                                      products.length == 1
+                                          ? '1 resultado para “$_query”'
+                                          : '${products.length} resultados para “$_query”',
                                       style: AppText.notes,
                                     ),
                                   )

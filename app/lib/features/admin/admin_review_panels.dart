@@ -280,7 +280,7 @@ class LocalRatingsCard extends StatelessWidget {
     final percent = 100 * count / total;
     return Semantics(
       label:
-          '$star estrellas: ${counted(count, 'valoración', 'valoraciones')}, ${percent.toStringAsFixed(0)} por ciento',
+          '${counted(star, 'estrella', 'estrellas')}: ${counted(count, 'valoración', 'valoraciones')}, ${percent.toStringAsFixed(0)} por ciento',
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),

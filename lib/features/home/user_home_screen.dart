@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:snackup/student/catalog_snapshot.dart';
 import 'package:snackup/student/student_api.dart';
+import 'package:snackup/student/student_refresh.dart';
+import 'package:snackup/student/student_view_sync.dart';
 import 'package:snackup/student/student_widgets.dart';
 import 'package:snackup/theme/student_colors.dart';
 import 'package:snackup/theme/student_text.dart';
@@ -9,6 +12,8 @@ import '../user/menu_screen.dart';
 import '../user/product_detail_screen.dart';
 import '../user/search_screen.dart';
 
+typedef _CatalogRows = List<Map<String, dynamic>>;
+
 class UserHomeScreen extends StatefulWidget {
   const UserHomeScreen({super.key});
 
@@ -16,12 +21,16 @@ class UserHomeScreen extends StatefulWidget {
   State<UserHomeScreen> createState() => _UserHomeScreenState();
 }
 
-class _UserHomeScreenState extends State<UserHomeScreen> {
+class _UserHomeScreenState extends State<UserHomeScreen>
+    with StudentViewSync<UserHomeScreen> {
+  final _refreshIndicator = GlobalKey<RefreshIndicatorState>();
   StudentApi? _api;
   int _catalogRevision = -1, _businessRevision = -1;
   int _sessionGeneration = -1;
-  Future<List<Map<String, dynamic>>>? _featured;
-  Future<List<Map<String, dynamic>>>? _businesses;
+  final _featuredReader = CatalogReader<_CatalogRows>();
+  final _businessReader = CatalogReader<_CatalogRows>();
+  Future<CatalogSnapshot<_CatalogRows>>? _featured;
+  Future<CatalogSnapshot<_CatalogRows>>? _businesses;
 
   @override
   void didChangeDependencies() {
@@ -33,22 +42,24 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
       _api = api;
       _sessionGeneration = api.sessionGeneration;
       _catalogRevision = _businessRevision = -1;
+      _featuredReader.clear();
+      _businessReader.clear();
       _featured = _businesses = null;
     }
     if (ModalRoute.of(context)?.isCurrent == false) return;
     if (_catalogRevision != api.catalogRevision) {
       _catalogRevision = api.catalogRevision;
-      _featured = api.getAll('/products/featured');
+      _featured = _featuredReader.read(api.getAll('/products/featured'));
     }
     if (_businessRevision != api.businessRevision) {
       _businessRevision = api.businessRevision;
-      _businesses = api.getAll('/businesses');
+      _businesses = _businessReader.read(api.getAll('/businesses'));
     }
   }
 
   void _load() {
-    _featured = _api!.getAll('/products/featured');
-    _businesses = _api!.getAll('/businesses');
+    _featured = _featuredReader.read(_api!.getAll('/products/featured'));
+    _businesses = _businessReader.read(_api!.getAll('/businesses'));
   }
 
   Future<void> _reload() async {
@@ -68,7 +79,8 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
     final name = user?['displayName']?.toString().trim();
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: RefreshIndicator(
+      body: StudentRefresh(
+        indicatorKey: _refreshIndicator,
         onRefresh: _reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -122,6 +134,11 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Actualizar catálogo',
+                        onPressed: () => _refreshIndicator.currentState?.show(),
+                        icon: const Icon(Icons.refresh),
                       ),
                     ],
                   ),
@@ -183,7 +200,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                         AppColors.accent,
                       ),
                       const SizedBox(height: 14),
-                      FutureBuilder<List<Map<String, dynamic>>>(
+                      FutureBuilder<CatalogSnapshot<_CatalogRows>>(
                         key: ValueKey(
                           Object.hash(
                             'featured',
@@ -208,32 +225,38 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                               onRetry: _reload,
                             );
                           }
-                          final products = snapshot.data!;
-                          if (products.isEmpty) {
-                            return const CatalogEmpty(
-                              icon: Icons.local_offer_outlined,
-                              title: 'Pronto habrá más destacados',
-                              message:
-                                  'Mientras tanto, explora los menús de tus cafeterías.',
-                            );
-                          }
-                          return SizedBox(
-                            height: 230,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) =>
-                                  ListView.separated(
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: products.length,
-                                    separatorBuilder: (_, _) =>
-                                        const SizedBox(width: 14),
-                                    itemBuilder: (context, index) => SizedBox(
-                                      width: constraints.maxWidth < 380
-                                          ? constraints.maxWidth
-                                          : 340,
-                                      child: _featuredCard(products[index]),
+                          final products = snapshot.requireData.data;
+                          return _section(
+                            snapshot,
+                            products.isEmpty
+                                ? const CatalogEmpty(
+                                    icon: Icons.local_offer_outlined,
+                                    title: 'Pronto habrá más destacados',
+                                    message:
+                                        'Mientras tanto, explora los menús de tus cafeterías.',
+                                  )
+                                : SizedBox(
+                                    height: 230,
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) =>
+                                          ListView.separated(
+                                            scrollDirection: Axis.horizontal,
+                                            itemCount: products.length,
+                                            separatorBuilder: (_, _) =>
+                                                const SizedBox(width: 14),
+                                            itemBuilder: (context, index) =>
+                                                SizedBox(
+                                                  width:
+                                                      constraints.maxWidth < 380
+                                                      ? constraints.maxWidth
+                                                      : 340,
+                                                  child: _featuredCard(
+                                                    products[index],
+                                                  ),
+                                                ),
+                                          ),
                                     ),
                                   ),
-                            ),
                           );
                         },
                       ),
@@ -244,7 +267,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                         AppColors.primary,
                       ),
                       const SizedBox(height: 14),
-                      FutureBuilder<List<Map<String, dynamic>>>(
+                      FutureBuilder<CatalogSnapshot<_CatalogRows>>(
                         key: ValueKey(
                           Object.hash(
                             'businesses',
@@ -269,22 +292,26 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                               onRetry: _reload,
                             );
                           }
-                          final businesses = [...snapshot.data!];
+                          final businesses = [...snapshot.requireData.data];
                           businesses.sort(
                             (a, b) => (b['isOpen'] == true ? 1 : 0).compareTo(
                               a['isOpen'] == true ? 1 : 0,
                             ),
                           );
-                          if (businesses.isEmpty) {
-                            return const CatalogEmpty(
-                              icon: Icons.storefront_outlined,
-                              title: 'Aún no hay cafeterías',
-                              message:
-                                  'Los locales publicados aparecerán aquí.',
-                            );
-                          }
-                          return Column(
-                            children: businesses.map(_businessCard).toList(),
+                          return _section(
+                            snapshot,
+                            businesses.isEmpty
+                                ? const CatalogEmpty(
+                                    icon: Icons.storefront_outlined,
+                                    title: 'Aún no hay cafeterías',
+                                    message:
+                                        'Los locales publicados aparecerán aquí.',
+                                  )
+                                : Column(
+                                    children: businesses
+                                        .map(_businessCard)
+                                        .toList(),
+                                  ),
                           );
                         },
                       ),
@@ -298,6 +325,22 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
       ),
     );
   }
+
+  Widget _section(
+    AsyncSnapshot<CatalogSnapshot<_CatalogRows>> snapshot,
+    Widget child,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (snapshot.requireData.stale)
+        CatalogWarning(
+          onRetry: snapshot.connectionState == ConnectionState.waiting
+              ? null
+              : _reload,
+        ),
+      child,
+    ],
+  );
 
   Widget _heading(String title, IconData icon, Color color) => Row(
     children: [

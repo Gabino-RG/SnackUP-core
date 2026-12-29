@@ -42,17 +42,24 @@ class ProductImage extends StatelessWidget {
 }
 
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key, required this.businessId, required this.repository, this.onSignOut});
+  const CatalogScreen({
+    super.key,
+    required this.businessId,
+    required this.repository,
+    this.updates,
+  });
   final String businessId;
   final CatalogRepository repository;
-  final VoidCallback? onSignOut;
+  final Stream<void>? updates;
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
   final _search = TextEditingController();
-  Timer? _debounce;
+  Timer? _debounce, _refreshTimer;
+  StreamSubscription<void>? _updates;
+  bool _reading = false, _refreshPending = false, _editing = false;
   CatalogPage? _data;
   Object? _error;
   bool _loading = true;
@@ -61,30 +68,71 @@ class _CatalogScreenState extends State<CatalogScreen> {
   final _busy = <String>{};
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _listen();
+    _load();
+  }
+
+  void _listen() {
+    _updates?.cancel();
+    _updates = widget.updates?.listen((_) => _queueRefresh());
+  }
+
   @override
   void didUpdateWidget(CatalogScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.updates != widget.updates) _listen();
     if (oldWidget.businessId != widget.businessId || oldWidget.repository != widget.repository) {
       _debounce?.cancel(); _search.clear(); _page = 1; _available = null; _load();
     }
   }
   @override
-  void dispose() { _debounce?.cancel(); _search.dispose(); super.dispose(); }
+  void dispose() {
+    _updates?.cancel();
+    _refreshTimer?.cancel();
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
 
-  Future<void> _load() async {
+  bool get _canRefresh =>
+      !_reading && !_editing && _busy.isEmpty && !(_debounce?.isActive ?? false);
+
+  void _queueRefresh() {
+    if (!mounted) return;
+    _refreshPending = true;
+    if (!_canRefresh || (_refreshTimer?.isActive ?? false)) return;
+    // A burst of stock updates needs one read, even when events never stop.
+    // While editing, defer the read and never replace the editor's draft.
+    _refreshTimer = Timer(const Duration(milliseconds: 750), () {
+      if (mounted && _refreshPending && _canRefresh) _load(background: true);
+    });
+  }
+
+  Future<void> _load({bool background = false}) async {
+    _refreshTimer?.cancel();
+    _refreshPending = false;
+    _reading = true;
     final revision = ++_revision;
-    setState(() { _loading = true; _error = null; });
+    if (!background) setState(() { _loading = true; _error = null; });
     try {
       final data = await widget.repository.list(widget.businessId,
         query: CatalogQuery(page: _page, search: _search.text, available: _available));
       if (!mounted || revision != _revision) return;
-      setState(() { _data = data; _page = data.page; _loading = false; });
-      if (data.items.isEmpty && _page > 1) {
-        _page--; await _load();
+      if (data.items.isEmpty && data.page > 1) {
+        _page = data.totalPages.clamp(1, data.page - 1);
+        await _load(background: background);
+        return;
       }
+      setState(() { _data = data; _page = data.page; _loading = false; _error = null; });
     } catch (error) {
       if (mounted && revision == _revision) setState(() { _error = error; _loading = false; });
+    } finally {
+      if (mounted && revision == _revision) {
+        _reading = false;
+        if (_refreshPending) _queueRefresh();
+      }
     }
   }
 
@@ -93,13 +141,26 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Future<void> _edit([CatalogProduct? product]) async {
+    _editing = true;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => CatalogEditorScreen(
         repository: widget.repository, businessId: widget.businessId, productId: product?.id),
     ));
-    if (saved == true && mounted) {
-      _message('Catálogo actualizado.');
+    if (!mounted) return;
+    _editing = false;
+    if (saved == true) _message('Catálogo actualizado.');
+    if (saved == true || _refreshPending || (product != null && widget.updates != null)) {
+      await _afterEdit();
+    }
+  }
+
+  Future<void> _afterEdit() async {
+    if (widget.updates == null) {
       await _load();
+    } else {
+      // Combine the write's REST response and its realtime echo.
+      setState(() => _loading = true);
+      _queueRefresh();
     }
   }
 
@@ -121,7 +182,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     } catch (error) {
       _message(catalogMessage(error));
     } finally {
-      if (mounted) { setState(() => _busy.remove(product.id)); await _load(); }
+      if (mounted) { setState(() => _busy.remove(product.id)); await _afterEdit(); }
     }
   }
 
@@ -139,8 +200,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       actions: [IconButton(
         tooltip: 'Actualizar catálogo', onPressed: _loading ? null : _load,
         icon: const Icon(Icons.refresh),
-      ), if (widget.onSignOut != null) IconButton(
-        tooltip: 'Cerrar sesión', onPressed: widget.onSignOut, icon: const Icon(Icons.logout),
       )],
     ),
     body: Column(children: [

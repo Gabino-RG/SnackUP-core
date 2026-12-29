@@ -15,13 +15,20 @@ from redis import Redis
 from redis.asyncio import Redis as AsyncRedis
 from sqlalchemy import or_, select
 
-from .db import OutboxEvent, utcnow
+from .db import OutboxEvent, emit_event, utcnow
 from .errors import ApiError
 from .portal_scope import expected_origin, portal_for, require_browser_entry, require_role_for_portal
 
 router = APIRouter()
 log = logging.getLogger('snackup.events')
 CHANNEL = 'snackup:events:v1'
+REVIEWS_TOPIC = 'admin:reviews'
+REVIEWS_CHANGED = 'reviews.changed'
+
+
+def notify_reviews_changed(db):
+    # Committed with the review or follow-up. The panel reloads authorized data over REST.
+    emit_event(db, REVIEWS_TOPIC, REVIEWS_CHANGED, {})
 
 
 class EventBridge:
@@ -44,8 +51,26 @@ class EventBridge:
         self.listeners.discard(listener)
 
     def broadcast(self, event):
+        if event.get('topic') == REVIEWS_TOPIC or event.get('type') == REVIEWS_CHANGED:
+            # Reject misrouted events and never forward raw broker fields to the panel.
+            event_id = event.get('id')
+            if (event.get('topic') != REVIEWS_TOPIC or event.get('type') != REVIEWS_CHANGED
+                    or not isinstance(event_id, str) or not event_id):
+                return
+            event = {'id': event_id, 'topic': REVIEWS_TOPIC, 'type': REVIEWS_CHANGED, 'data': {}}
         for listener in tuple(self.listeners):
             listener(event)
+        if event.get('type') == 'product.updated':
+            # Socket.IO keeps the original catalog topic above. A native kitchen
+            # connection already owns its business room and reloads over REST.
+            data = event.get('data')
+            business_id = data.get('businessId') if isinstance(data, dict) else None
+            event_id = event.get('id')
+            if (not isinstance(business_id, str) or not business_id or ':' in business_id
+                    or event.get('topic') != f'business:{business_id}:products'
+                    or not isinstance(event_id, str) or not event_id):
+                return
+            event = {'id': event_id, 'type': 'product.updated', 'topic': f'business:{business_id}', 'data': {}}
         for queue, topics in list(self.clients.items()):
             if event.get('topic') in topics:
                 try:
@@ -164,6 +189,9 @@ def socket_identity(app, token, portal=None, origin=None):
             return {f'business:{user.business_id}:orders', f'business:{user.business_id}'}
         if user.role == 'user':
             return {f'user:{user.id}:orders'}
+        if (user.role == 'admin' and portal == 'administracion'
+                and origin and origin == app.state.settings.administration_public_origin):
+            return {REVIEWS_TOPIC}
         raise ApiError(403, 'FORBIDDEN', 'El perfil no puede suscribirse a estos eventos.')
 
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from .admin import _lock_admins
+from .admin import _lock_admins, notify_catalog_change
 from .auth import current_user, hash_password, require_admin, revoke_user_sessions
 from .common import page_result, require, version_check
 from .db import emit_event, get_db, new_id, utcnow
@@ -174,6 +174,7 @@ def create_business(request: Request, data: CreateBusinessInput, actor: User = D
     audit_event(db, actor.id, "business.provisioned", "business", business.id, {"kitchenUserId": user.id})
     audit_event(db, actor.id, "kitchen.provisioned", "user", user.id, {"businessId": business.id})
     emit_event(db, "admin", "business.created", {"businessId": business.id, "version": business.version})
+    notify_catalog_change(db)
     return {"business": business_response(business, db), "user": serialize_v3_user(user, db)}
 
 
@@ -239,7 +240,9 @@ def deactivate_business(id: str, request: Request, data: VersionInput | None = B
         from .push import detach_devices_for_families
         detach_devices_for_families(db, families)
         audit_event(db, actor.id, "business.deactivated", "business", business.id)
-        emit_event(db, f"business:{business.id}", "business.updated", {"businessId": business.id, "version": business.version})
+        notify_catalog_change(db)
+        emit_event(db, f"business:{business.id}", "business.updated",
+                   {"businessId": business.id, "version": business.version, "isActive": False})
     return Response(status_code=204)
 
 

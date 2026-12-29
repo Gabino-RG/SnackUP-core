@@ -128,15 +128,14 @@ class RateProductScreen extends StatefulWidget {
 }
 
 class _RateProductScreenState extends State<RateProductScreen> {
-  final _comment = TextEditingController();
   final _reviewed = <String>{};
   final _drafts = <String, ({int? rating, String comment})>{};
   StudentApi? _api;
   String? _owner;
   int _revision = -1;
+  int _session = -1;
   Future<Map<String, dynamic>>? _future;
   String? _product;
-  int? _rating;
   bool _busy = false;
   Object? _error;
   String? _notice;
@@ -167,19 +166,37 @@ class _RateProductScreenState extends State<RateProductScreen> {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
     _owner ??= api.user?['id'] as String?;
-    if (_owner != api.user?['id']) {
-      _drafts.clear();
-      _reviewed.clear();
-      _product = null;
-      _rating = null;
-      _comment.clear();
-      _notice = null;
+    if (_owner != api.user?['id'] ||
+        _api != api ||
+        _session != api.sessionGeneration) {
+      _resetForm();
+      _session = api.sessionGeneration;
     }
     if (api != _api || api.revision != _revision) {
       _api = api;
       _revision = api.revision;
       _future = _load();
     }
+  }
+
+  @override
+  void didUpdateWidget(covariant RateProductScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.orderId != widget.orderId) {
+      _resetForm();
+      _revision = _api!.revision;
+      _future = _load();
+    }
+  }
+
+  void _resetForm() {
+    _drafts.clear();
+    _reviewed.clear();
+    _product = null;
+    _notice = null;
+    _error = null;
+    _busy = false;
+    _revision = -1;
   }
 
   void _reload() => setState(() {
@@ -190,31 +207,32 @@ class _RateProductScreenState extends State<RateProductScreen> {
     _reviewed.add(product);
     _drafts.remove(product);
     _product = null;
-    _rating = null;
-    _comment.clear();
     _notice = notice;
   }
 
   void _selectProduct(String? product) {
     if (_busy || product == _product) return;
     setState(() {
-      if (_product != null) {
-        _drafts[_product!] = (rating: _rating, comment: _comment.text);
-      }
       _product = product;
-      final draft = _drafts[product];
-      _rating = draft?.rating;
-      _comment.text = draft?.comment ?? '';
       _error = null;
       _notice = null;
     });
   }
 
-  Future<void> _save() async {
-    if (_busy || _product == null || _rating == null) return;
-    final product = _product!;
-    final rating = _rating!;
-    final comment = _comment.text.trim();
+  Future<void> _save(String product) async {
+    final draft = _drafts[product];
+    if (_busy || draft == null || draft.rating == null) return;
+    final rating = draft.rating!;
+    final comment = draft.comment.trim();
+    final id = widget.orderId;
+    final api = _api!;
+    final session = _session;
+    bool current() =>
+        mounted &&
+        widget.orderId == id &&
+        identical(api, _api) &&
+        session == api.sessionGeneration &&
+        _owner == api.user?['id'];
     setState(() {
       _busy = true;
       _error = null;
@@ -222,6 +240,7 @@ class _RateProductScreenState extends State<RateProductScreen> {
     });
     try {
       final order = await _load();
+      if (!current()) return;
       if (order['status'] != 'completed') {
         throw const ApiException(
           409,
@@ -238,16 +257,16 @@ class _RateProductScreenState extends State<RateProductScreen> {
           'El platillo no pertenece a este pedido.',
         );
       }
-      await _api!.request(
+      await api.request(
         'POST',
-        '/orders/${Uri.encodeComponent(widget.orderId)}/reviews',
+        '/orders/${Uri.encodeComponent(id)}/reviews',
         body: {
           'reviews': [
             {'productId': product, 'rating': rating, 'comment': comment},
           ],
         },
       );
-      if (mounted && _owner == _api!.user?['id']) {
+      if (current()) {
         setState(
           () => _done(
             product,
@@ -256,7 +275,7 @@ class _RateProductScreenState extends State<RateProductScreen> {
         );
       }
     } catch (error) {
-      if (mounted && _owner == _api!.user?['id']) {
+      if (current()) {
         setState(() {
           if (error is ApiException && error.code == 'REVIEW_EXISTS') {
             _done(
@@ -270,7 +289,7 @@ class _RateProductScreenState extends State<RateProductScreen> {
         _reload();
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (current()) setState(() => _busy = false);
     }
   }
 
@@ -295,7 +314,14 @@ class _RateProductScreenState extends State<RateProductScreen> {
         items[item['productId'] as String] = item['name'] as String;
       }
     }
-    final selection = items.containsKey(_product) ? _product : null;
+    // Repeated rows for the same dish represent one review. The last
+    // unreviewed dish is selected even when a different review just closed.
+    final selection = items.length == 1
+        ? items.keys.single
+        : items.containsKey(_product)
+        ? _product
+        : null;
+    final draft = _drafts[selection];
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -344,7 +370,11 @@ class _RateProductScreenState extends State<RateProductScreen> {
                     onChanged: _busy ? null : _selectProduct,
                   ),
                   const SizedBox(height: 20),
-                  const Text('Calificación de 0 a 5 estrellas'),
+                  Text(
+                    selection == null
+                        ? 'Elige un platillo para calificarlo.'
+                        : 'Calificación de 0 a 5 estrellas',
+                  ),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -354,17 +384,31 @@ class _RateProductScreenState extends State<RateProductScreen> {
                       (value) => ChoiceChip(
                         key: ValueKey('product-rating-$value'),
                         label: StudentRatingLabel('$value'),
-                        selected: _rating == value,
-                        onSelected: _busy
+                        selected: draft?.rating == value,
+                        onSelected: _busy || selection == null
                             ? null
-                            : (_) => setState(() => _rating = value),
+                            : (_) => setState(() {
+                                _drafts[selection] = (
+                                  rating: value,
+                                  comment: _drafts[selection]?.comment ?? '',
+                                );
+                              }),
                       ),
                     ),
                   ),
                   const SizedBox(height: 20),
-                  TextField(
-                    controller: _comment,
-                    enabled: !_busy,
+                  TextFormField(
+                    key: ValueKey((_session, widget.orderId, selection)),
+                    initialValue: draft?.comment ?? '',
+                    enabled: !_busy && selection != null,
+                    onChanged: selection == null
+                        ? null
+                        : (value) {
+                            _drafts[selection] = (
+                              rating: _drafts[selection]?.rating,
+                              comment: value,
+                            );
+                          },
                     maxLength: 2000,
                     maxLines: 4,
                     decoration: const InputDecoration(
@@ -378,9 +422,10 @@ class _RateProductScreenState extends State<RateProductScreen> {
                     ),
                   FilledButton(
                     key: const ValueKey('submit-product-review'),
-                    onPressed: _busy || selection == null || _rating == null
+                    onPressed:
+                        _busy || selection == null || draft?.rating == null
                         ? null
-                        : _save,
+                        : () => _save(selection),
                     child: Text(
                       _busy ? 'Enviando…' : 'Enviar reseña del platillo',
                     ),
@@ -415,7 +460,6 @@ class _RateProductScreenState extends State<RateProductScreen> {
   @override
   void dispose() {
     _drafts.clear();
-    _comment.dispose();
     super.dispose();
   }
 }

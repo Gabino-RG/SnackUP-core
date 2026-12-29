@@ -19,6 +19,29 @@ String? _newPasswordError(String? value) =>
     ? null
     : 'Usa entre 12 y 128 caracteres.';
 
+class StudentPortalNotice extends StatelessWidget {
+  const StudentPortalNotice({
+    super.key,
+    required this.onReturn,
+    this.otherProfile = false,
+  });
+
+  final VoidCallback onReturn;
+  final bool otherProfile;
+
+  @override
+  Widget build(BuildContext context) => StudentAuthLayout(
+    title: 'Portal de alumnos',
+    subtitle: otherProfile
+        ? 'Esta cuenta pertenece a otro perfil. Usa el portal de Cocina o Administración de tu equipo.'
+        : 'Usa tu correo @$_studentDomain. Si tienes una cuenta de personal, entra desde el portal de Cocina o Administración.',
+    child: OutlinedButton(
+      onPressed: onReturn,
+      child: const Text('Volver al inicio de sesión'),
+    ),
+  );
+}
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
   @override
@@ -32,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<Map<String, dynamic>>? _options;
   bool _busy = false;
   bool _hide = true;
+  bool _showPortalNotice = false;
   String? _error;
 
   @override
@@ -44,7 +68,18 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
-    if (_busy || !_form.currentState!.validate()) return;
+    if (_busy || _showPortalNotice) return;
+    if (!_form.currentState!.validate()) {
+      final address = _email.text.trim();
+      // A different domain cannot establish a role. Never send these
+      // credentials to the API or infer account membership from the address.
+      if (address.length <= 254 &&
+          RegExp(r'^[^\s@]+@[^\s@]+$').hasMatch(address) &&
+          _emailError(address) != null) {
+        _showNotice();
+      }
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -55,10 +90,29 @@ class _LoginScreenState extends State<LoginScreen> {
         _password.text,
       );
     } catch (error) {
-      if (mounted) setState(() => _error = friendlyError(error));
+      if (!mounted) return;
+      if (error is ApiException &&
+          error.status == 403 &&
+          const {
+            'PORTAL_ORIGIN_MISMATCH',
+            'PORTAL_ROLE_MISMATCH',
+          }.contains(error.code)) {
+        _showNotice();
+      } else {
+        setState(() => _error = friendlyError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _showNotice() {
+    _password.clear();
+    setState(() {
+      _hide = true;
+      _error = null;
+      _showPortalNotice = true;
+    });
   }
 
   Future<void> _mailAction(bool resend) async {
@@ -154,7 +208,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => StudentAuthLayout(
+  Widget build(BuildContext context) => _showPortalNotice
+      ? StudentPortalNotice(
+          onReturn: () => setState(() => _showPortalNotice = false),
+        )
+      : _loginForm(context);
+
+  Widget _loginForm(BuildContext context) => StudentAuthLayout(
     title: 'Bienvenido a SnackUP',
     subtitle: 'Pide en tu cafetería y sigue tu pedido desde aquí.',
     child: Form(

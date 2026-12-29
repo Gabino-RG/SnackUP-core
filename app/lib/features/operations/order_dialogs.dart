@@ -25,7 +25,28 @@ class _OrderActionDialogState extends State<OrderActionDialog> {
   String? _error;
   bool _saving = false, _mustReload = false;
   @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_checkOrder);
+  }
+
+  void _checkOrder() {
+    final controller = widget.controller;
+    if (!mounted || _saving || _mustReload || controller.stale) return;
+    if (!controller.orders.any(
+      (o) => o.id == widget.order.id && o.version == widget.order.version,
+    )) {
+      setState(() {
+        _mustReload = true;
+        _error =
+            'El pedido ya cambió. Vuelve al tablero para revisar su estado.';
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    widget.controller.removeListener(_checkOrder);
     _text.dispose();
     super.dispose();
   }
@@ -180,7 +201,9 @@ class _OrderActionDialogState extends State<OrderActionDialog> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       _error!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
               ],

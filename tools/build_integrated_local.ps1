@@ -127,7 +127,8 @@ try {
         $flags = @('build', 'web', '--release', '--no-pub', '--target', $portal.Target,
                    '--output', $portal.Staged, '--no-web-resources-cdn', '--pwa-strategy=none')
         if ($portal.Audience) {
-            $flags += @('--base-href', '/', "--dart-define=PORTAL_AUDIENCE=$($portal.Audience)", '--dart-define=API_BASE_URL=/api/legacy/v1/')
+            $flags += @('--base-href', '/', '--dart-define=REVIEW_MODE=false',
+                        "--dart-define=PORTAL_AUDIENCE=$($portal.Audience)", '--dart-define=API_BASE_URL=/api/legacy/v1/')
         }
         Write-Host ('Compilando ' + $portal.Name + ' sin sustituir la version anterior...')
         Push-Location -LiteralPath $portal.Project

@@ -11,9 +11,13 @@ class SpecialOrdersScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.businessId,
+    this.ordersRevision = 0,
+    this.refreshBoard,
   });
   final V32Repository repository;
   final String businessId;
+  final int ordersRevision;
+  final VoidCallback? refreshBoard;
   @override
   State<SpecialOrdersScreen> createState() => _SpecialOrdersScreenState();
 }
@@ -21,6 +25,7 @@ class SpecialOrdersScreen extends StatefulWidget {
 class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
   List<Map<String, dynamic>> _orders = [];
   bool _history = false, _busy = false;
+  bool _loadAgain = false;
   int _page = 1, _pages = 0, _timeout = 30;
   DateTime _day = campusNow();
   String? _error, _notice;
@@ -57,8 +62,18 @@ class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant SpecialOrdersScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.ordersRevision != oldWidget.ordersRevision) _load();
+  }
+
   Future<void> _load() async {
-    if (_busy) return;
+    if (_busy) {
+      _loadAgain = true;
+      return;
+    }
+    _loadAgain = false;
     setState(() {
       _busy = true;
       _error = null;
@@ -88,6 +103,7 @@ class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
       if (mounted) {
         setState(() => _busy = false);
         _scheduleDeadline();
+        if (_loadAgain) unawaited(_load());
       }
     }
   }
@@ -123,6 +139,7 @@ class _SpecialOrdersScreenState extends State<SpecialOrdersScreen> {
         await widget.repository.releaseVoucher(order);
       } else {
         await widget.repository.notCollected(order, voucherNotRedeemed: false);
+        if (mounted) widget.refreshBoard?.call();
       }
     } catch (e) {
       error = v32Message(e);
@@ -288,9 +305,11 @@ class DetailedStatsScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.businessId,
+    this.ordersRevision = 0,
   });
   final V32Repository repository;
   final String businessId;
+  final int ordersRevision;
   @override
   State<DetailedStatsScreen> createState() => _DetailedStatsScreenState();
 }
@@ -298,7 +317,7 @@ class DetailedStatsScreen extends StatefulWidget {
 class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
   Map<String, dynamic>? _data;
   int _days = 7;
-  bool _busy = false;
+  bool _busy = false, _loadAgain = false;
   String? _error;
   @override
   void initState() {
@@ -306,8 +325,18 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant DetailedStatsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.ordersRevision != oldWidget.ordersRevision) _load();
+  }
+
   Future<void> _load() async {
-    if (_busy) return;
+    if (_busy) {
+      _loadAgain = true;
+      return;
+    }
+    _loadAgain = false;
     setState(() {
       _busy = true;
       _error = null;
@@ -328,7 +357,10 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
         });
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_loadAgain) unawaited(_load());
+      }
     }
   }
 
@@ -371,7 +403,7 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
         ),
       if (_data != null) ...[
         Text(
-          'Entregados: ${_data!['completed']} · Cancelados: ${_data!['cancelled']} · Ventas: ${money(cents(_data!['totalSold']))}',
+          '${_orderCounts(_data!)} · Ventas: ${money(cents(_data!['totalSold']))}',
         ),
         const SizedBox(height: 16),
         const Text(
@@ -381,7 +413,13 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
         for (final row in _data!['paymentMethods'] as List)
           ListTile(
             title: Text(paymentLabel(row['paymentMethod'])),
-            subtitle: Text('Pedidos entregados: ${row['completed']}'),
+            subtitle: Text(
+              counted(
+                row['completed'] as int,
+                'pedido entregado',
+                'pedidos entregados',
+              ),
+            ),
             trailing: Text(money(cents(row['totalSold']))),
           ),
         const Text(
@@ -391,7 +429,9 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
         for (final row in _data!['topProducts'] as List)
           ListTile(
             title: Text('${row['name']}'),
-            subtitle: Text('Unidades: ${row['quantity']}'),
+            subtitle: Text(
+              counted(row['quantity'] as int, 'unidad', 'unidades'),
+            ),
             trailing: Text(money(cents(row['totalSold']))),
           ),
         const Text(
@@ -401,14 +441,16 @@ class _DetailedStatsScreenState extends State<DetailedStatsScreen> {
         for (final row in _data!['daily'] as List)
           ListTile(
             title: Text('${row['date']}'),
-            subtitle: Text(
-              'Entregados: ${row['completed']} · Cancelados: ${row['cancelled']}',
-            ),
+            subtitle: Text(_orderCounts(row)),
             trailing: Text(money(cents(row['totalSold']))),
           ),
       ],
     ],
   );
+
+  String _orderCounts(Map<String, dynamic> row) =>
+      '${counted(row['completed'] as int, 'pedido entregado', 'pedidos entregados')} · '
+      '${counted(row['cancelled'] as int, 'cancelación', 'cancelaciones')}';
 }
 
 Future<bool> confirmOperation(
@@ -441,10 +483,14 @@ class V32OperationsScreen extends StatefulWidget {
     required this.repository,
     required this.businessId,
     this.businessVersion,
+    this.ordersRevision = 0,
+    this.refreshBoard,
   });
   final V32Repository repository;
   final String businessId;
   final int? businessVersion;
+  final int ordersRevision;
+  final VoidCallback? refreshBoard;
   @override
   State<V32OperationsScreen> createState() => _V32OperationsScreenState();
 }
@@ -490,10 +536,13 @@ class _V32OperationsScreenState extends State<V32OperationsScreen> {
             2 => SpecialOrdersScreen(
               repository: widget.repository,
               businessId: widget.businessId,
+              ordersRevision: widget.ordersRevision,
+              refreshBoard: widget.refreshBoard,
             ),
             _ => DetailedStatsScreen(
               repository: widget.repository,
               businessId: widget.businessId,
+              ordersRevision: widget.ordersRevision,
             ),
           },
         ),
@@ -522,7 +571,10 @@ class _ClosingScreenState extends State<ClosingScreen> {
   Map<String, dynamic>? _business;
   final _time = TextEditingController(), _timeout = TextEditingController();
   bool _enabled = false, _busy = false;
-  bool _refreshAfterBusy = false;
+  bool _refreshAfterBusy = false, _stale = true;
+  bool _scheduleConflict = false, _waitConflict = false;
+  bool get _locked => _busy || _stale || widget.readOnly;
+
   String? _error, _notice;
 
   bool get _closingProcessedToday =>
@@ -543,7 +595,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
       if (_busy) {
         _refreshAfterBusy = true;
       } else {
-        unawaited(_load(preserveInputs: true));
+        unawaited(_load());
       }
     }
   }
@@ -555,7 +607,94 @@ class _ClosingScreenState extends State<ClosingScreen> {
     super.dispose();
   }
 
-  Future<void> _load({bool preserveInputs = false}) async {
+  // The schedule and pickup timeout are separate PATCH requests. Merge each
+  // independently. A new business version must never authorize a stale draft.
+  (bool, String) _schedule(Map<String, dynamic> b) =>
+      (b['autoCloseEnabled'] == true, b['closeTimeLocal'] as String? ?? '');
+
+  void _acceptSchedule(Map<String, dynamic> b) {
+    final (enabled, time) = _schedule(b);
+    _enabled = enabled;
+    if (_time.text != time) _time.text = time;
+    _scheduleConflict = false;
+  }
+
+  void _acceptWait(Map<String, dynamic> b) {
+    final wait = '${b['pickupTimeoutMinutes']}';
+    if (_timeout.text != wait) _timeout.text = wait;
+    _waitConflict = false;
+  }
+
+  void _merge(Map<String, dynamic> incoming) {
+    final before = _business;
+    final local = (_enabled, _time.text);
+    if (before == null ||
+        widget.readOnly ||
+        local == _schedule(before) ||
+        local == _schedule(incoming)) {
+      _acceptSchedule(incoming);
+    } else if (_schedule(before) != _schedule(incoming)) {
+      _scheduleConflict = true;
+    }
+    if (before == null ||
+        widget.readOnly ||
+        _timeout.text == '${before['pickupTimeoutMinutes']}' ||
+        _timeout.text == '${incoming['pickupTimeoutMinutes']}') {
+      _acceptWait(incoming);
+    } else if (before['pickupTimeoutMinutes'] !=
+        incoming['pickupTimeoutMinutes']) {
+      _waitConflict = true;
+    }
+    _business = incoming;
+    _stale = false;
+  }
+
+  Widget _conflict({required bool schedule}) {
+    final current = _business!;
+    final (enabled, time) = _schedule(current);
+    final label = schedule ? 'horario' : 'plazo';
+    final saved = schedule
+        ? 'Cierre ${enabled ? 'activado' : 'desactivado'} · ${time.isEmpty ? 'sin hora' : time}'
+        : 'Espera de ${current['pickupTimeoutMinutes']} minutos';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'El $label cambió en otra sesión. $saved. Elige qué conservar antes de guardar.',
+        ),
+        Wrap(
+          children: [
+            TextButton(
+              onPressed: _locked
+                  ? null
+                  : () => setState(() {
+                      if (schedule) {
+                        _acceptSchedule(current);
+                      } else {
+                        _acceptWait(current);
+                      }
+                    }),
+              child: Text('Usar $label del servidor'),
+            ),
+            TextButton(
+              onPressed: _locked
+                  ? null
+                  : () => setState(() {
+                      if (schedule) {
+                        _scheduleConflict = false;
+                      } else {
+                        _waitConflict = false;
+                      }
+                    }),
+              child: Text('Conservar mi $label'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _load() async {
     setState(() {
       _busy = true;
       _error = null;
@@ -564,20 +703,13 @@ class _ClosingScreenState extends State<ClosingScreen> {
     try {
       final b = await widget.repository.business(widget.businessId);
       if (!mounted) return;
-      setState(() {
-        if (!preserveInputs || _business == null) {
-          _enabled = b['autoCloseEnabled'] == true;
-          _time.text = b['closeTimeLocal'] as String? ?? '';
-          _timeout.text = '${b['pickupTimeoutMinutes']}';
-        }
-        _business = b;
-      });
+      setState(() => _merge(b));
     } catch (e) {
       if (mounted) {
         setState(() {
           _error = v32Message(e);
           _notice = null;
-          _business = null;
+          _stale = true;
         });
       }
     } finally {
@@ -585,14 +717,14 @@ class _ClosingScreenState extends State<ClosingScreen> {
         setState(() => _busy = false);
         if (_refreshAfterBusy) {
           _refreshAfterBusy = false;
-          unawaited(_load(preserveInputs: true));
+          unawaited(_load());
         }
       }
     }
   }
 
   Future<void> _save(Future<void> Function(int) action) async {
-    if (_busy || _business == null) return;
+    if (_locked || _business == null) return;
     final version = integer(_business!, 'version', minimum: 1);
     setState(() {
       _busy = true;
@@ -610,7 +742,11 @@ class _ClosingScreenState extends State<ClosingScreen> {
     if (mounted) {
       setState(() {
         _error = error ?? _error;
-        _notice = error == null && _error == null
+        _notice =
+            error == null &&
+                _error == null &&
+                !_scheduleConflict &&
+                !_waitConflict
             ? 'Configuración guardada.'
             : null;
       });
@@ -618,6 +754,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
   }
 
   Future<void> _postpone() async {
+    final originalVersion = _business?['version'];
     final chosen = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(campusNow()),
@@ -645,6 +782,13 @@ class _ClosingScreenState extends State<ClosingScreen> {
       return;
     }
     if (mounted) {
+      if (_locked || _business?['version'] != originalVersion) {
+        setState(
+          () => _error =
+              'El horario cambió. Revísalo antes de posponer el cierre.',
+        );
+        return;
+      }
       await _save(
         (version) =>
             widget.repository.postpone(widget.businessId, version, until),
@@ -697,6 +841,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
           Text(
             'Cierre pospuesto: ${campusStamp(DateTime.tryParse('${_business!['postponedCloseAt']}'))} · hora de la universidad',
           ),
+        if (_scheduleConflict) _conflict(schedule: true),
         if (widget.readOnly)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -731,7 +876,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
         if (!widget.readOnly) ...[
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: _busy
+            onPressed: _locked || _scheduleConflict
                 ? null
                 : () {
                     final time = _time.text.trim();
@@ -758,7 +903,8 @@ class _ClosingScreenState extends State<ClosingScreen> {
           ),
           OutlinedButton(
             onPressed:
-                _busy ||
+                _locked ||
+                    _scheduleConflict ||
                     _closingProcessedToday ||
                     _business!['autoCloseEnabled'] != true ||
                     _business!['timezone'] != 'America/Mexico_City'
@@ -772,6 +918,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
           'Puedes cancelar un pedido listo que no se haya recogido cuando venza este plazo. Se cuenta desde que el pedido está listo o desde la hora de recogida programada, lo que ocurra después. La cancelación no repone existencias.',
         ),
         const SizedBox(height: 16),
+        if (_waitConflict) _conflict(schedule: false),
         if (widget.readOnly)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -789,7 +936,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
           ),
         if (!widget.readOnly)
           FilledButton(
-            onPressed: _busy
+            onPressed: _locked || _waitConflict
                 ? null
                 : () {
                     final value = int.tryParse(_timeout.text);

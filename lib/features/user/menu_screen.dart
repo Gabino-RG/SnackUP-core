@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:snackup/student/catalog_snapshot.dart';
 import 'package:snackup/student/student_api.dart';
+import 'package:snackup/student/student_refresh.dart';
+import 'package:snackup/student/student_view_sync.dart';
 import 'package:snackup/student/student_widgets.dart';
 import 'package:snackup/theme/student_colors.dart';
 import 'package:snackup/theme/student_text.dart';
@@ -21,16 +24,30 @@ class MenuScreen extends StatefulWidget {
   State<MenuScreen> createState() => _MenuScreenState();
 }
 
-class _MenuScreenState extends State<MenuScreen> {
+class _MenuScreenState extends State<MenuScreen>
+    with StudentViewSync<MenuScreen> {
+  final _refreshIndicator = GlobalKey<RefreshIndicatorState>();
+  final _menuReader = CatalogReader<List<dynamic>>();
   StudentApi? _api;
-  Future<List<dynamic>>? _data;
+  Future<CatalogSnapshot<List<dynamic>>>? _data;
   int _revision = -1;
   int _catalogRevision = -1, _sessionGeneration = -1;
+
+  @override
+  void didUpdateWidget(covariant MenuScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.businessId != widget.businessId) {
+      _menuReader.clear();
+      _data = _fetch();
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final api = context.watch<StudentApi>();
     if (_api != api || _sessionGeneration != api.sessionGeneration) {
+      _menuReader.clear();
       _data = null;
       _revision = _catalogRevision = -1;
       _sessionGeneration = api.sessionGeneration;
@@ -45,13 +62,15 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
-  Future<List<dynamic>> _fetch() => Future.wait<dynamic>([
-    _api!.getObject('/businesses/${Uri.encodeComponent(widget.businessId)}'),
-    _api!.getAll(
-      '/businesses/${Uri.encodeComponent(widget.businessId)}/products',
-      query: {'isAvailable': 'true'},
-    ),
-  ]);
+  Future<CatalogSnapshot<List<dynamic>>> _fetch() => _menuReader.read(
+    Future.wait<dynamic>([
+      _api!.getObject('/businesses/${Uri.encodeComponent(widget.businessId)}'),
+      _api!.getAll(
+        '/businesses/${Uri.encodeComponent(widget.businessId)}/products',
+        query: {'isAvailable': 'true'},
+      ),
+    ]),
+  );
 
   Future<void> _reload() async {
     _api!.refreshCatalog();
@@ -67,10 +86,24 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(title: Text(widget.businessName, style: AppText.h3)),
-    body: FutureBuilder<List<dynamic>>(
+    appBar: AppBar(
+      title: FutureBuilder<CatalogSnapshot<List<dynamic>>>(
+        key: ValueKey(Object.hash(_api, _sessionGeneration, widget.businessId)),
+        future: _data,
+        builder: (context, snapshot) {
+          final name = snapshot.data?.data.first['name'] as String?;
+          return Text(name ?? widget.businessName, style: AppText.h3);
+        },
+      ),
+    ),
+    body: FutureBuilder<CatalogSnapshot<List<dynamic>>>(
       key: ValueKey(
-        Object.hash(_api, _api?.sessionGeneration, _api?.user?['id']),
+        Object.hash(
+          _api,
+          _api?.sessionGeneration,
+          _api?.user?['id'],
+          widget.businessId,
+        ),
       ),
       future: _data,
       builder: (context, snapshot) {
@@ -81,8 +114,9 @@ class _MenuScreenState extends State<MenuScreen> {
         if (snapshot.hasError) {
           return ErrorPanel(error: snapshot.error!, onRetry: _reload);
         }
-        final business = snapshot.data![0] as Map<String, dynamic>;
-        final published = snapshot.data![1] as List<Map<String, dynamic>>;
+        final menu = snapshot.requireData;
+        final business = menu.data[0] as Map<String, dynamic>;
+        final published = menu.data[1] as List<Map<String, dynamic>>;
         final products = published.where((product) {
           final stock = product['stock'];
           return product['isAvailable'] == true &&
@@ -99,7 +133,8 @@ class _MenuScreenState extends State<MenuScreen> {
               )
               .add(product);
         }
-        return RefreshIndicator(
+        return StudentRefresh(
+          indicatorKey: _refreshIndicator,
           onRefresh: _reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -111,6 +146,14 @@ class _MenuScreenState extends State<MenuScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (menu.stale)
+                        CatalogWarning(
+                          onRetry:
+                              snapshot.connectionState ==
+                                  ConnectionState.waiting
+                              ? null
+                              : _reload,
+                        ),
                       Container(
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
@@ -133,6 +176,12 @@ class _MenuScreenState extends State<MenuScreen> {
                                     : 'Este local está cerrado. Puedes explorar su menú.',
                                 style: AppText.body,
                               ),
+                            ),
+                            IconButton(
+                              tooltip: 'Actualizar menú',
+                              onPressed: () =>
+                                  _refreshIndicator.currentState?.show(),
+                              icon: const Icon(Icons.refresh),
                             ),
                           ],
                         ),

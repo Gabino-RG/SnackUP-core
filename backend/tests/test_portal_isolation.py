@@ -11,6 +11,7 @@ from starlette.websockets import WebSocketDisconnect
 from conftest import PASSWORD
 from snackup.auth import password_matches
 from snackup.config import Settings
+from snackup.db import OutboxEvent
 from snackup.identity_models import AcademicRecord, AccessRequest, RefreshSession, User
 from snackup.main import create_app
 
@@ -439,6 +440,124 @@ def test_staff_websockets_enforce_origin_and_role(isolated_portals):
     with browser.websocket_connect(KITCHEN.replace('http:', 'ws:') + LEGACY + '/realtime', headers={'Origin': KITCHEN}) as ws:
         ws.send_json({'action': 'auth', 'token': admin})
         assert ws.receive_json()['type'] == 'unauthorized'
+
+
+@pytest.mark.parametrize('route', ['/api/v1/orders/{id}/rating', LEGACY + '/student/orders/{id}/review'])
+def test_admin_reviews_socket_only_invalidates_committed_business_reviews_and_followups(
+        isolated_portals, client, tokens, route):
+    from test_v3_reviews_media import completed_order
+
+    app, browser = isolated_portals
+    oid = completed_order(client, tokens)['id']
+    token = login(browser, ADMIN, 'admin').json()['tokens']['accessToken']
+    headers = {'Origin': ADMIN, 'Authorization': 'Bearer ' + token}
+    url = ADMIN.replace('http:', 'ws:') + LEGACY + '/realtime'
+    with browser.websocket_connect(url, headers={'Origin': ADMIN}) as ws:
+        ws.send_json({'action': 'auth', 'token': token})
+        ws.send_json({'action': 'subscribe', 'topics': ['admin:reviews']})
+        assert ws.receive_json() == {'type': 'subscribed', 'topics': ['admin:reviews']}
+        ids = []
+
+        def notice():
+            browser.portal.call(app.state.events.dispatch_once)
+            event = ws.receive_json()
+            assert re.fullmatch('[0-9a-f]{32}', event['id'])
+            assert event == {'id': event['id'], 'topic': 'admin:reviews', 'type': 'reviews.changed', 'data': {}}
+            ids.append(event['id'])
+
+        rating = {'rating': 4, 'comment': 'Private opinion'}
+        path = route.format(id=oid)
+        created = client.post(path, json=rating, headers=tokens['student'])
+        assert created.status_code == 201
+        notice()
+        assert client.post(path, json=rating, headers=tokens['student']).status_code == 409
+        product = {'reviews': [{'productId': 'product-1', 'rating': 5}]}
+        assert client.post(f'/api/v1/orders/{oid}/reviews', json=product, headers=tokens['student']).status_code == 201
+        followup = ADMIN + LEGACY + '/admin/reviews/' + created.json()['id'] + '/followup'
+        for version, status in enumerate(('in_review', 'resolved')):
+            body = {'status': status, 'expectedVersion': version, 'note': 'Private note', 'assignee': 'Private name'}
+            assert browser.put(followup, headers=headers, json=body).status_code == 200
+            notice()
+            assert browser.put(followup, headers=headers, json=body).status_code == 409
+        with app.state.db.sessions() as session:
+            rows = session.scalars(select(OutboxEvent).where(OutboxEvent.topic == 'admin:reviews')
+                                   .order_by(OutboxEvent.id)).all()
+            assert [row.event_id for row in rows] == ids and len(set(ids)) == 3
+            assert all(row.event_type == 'reviews.changed' and row.data == {} for row in rows)
+
+
+def test_admin_reviews_socket_enforces_host_and_topic_and_revalidates_before_delivery(isolated_portals):
+    app, browser = isolated_portals
+    admin = login(browser, ADMIN, 'master').json()['tokens']['accessToken']
+    kitchen = login(browser, KITCHEN, 'operator').json()['tokens']['accessToken']
+    student = login(browser, STUDENT, 'student').json()['tokens']['accessToken']
+
+    def open_socket(origin):
+        return browser.websocket_connect(origin.replace('http:', 'ws:') + LEGACY + '/realtime',
+                                         headers={'Origin': origin})
+
+    for origin, token in ((STUDENT, student), (KITCHEN, kitchen), (ADMIN, kitchen), (STUDENT, admin)):
+        with open_socket(origin) as ws:
+            ws.send_json({'action': 'auth', 'token': token})
+            if token in (student, kitchen) and origin != ADMIN:
+                ws.send_json({'action': 'subscribe', 'topics': ['admin:reviews']})
+            assert ws.receive_json() == {'type': 'unauthorized'}
+    with open_socket(ADMIN) as ws:
+        ws.send_json({'action': 'auth', 'token': admin})
+        ws.send_json({'action': 'subscribe', 'topics': ['admin:reviews', 'business:business-1:orders']})
+        assert ws.receive_json() == {'type': 'unauthorized'}
+    with open_socket(ADMIN) as ws:
+        ws.send_json({'action': 'auth', 'token': admin})
+        ws.send_json({'action': 'subscribe', 'topics': ['admin:reviews']})
+        assert ws.receive_json()['type'] == 'subscribed'
+        event = {'type': 'reviews.changed', 'topic': 'admin:reviews', 'id': 'a' * 32}
+        publish = app.state.events.broadcast
+        browser.portal.call(publish, {**event, 'type': 'other'})
+        browser.portal.call(publish, {**event, 'data': {'rating': 4, 'reviewId': 'private'}, 'owner': 'private'})
+        assert ws.receive_json() == {**event, 'data': {}}
+        with app.state.db.sessions.begin() as db:
+            db.get(User, 'master').auth_version += 1
+        browser.portal.call(publish, {**event, 'id': 'b' * 32})
+        assert ws.receive_json() == {'type': 'unauthorized'}
+        with pytest.raises(WebSocketDisconnect) as closed:
+            ws.receive_json()
+        assert closed.value.code == 1008
+
+
+def test_product_update_invalidates_only_assigned_kitchen_and_preserves_socketio_catalog(isolated_portals):
+    from test_v3_realtime import subscribe
+
+    app, browser = isolated_portals
+    kitchen = login(browser, KITCHEN, 'operator').json()['tokens']['accessToken']
+    other = login(browser, KITCHEN, 'other-operator').json()['tokens']['accessToken']
+    student = login(browser, STUDENT, 'student').json()['tokens']['accessToken']
+    native = KITCHEN.replace('http:', 'ws:') + LEGACY + '/realtime'
+    catalog = STUDENT.replace('http:', 'ws:') + '/socket.io/?EIO=4&transport=websocket'
+    with (browser.websocket_connect(native, headers={'Origin': KITCHEN}) as assigned,
+          browser.websocket_connect(native, headers={'Origin': KITCHEN}) as outside,
+          browser.websocket_connect(catalog, headers={'Origin': STUDENT, 'Upgrade': 'websocket'}) as student_ws):
+        for ws, token, shop in ((assigned, kitchen, 'business-1'), (outside, other, 'business-2')):
+            rooms = [f'business:{shop}:orders', f'business:{shop}']
+            ws.send_json({'action': 'auth', 'token': token})
+            ws.send_json({'action': 'subscribe', 'topics': rooms})
+            assert ws.receive_json() == {'type': 'subscribed', 'topics': rooms}
+        assert _packet(student_ws).startswith('0{')
+        student_ws.send_text('40' + json.dumps({'token': student}))
+        assert _packet(student_ws).startswith('40{')
+        assert subscribe(student_ws, ['business:business-1:products'])['ok']
+        changed = browser.patch(KITCHEN + '/api/v1/products/product-1', json={'stock': 8},
+                                headers={'Origin': KITCHEN, 'Authorization': 'Bearer ' + kitchen})
+        assert changed.status_code == 200
+        browser.portal.call(app.state.events.dispatch_once)
+        kind, event = json.loads(_packet(student_ws)[2:])
+        assert kind == 'product.updated' and event['topic'] == 'business:business-1:products'
+        assert event['data']['stock'] == 8 and event['data']['id'] == 'product-1'
+        assert assigned.receive_json() == {'type': kind, 'topic': 'business:business-1', 'data': {}, 'id': event['id']}
+        # A misdirected update would arrive ahead of the other kitchen's ACK.
+        outside.send_json({'action': 'subscribe', 'topics': ['business:business-2']})
+        assert outside.receive_json() == {'type': 'subscribed', 'topics': ['business:business-2']}
+        assigned.send_json({'action': 'subscribe', 'topics': ['business:business-1:products']})
+        assert assigned.receive_json() == {'type': 'unauthorized'}
 
 
 def test_root_websocket_preserves_native_staff_but_rejects_student_browser(isolated_portals):

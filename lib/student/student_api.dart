@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import 'api_platform.dart' as platform;
+import 'logout_signal.dart';
 import '../notifications/browser_push.dart';
 
 class ApiException implements Exception {
@@ -42,6 +43,7 @@ class StudentApi extends ChangeNotifier {
     http.Client? client,
     String? baseUrl,
     bool realtimeEnabled = true,
+    @visibleForTesting StudentLogoutSignal? logoutSignal,
     @visibleForTesting
     io.Socket Function(String, Map<String, dynamic>)? socketFactory,
   }) : _client = client ?? platform.createClient(),
@@ -49,13 +51,27 @@ class StudentApi extends ChangeNotifier {
        _baseUrl = _resolveBaseUrl(baseUrl),
        _realtimeEnabled = realtimeEnabled,
        _socketFactory =
-           socketFactory ?? ((url, options) => io.io(url, options));
+           socketFactory ?? ((url, options) => io.io(url, options)) {
+    _logoutSignal = logoutSignal ?? StudentLogoutSignal.browser(_baseUrl);
+    _logoutListener = _logoutSignal.events.listen((_) {
+      if (_disposed ||
+          (!signedIn && !_restoring && _loginGeneration != _generation)) {
+        return;
+      }
+      _logoutFromPeer = _generation;
+      _signOutLocally();
+    });
+  }
 
   final http.Client _client;
   final bool _ownsClient;
   final String _baseUrl;
   final bool _realtimeEnabled;
   final io.Socket Function(String, Map<String, dynamic>) _socketFactory;
+  late final StudentLogoutSignal _logoutSignal;
+  late final StreamSubscription<void> _logoutListener;
+  int? _logoutFromPeer;
+  int? _loginGeneration;
   Map<String, dynamic>? _user;
   String? _accessToken;
   String? _refreshToken;
@@ -76,6 +92,8 @@ class StudentApi extends ChangeNotifier {
   Future<void>? _restoration;
   Timer? _expiryTimer;
   io.Socket? _socket;
+  Timer? _socketWatchdog;
+  int _subscriptionAttempt = 0;
   final LinkedHashSet<String> _businesses = LinkedHashSet<String>();
   final LinkedHashSet<String> _seenEvents = LinkedHashSet<String>();
   Set<String> _subscribed = {};
@@ -276,10 +294,21 @@ class StudentApi extends ChangeNotifier {
     _restoreError = null;
     _notify();
     try {
+      if (_logoutSignal.pending()) {
+        // A prior offline sign-out must not silently restore the old cookie.
+        // Recheck within the cross-tab lock in case another tab just finished.
+        await _authOperation(() async {
+          _checkGeneration(generation);
+          if (!_logoutSignal.pending()) return;
+          await _send('POST', '/auth/logout', body: <String, dynamic>{});
+          _logoutSignal.setPending(false);
+        });
+        return;
+      }
       if (platform.webSession || _refreshToken != null) {
         await _refresh();
         _checkGeneration(generation);
-        _startSocket();
+        // _refresh has already opened the authenticated connection.
       }
     } catch (error) {
       if (generation == _generation && !_disposed) {
@@ -299,12 +328,14 @@ class StudentApi extends ChangeNotifier {
 
   Future<void> login(String email, String password) async {
     final generation = ++_generation;
+    _loginGeneration = generation;
     // Do not let calls begun during an account switch use the old identity
     // while inheriting the new attempt's generation.
     _clearSession();
     _restoreError = null;
     invalidate();
     await _authOperation(() async {
+      _checkGeneration(generation);
       final result = _object(
         await _send(
           'POST',
@@ -314,17 +345,20 @@ class StudentApi extends ChangeNotifier {
       );
       final tokens = _object(result['tokens']);
       if (_disposed || generation != _generation) {
-        await _revokeResponse(tokens);
+        if (_logoutFromPeer != generation) await _revokeResponse(tokens);
         throw _changed();
       }
       _acceptTokens(tokens);
       _user = _object(result['user']);
+      _logoutSignal.setPending(false);
       _restoring = false;
       _restoreError = null;
       _businesses.clear();
       _seenEvents.clear();
       _startSocket();
       invalidate();
+    }).whenComplete(() {
+      if (_loginGeneration == generation) _loginGeneration = null;
     });
   }
 
@@ -347,14 +381,20 @@ class StudentApi extends ChangeNotifier {
     );
   }
 
-  Future<void> logout() async {
-    final access = _accessToken;
-    final refresh = _refreshToken;
+  void _signOutLocally() {
     ++_generation;
     _clearSession();
     _restoring = false;
     _restoreError = null;
     invalidate();
+  }
+
+  Future<void> logout() async {
+    final access = _accessToken;
+    final refresh = _refreshToken;
+    _signOutLocally();
+    _logoutSignal.setPending(true);
+    _logoutSignal.publish();
     await _authOperation(() async {
       // End delivery on this browser even when the API is unreachable. Cleanup
       // is best effort and must never prevent revoking the session below.
@@ -371,6 +411,7 @@ class StudentApi extends ChangeNotifier {
             ? <String, dynamic>{}
             : {'refreshToken': refresh},
       );
+      _logoutSignal.setPending(false);
     });
   }
 
@@ -430,7 +471,7 @@ class StudentApi extends ChangeNotifier {
             );
             final tokens = _object(result['tokens']);
             if (_disposed || generation != _generation) {
-              await _revokeResponse(tokens);
+              if (_logoutFromPeer != generation) await _revokeResponse(tokens);
               throw _changed();
             }
             final newAccess = tokens['accessToken'];
@@ -446,7 +487,7 @@ class StudentApi extends ChangeNotifier {
               await _send('GET', '/users/me', accessToken: newAccess),
             );
             if (_disposed || generation != _generation) {
-              await _revokeResponse(tokens);
+              if (_logoutFromPeer != generation) await _revokeResponse(tokens);
               throw _changed();
             }
             // Another tab may have logged in as a different account. A refresh must
@@ -596,6 +637,7 @@ class StudentApi extends ChangeNotifier {
           headers: headers,
         );
         _checkGeneration(resetGeneration);
+        _logoutSignal.publish();
         invalidate();
         return result;
       });
@@ -812,7 +854,20 @@ class StudentApi extends ChangeNotifier {
       }
       rows.addAll(data.map(_object));
       final totalPages = (pagination['totalPages'] as num).toInt();
-      if (page >= totalPages) return rows;
+      if (page >= totalPages) {
+        // Only the entire unfiltered catalog is authoritative. An order in
+        // history may still reference an inactive business.
+        if (path == '/businesses' && (query == null || query.isEmpty)) {
+          final active = {
+            for (final row in rows)
+              if (row['isActive'] != false) row['id'],
+          };
+          final count = _businesses.length;
+          _businesses.removeWhere((id) => !active.contains(id));
+          if (count != _businesses.length) _subscribe();
+        }
+        return rows;
+      }
       if (data.isEmpty || page >= 10000) throw _invalidResponse();
       page++;
     }
@@ -829,11 +884,17 @@ class StudentApi extends ChangeNotifier {
 
   void _discoverBusinesses(String path, dynamic result) {
     if (result is! Map) return;
+    if (path != '/businesses' &&
+        !path.startsWith('/businesses/') &&
+        !path.startsWith('/products/')) {
+      return;
+    }
     final data = result['data'];
     final objects = data is List ? data.whereType<Map>() : [result];
     final prioritize = data is! List || path.startsWith('/businesses/');
     var changed = false;
     for (final item in objects) {
+      if (item['isActive'] == false) continue;
       final id =
           path == '/businesses' || RegExp(r'^/businesses/[^/]+$').hasMatch(path)
           ? item['id']
@@ -864,6 +925,30 @@ class StudentApi extends ChangeNotifier {
     for (final id in _businesses) ...{'business:$id', 'business:$id:products'},
   };
 
+  // A server disconnect, an interrupted token refresh or a lost subscription
+  // acknowledgement can leave an apparently open tab without any room events.
+  // Give Socket.IO time for its own backoff. Only one repair is armed per tab.
+  void _guardSocket(io.Socket socket) {
+    _socketWatchdog ??= Timer(
+      Duration(milliseconds: 12000 + _catalogJitter.nextInt(8001)),
+      () {
+        _socketWatchdog = null;
+        if (!identical(_socket, socket) || !signedIn || _disposed) return;
+        if (_refreshing != null) {
+          _guardSocket(socket);
+        } else if (_accessExpires?.isBefore(
+              DateTime.now().add(const Duration(seconds: 5)),
+            ) ==
+            true) {
+          _guardSocket(socket);
+          unawaited(_refresh().catchError((Object _) {}));
+        } else {
+          _startSocket();
+        }
+      },
+    );
+  }
+
   void _startSocket() {
     _stopSocket();
     if (!_realtimeEnabled ||
@@ -887,8 +972,10 @@ class StudentApi extends ChangeNotifier {
           .build(),
     );
     _socket = socket;
+    _guardSocket(socket);
     socket.onConnect((_) {
       if (!identical(_socket, socket)) return;
+      _subscriptionAttempt++;
       _subscribed.clear();
       _subscribing = false;
       _subscriptionChanged = false;
@@ -896,6 +983,8 @@ class StudentApi extends ChangeNotifier {
     });
     socket.onDisconnect((reason) {
       if (!identical(_socket, socket)) return;
+      _subscriptionAttempt++;
+      _guardSocket(socket);
       _subscribed.clear();
       _subscribing = false;
       _subscriptionChanged = false;
@@ -906,6 +995,7 @@ class StudentApi extends ChangeNotifier {
     });
     socket.onConnectError((error) {
       if (!identical(_socket, socket)) return;
+      _guardSocket(socket);
       if ([
         'TOKEN_EXPIRED',
         'UNAUTHENTICATED',
@@ -921,6 +1011,7 @@ class StudentApi extends ChangeNotifier {
       'order.business_closed',
       'product.updated',
       'business.updated',
+      'catalog.changed',
       'chat.opened',
       'chat.message',
       'chat.closed',
@@ -933,10 +1024,13 @@ class StudentApi extends ChangeNotifier {
         while (_seenEvents.length > 1000) {
           _seenEvents.remove(_seenEvents.first);
         }
-        if (event == 'product.updated' || event == 'business.updated') {
+        if (event == 'product.updated' ||
+            event == 'business.updated' ||
+            event == 'catalog.changed') {
+          final businesses = event != 'product.updated';
           _catalogEpoch++;
-          if (event == 'business.updated') _businessEpoch++;
-          _queueCatalogRefresh(businesses: event == 'business.updated');
+          if (businesses) _businessEpoch++;
+          _queueCatalogRefresh(businesses: businesses);
         } else if (event == 'resync.required') {
           invalidate();
         } else {
@@ -957,16 +1051,24 @@ class StudentApi extends ChangeNotifier {
     final desired = _topics();
     if (setEquals(desired, _subscribed)) return;
     _subscribing = true;
+    _guardSocket(socket);
+    final attempt = ++_subscriptionAttempt;
+    bool current() =>
+        identical(socket, _socket) &&
+        socket.connected &&
+        attempt == _subscriptionAttempt;
     final removed = _subscribed.difference(desired).toList();
     void subscribe() {
-      if (!identical(socket, _socket)) return;
+      if (!current()) return;
       socket.emitWithAck(
         'subscribe',
         {'topics': desired.toList()},
         ack: (dynamic reply) {
-          if (!identical(socket, _socket)) return;
+          if (!current()) return;
           _subscribing = false;
           if (reply is Map && reply['ok'] == true) {
+            _socketWatchdog?.cancel();
+            _socketWatchdog = null;
             _subscribed = desired;
             invalidate(); // Reconcile REST after the gateway acknowledges rooms.
           } else if (reply is Map &&
@@ -989,13 +1091,27 @@ class StudentApi extends ChangeNotifier {
     if (removed.isEmpty) {
       subscribe();
     } else {
-      socket.emitWithAck('unsubscribe', {
-        'topics': removed,
-      }, ack: (dynamic _) => subscribe());
+      socket.emitWithAck(
+        'unsubscribe',
+        {'topics': removed},
+        ack: (dynamic reply) {
+          if (!current()) return;
+          if (reply is Map && reply['ok'] == true) {
+            subscribe();
+          } else {
+            // Keep the watchdog armed. Never treat an unconfirmed removal as
+            // success or leave a rejected room in the client's desired set.
+            _subscribing = false;
+          }
+        },
+      );
     }
   }
 
   void _stopSocket() {
+    _socketWatchdog?.cancel();
+    _socketWatchdog = null;
+    _subscriptionAttempt++;
     final socket = _socket;
     _socket = null;
     _subscribed.clear();
@@ -1007,6 +1123,7 @@ class StudentApi extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_logoutListener.cancel());
     ++_generation;
     _clearSession();
     if (_ownsClient) _client.close();

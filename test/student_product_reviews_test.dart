@@ -118,6 +118,71 @@ void main() {
   }
 
   testWidgets(
+    'one unique dish keeps stars and 35 characters on reselection and refresh',
+    (tester) async {
+      final api = ReviewApi();
+      await open(tester, api, const RateProductScreen(orderId: 'order'));
+      final selector = find.byType(DropdownButtonFormField<String>);
+      final stars = find.byKey(const ValueKey('product-rating-5'));
+      const comment = 'Me gustó la textura y el sabor hoy.';
+      expect(comment.length, 35);
+      expect(
+        tester.widget<DropdownButtonFormField<String>>(selector).initialValue,
+        'food',
+      );
+      await tester.tap(stars);
+      await tester.enterText(find.byType(TextField), comment);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(selector);
+      await tester.tap(selector);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Taco').last);
+      await tester.pumpAndSettle();
+      api.switchAccount('student'); // same owner, newer order revision
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(stars).selected, isTrue);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        comment,
+      );
+      expect(api.posts, isEmpty);
+      final submit = find.byKey(const ValueKey('submit-product-review'));
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(api.posts.single['body'], {
+        'reviews': [
+          {'productId': 'food', 'rating': 5, 'comment': comment},
+        ],
+      });
+    },
+  );
+
+  testWidgets('multiple dishes disable editing until the first selection', (
+    tester,
+  ) async {
+    final api = ReviewApi()..items.add({'productId': 'drink', 'name': 'Agua'});
+    await open(tester, api, const RateProductScreen(orderId: 'order'));
+    expect(find.text('Elige un platillo para calificarlo.'), findsOneWidget);
+    final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip));
+    expect(chips, hasLength(6));
+    expect(chips.every((chip) => chip.onSelected == null), isTrue);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('submit-product-review')),
+          )
+          .onPressed,
+      isNull,
+    );
+    await choose(tester);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+    expect(api.posts, isEmpty);
+  });
+
+  testWidgets(
     'review sends purchased product and zero score without author or business rating fields',
     (tester) async {
       final api = ReviewApi();
@@ -227,7 +292,14 @@ void main() {
         {'productId': 'drink', 'rating': 4, 'comment': ''},
       ],
     });
-    await select('Taco');
+    expect(
+      tester
+          .widget<DropdownButtonFormField<String>>(
+            find.byType(DropdownButtonFormField<String>),
+          )
+          .initialValue,
+      'food',
+    );
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'Opinión solo del taco',
@@ -259,12 +331,18 @@ void main() {
         ..reviewedProductIds = ['food']
         ..items.add({'productId': 'drink', 'name': 'Agua'});
       await open(tester, api, const RateProductScreen(orderId: 'order'));
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
+      final selector = find.byType(DropdownButtonFormField<String>);
+      expect(
+        tester.widget<DropdownButtonFormField<String>>(selector).initialValue,
+        'drink',
+      );
       expect(find.text('Taco'), findsNothing);
       expect(find.text('Agua'), findsOneWidget);
       expect(api.posts, isEmpty);
-      await tester.tap(find.text('Agua'));
+      await tester.tap(selector);
+      await tester.pumpAndSettle();
+      expect(find.text('Taco'), findsNothing);
+      await tester.tap(find.text('Agua').last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },

@@ -136,7 +136,9 @@ class _OrdersApi extends StudentApi {
 }
 
 class _CartApi extends _OrdersApi {
-  _CartApi({this.busyFailures = 0, this.receipt}) : super(_order());
+  _CartApi({this.busyFailures = 0, this.receipt, this.rejection})
+    : super(_order());
+  final String? rejection;
   final int busyFailures;
   final Future<void>? receipt;
   Future<void>? cartRead;
@@ -154,7 +156,7 @@ class _CartApi extends _OrdersApi {
     {
       ..._rows().first,
       'available': true,
-      'product': {
+      'product': <String, dynamic>{
         'id': 'product-1',
         'businessId': 'business-1',
         'name': 'Taco',
@@ -226,6 +228,7 @@ class _CartApi extends _OrdersApi {
     if (method == 'POST' && path == '/orders') {
       posts.add(Map<String, dynamic>.from(body!));
       keys.add(headers!['Idempotency-Key']!);
+      if (rejection != null) throw ApiException(422, rejection!, 'Rechazado');
       if (posts.length <= busyFailures) {
         throw const ApiException(
           503,
@@ -648,6 +651,61 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     api.dispose();
   });
+
+  for (final stock in <int?>[0, 1, 2, 3, null]) {
+    testWidgets('cart respects stock $stock for two units', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final api = _CartApi();
+      addTearDown(api.dispose);
+      api.cart.removeLast();
+      api.cart.first['product']['stock'] = stock;
+      await tester.pumpWidget(_host(api, const CartScreen()));
+      await tester.pumpAndSettle();
+
+      final plus = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.add_circle_outline),
+      );
+      final minus = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.remove_circle_outline),
+      );
+      final review = tester.widget<FilledButton>(
+        find.byWidgetPredicate((w) => w is FilledButton),
+      );
+      expect(plus.onPressed != null, stock == null || stock > 2);
+      expect(minus.onPressed, isNotNull);
+      expect(review.onPressed != null, stock == null || stock >= 2);
+      if (stock != null) {
+        expect(find.text('Existencias: $stock'), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets(
+    'pickup after closing keeps the cart and explains the rejection',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final api = _CartApi(rejection: 'PICKUP_AFTER_CLOSING');
+      addTearDown(api.dispose);
+      await tester.pumpWidget(_host(api, const CartScreen()));
+      await tester.pumpAndSettle();
+      final review = find.text('Revisar pedido de este negocio').first;
+      await tester.ensureVisible(review);
+      await tester.tap(review);
+      // The cart's progress bar animates behind the review dialog.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Confirmar pedido'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('anterior al cierre del local'),
+        findsOneWidget,
+      );
+      expect(find.text('Comprobar compra'), findsNothing);
+      expect(api.posts, hasLength(1));
+      expect(api.cartDeletes, 0);
+      expect(api.cart, hasLength(2));
+    },
+  );
 
   testWidgets(
     'a lost checkout response restores the same attempt and only clears its business',

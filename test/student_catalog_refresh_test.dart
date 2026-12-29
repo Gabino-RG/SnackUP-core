@@ -43,6 +43,8 @@ class TestSocket extends io.Socket {
   }) {
     if (event == 'subscribe') {
       subscriptions.addAll((data['topics'] as List).cast<String>());
+    } else if (event == 'unsubscribe') {
+      subscriptions.removeAll((data['topics'] as List).cast<String>());
     }
     ack?.call({'ok': true});
   }
